@@ -1,290 +1,1492 @@
+
 @extends('layouts.admin')
 
 @section('title', 'Verifikasi Pengajuan Magang - SIMASTA')
 @section('page-title', 'Verifikasi Pengajuan Magang')
-@section('user-role', 'Admin')
-@section('user-avatar', 'A')
 
 @section('content')
+
 @php
-    $statusLabels = [
-        'diproses' => 'Menunggu Verifikasi',
-        'diverifikasi' => 'Diverifikasi',
-        'diterima' => 'Diterima',
-        'ditolak' => 'Ditolak',
+    $tanggal = fn ($nilai) => $nilai
+        ? \Illuminate\Support\Carbon::parse($nilai)
+            ->locale('id')->translatedFormat('d M Y')
+        : '—';
+
+    $statistik = [
+        [
+            'label' => 'Total Pengajuan',
+            'jumlah' => $hitung['semua'],
+            'warna' => 'blue',
+            'icon' => 'bi-files',
+            'status' => '',
+        ],
+        [
+            'label' => 'Menunggu Verifikasi',
+            'jumlah' => $hitung['diproses'],
+            'warna' => 'orange',
+            'icon' => 'bi-hourglass-split',
+            'status' => 'diproses',
+        ],
+        [
+            'label' => 'Diterima',
+            'jumlah' => $hitung['diterima'],
+            'warna' => 'green',
+            'icon' => 'bi-check-circle',
+            'status' => 'diterima',
+        ],
+        [
+            'label' => 'Ditolak',
+            'jumlah' => $hitung['ditolak'],
+            'warna' => 'red',
+            'icon' => 'bi-x-circle',
+            'status' => 'ditolak',
+        ],
     ];
-    $tanggal = fn ($nilai) => $nilai ? \Illuminate\Support\Carbon::parse($nilai)->translatedFormat('d M Y') : '—';
-    $totalMenunggu = ($hitung['diproses'] ?? 0) + ($hitung['diverifikasi'] ?? 0);
-    $adaRouteDokumen = \Illuminate\Support\Facades\Route::has('admin.pengajuan.dokumen');
 @endphp
 
 <style>
-    .pg-page{font-family:inherit;color:#172b4d}
-    .pg-page *{box-sizing:border-box}
-    .pg-hero{padding:22px 24px;margin-bottom:16px;border:1px solid #dce8f4;border-radius:14px;background:linear-gradient(115deg,#fff 0%,#eef6ff 60%,#e8f7f0 100%)}
-    .pg-hero small{display:block;color:#1d5fa8;font-size:10px;font-weight:800;letter-spacing:.1em;margin-bottom:7px}
-    .pg-hero h1{font-size:23px;color:#163f71;margin:0 0 6px;line-height:1.3}
-    .pg-hero p{color:#5d7592;font-size:12px;line-height:1.6;margin:0}
-    .pg-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin-bottom:16px}
-    .pg-stat{display:flex;align-items:center;gap:11px;min-width:0;min-height:82px;padding:14px;background:#fff;border:1px solid #e2e8f0;border-radius:14px}
-    .pg-stat-icon{display:grid;place-items:center;width:37px;height:37px;flex:none;border-radius:11px;font-size:18px}
-    .pg-blue-icon{color:#2563eb;background:#e8f0ff}.pg-orange-icon{color:#d97706;background:#fff1e1}.pg-green-icon{color:#059669;background:#dff8eb}.pg-red-icon{color:#d54454;background:#fff0f1}
-    .pg-stat-label{margin:0 0 5px;color:#64748b;font-size:11px}.pg-stat-number{font-size:22px;font-weight:800;color:#1e293b}
-    .pg-panel{background:#fff;border:1px solid #e2e8f0;border-radius:15px;overflow:hidden}
-    .pg-panel-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:18px}
-    .pg-panel-head h2{font-size:15px;margin:0 0 5px;color:#163f71}.pg-panel-head p{margin:0;font-size:12px;color:#94a3b8}
-    .pg-filter{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-    .pg-filter input,.pg-filter select{height:39px;min-width:0;background:#fafcff;color:#334155;border:1px solid #dfe7f1;border-radius:9px;padding:0 11px;font:12px inherit}
-    .pg-filter input{width:230px}.pg-filter select{width:158px}
-    .pg-btn{border:1px solid transparent;border-radius:9px;padding:9px 12px;font:700 12px inherit;display:inline-flex;justify-content:center;align-items:center;gap:7px;text-decoration:none;white-space:nowrap;cursor:pointer;line-height:1.4}
-    .pg-btn-blue{background:#2563eb;color:#fff}.pg-btn-blue:hover{background:#1d4ed8;color:#fff}
-    .pg-btn-light{background:#f8fafc;border-color:#e2e8f0;color:#40536b}.pg-btn-light:hover{background:#edf3fa;color:#40536b}
-    .pg-btn-green{background:#e7f9ee;border-color:#b9efd2;color:#0b8352}.pg-btn-green:hover{background:#d2f4e1;color:#0b8352}
-    .pg-btn-red{background:#fff0f2;border-color:#ffd2d8;color:#bf394b}.pg-btn-red:hover{background:#ffe3e8;color:#bf394b}
-    .pg-btn:disabled{opacity:.5;cursor:not-allowed}
-    .pg-alert{padding:13px 16px;border-radius:10px;margin-bottom:15px;font-size:12px;line-height:1.6}.pg-success{background:#ecfdf3;border:1px solid #bef1d4;color:#086d43}.pg-error{background:#fff1f2;border:1px solid #fecdd3;color:#aa3040}
-    .pg-table-wrap{width:100%;overflow-x:auto}
-    .pg-table{width:100%;min-width:890px;border-collapse:collapse}
-    .pg-table th{padding:12px 14px;text-align:left;background:#f8faff;border-block:1px solid #edf2f7;font-size:10px;color:#7890aa;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
-    .pg-table td{padding:13px 14px;border-bottom:1px solid #f0f4f8;font-size:12px;color:#40536b;vertical-align:middle}.pg-table tbody tr:hover{background:#fbfdff}
-    .pg-student{display:flex;gap:10px;align-items:center;min-width:210px}.pg-avatar{width:37px;height:37px;flex:none;display:grid;place-items:center;background:#eaf2ff;color:#2563eb;border-radius:11px;font-weight:800}
-    .pg-main{font-weight:700;color:#1b3457;font-size:12px;line-height:1.5}.pg-muted{font-size:11px;color:#8394a8;line-height:1.55;margin-top:3px}
-    .pg-badge{display:inline-flex;gap:6px;align-items:center;padding:6px 9px;border-radius:99px;font-size:10px;font-weight:800;white-space:nowrap}
-    .pg-badge:before{content:'';width:6px;height:6px;background:currentColor;border-radius:50%}
-    .pg-s-diproses{background:#fff5e5;color:#b87609}.pg-s-diverifikasi{background:#eaf2ff;color:#2563eb}.pg-s-diterima{background:#e6faef;color:#0b9362}.pg-s-ditolak{background:#fff0f1;color:#d54454}
-    .pg-actions{display:flex;flex-wrap:wrap;gap:6px}.pg-empty{text-align:center;padding:45px 16px!important;color:#94a3b8}.pg-empty strong{display:block;color:#34506d;margin-bottom:6px}
-    .pg-footer{border-top:1px solid #eef2f7;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;font-size:12px;color:#94a3b8}
-    .pg-modal{position:fixed;inset:0;z-index:1100;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(12,29,51,.60)}
-    .pg-modal.is-open{display:flex}.pg-dialog{width:100%;max-width:530px;max-height:92vh;overflow-y:auto;background:#fff;border-radius:16px;box-shadow:0 22px 65px rgba(8,26,49,.25)}.pg-dialog-wide{max-width:700px}
-    .pg-dialog-head{display:flex;align-items:start;justify-content:space-between;gap:10px;padding:20px 22px 16px;border-bottom:1px solid #eff3f7}
-    .pg-dialog-head h3{margin:0 0 5px;font-size:17px;color:#183759}.pg-dialog-head p{margin:0;font-size:12px;color:#94a3b8}
-    .pg-close{width:30px;height:30px;border:0;border-radius:8px;background:#f1f5f9;color:#475569;font-size:19px;cursor:pointer}
-    .pg-dialog-body{padding:19px 22px}.pg-dialog-foot{padding:15px 22px;border-top:1px solid #eff3f7;display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px}
-    .pg-field{margin-bottom:15px}.pg-field label{display:block;margin-bottom:7px;color:#40536b;font-weight:700;font-size:12px}.pg-field select,.pg-field textarea{display:block;width:100%;padding:10px 12px;border:1px solid #dbe5ef;border-radius:9px;color:#334155;background:#fff;font:12px inherit}.pg-field textarea{resize:vertical;min-height:105px;line-height:1.5}.pg-hint{margin-top:6px;color:#94a3b8;font-size:11px;line-height:1.5}
-    .pg-doc{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding:14px;border:1px solid #e5edf5;border-radius:11px;margin-bottom:10px}
-    .pg-doc-name{font-size:12px;color:#183759;font-weight:700}.pg-doc-sub{font-size:11px;color:#94a3b8;margin-top:5px;overflow-wrap:anywhere}.pg-doc-actions{display:flex;gap:7px;flex-wrap:wrap}
-    .pg-note{padding:12px 14px;border-radius:9px;border:1px solid #e9f0f9;background:#f7faff;color:#475569;font-size:12px;line-height:1.6;margin-top:13px;overflow-wrap:anywhere;white-space:pre-wrap}.pg-note strong{display:block;color:#163357;margin-bottom:5px}
-    .pg-preview{margin-top:14px;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden}.pg-preview-head{padding:10px 13px;background:#f8fafc;color:#334155;font-size:12px;font-weight:700;display:flex;justify-content:space-between}.pg-preview iframe{display:block;width:100%;height:420px;border:0}
-    body.pg-modal-open{overflow:hidden}
-    @media(max-width:1000px){.pg-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
-    @media(max-width:650px){.pg-stats{gap:8px}.pg-stat{padding:11px}.pg-stat-number{font-size:20px}.pg-panel-head{padding:15px}.pg-filter{width:100%}.pg-filter input{width:100%;flex:1 1 100%}.pg-filter select{flex:1}.pg-dialog-head,.pg-dialog-body,.pg-dialog-foot{padding:15px}}
+    .pg-filter {
+        margin-bottom: 20px;
+    }
+
+    .pg-search {
+        flex: 1;
+        min-width: 200px;
+    }
+
+    .pg-filter .sa-select {
+        width: auto;
+        min-width: 180px;
+    }
+
+    .pg-table {
+        min-width: 890px;
+    }
+
+    .pg-table .sa-student {
+        min-width: 210px;
+    }
+
+    .pg-table .sa-actions {
+        flex-wrap: nowrap;
+    }
+
+    .pg-count {
+        padding: 7px 12px;
+        border-radius: 20px;
+        background: var(--sa-primary-soft);
+        color: var(--sa-primary);
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .pg-status-tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 16px;
+    }
+
+    .pg-tab-active {
+        color: #fff;
+        background: var(--sa-primary);
+        border-color: var(--sa-primary);
+    }
+
+    .pg-tab-active:hover {
+        color: #fff;
+        background: var(--sa-primary-hover);
+    }
+
+    .pg-doc {
+        padding: 16px;
+        border: 1px solid var(--sa-border);
+        border-radius: 11px;
+        margin-bottom: 12px;
+        background: #fff;
+    }
+
+    .pg-doc-name {
+        color: var(--sa-heading);
+        font-weight: 700;
+        font-size: 13px;
+    }
+
+    .pg-doc-url {
+        margin-top: 13px;
+        height: 36px;
+        min-height: 36px;
+        padding: 8px 12px;
+        font-size: 11px;
+        background: #f8fafc;
+        text-overflow: ellipsis;
+    }
+
+    .pg-doc-actions {
+        display: flex;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 12px;
+    }
+
+    .pg-doc-actions .sa-btn {
+        min-width: 110px;
+    }
+
+    .pg-note {
+        padding: 14px;
+        margin-top: 13px;
+        background: #f8fafc;
+        border: 1px solid var(--sa-border);
+        border-radius: 9px;
+        overflow-wrap: anywhere;
+    }
+
+    .pg-note strong {
+        display: block;
+        color: var(--sa-heading);
+        font-size: 12px;
+        margin-bottom: 7px;
+    }
+
+    .pg-note-content {
+        white-space: pre-wrap;
+        font-size: 13px;
+        line-height: 1.7;
+    }
+
+    .pg-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        padding-top: 18px;
+        border-top: 1px solid var(--sa-border);
+        margin-top: 12px;
+        color: var(--sa-muted);
+        font-size: 12px;
+    }
+
+    .pg-pagination {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+
+    .pg-page-number {
+        min-width: 34px;
+        min-height: 34px;
+        display: grid;
+        place-items: center;
+        padding: 6px 10px;
+        border: 1px solid var(--sa-border);
+        border-radius: 8px;
+        background: #fff;
+        color: var(--sa-text);
+        font-size: 12px;
+    }
+
+    .pg-page-number.active {
+        color: #fff;
+        background: var(--sa-primary);
+        border-color: var(--sa-primary);
+    }
+
+    .pg-toast {
+        position: fixed;
+        top: 24px;
+        right: 24px;
+        z-index: 10001;
+        max-width: calc(100vw - 30px);
+        padding: 14px 18px;
+        border-radius: 10px;
+        box-shadow: 0 10px 30px rgba(15,23,42,.12);
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .pg-toast[hidden] {
+        display: none !important;
+    }
+
+    body.pg-modal-open {
+        overflow: hidden;
+    }
+
+    .pg-field-hint {
+        margin-top: 7px;
+        font-size: 11px;
+        color: var(--sa-muted);
+        line-height: 1.6;
+    }
+
+    @media(max-width:650px) {
+        .pg-search,
+        .pg-filter .sa-select {
+            width: 100%;
+            min-width: 0;
+            flex: none;
+        }
+
+        .pg-footer {
+            justify-content: center;
+        }
+
+        .pg-toast {
+            top: 15px;
+            right: 15px;
+        }
+    }
 </style>
 
-<div class="pg-page">
-    <header class="pg-hero">
-        <h1>Verifikasi Pengajuan Magang</h1>
-        <p>Pantau pengajuan mahasiswa, periksa dokumen, dan tentukan keputusan magang di BPS Kota Batu.</p>
+<div class="sa-page">
+
+    {{-- HEADER --}}
+
+    <header class="sa-hero">
+        <div>
+            <h1>Verifikasi Pengajuan Magang</h1>
+
+            <p>
+                Periksa dokumen persyaratan mahasiswa,
+                tentukan keputusan, dan kelola penempatan
+                peserta magang BPS Kota Batu.
+            </p>
+        </div>
+
+        <div class="sa-stat-icon sa-icon-blue">
+            <i class="bi bi-clipboard-check"></i>
+        </div>
     </header>
 
-    @if(session('success'))<div class="pg-alert pg-success" role="status">{{ session('success') }}</div>@endif
-    @if(session('error'))<div class="pg-alert pg-error" role="alert">{{ session('error') }}</div>@endif
-    @if($errors->any())<div class="pg-alert pg-error" role="alert">{{ $errors->first() }}</div>@endif
+    {{-- NOTIFIKASI --}}
 
-    <div class="pg-stats">
-        <div class="pg-stat"><div class="pg-stat-icon pg-blue-icon"><i class="bi bi-files"></i></div><div><p class="pg-stat-label">Total Pengajuan</p><div class="pg-stat-number">{{ $hitung['semua'] ?? 0 }}</div></div></div>
-        <div class="pg-stat"><div class="pg-stat-icon pg-orange-icon"><i class="bi bi-hourglass-split"></i></div><div><p class="pg-stat-label">Menunggu Keputusan</p><div class="pg-stat-number">{{ $totalMenunggu }}</div></div></div>
-        <div class="pg-stat"><div class="pg-stat-icon pg-green-icon"><i class="bi bi-check-circle"></i></div><div><p class="pg-stat-label">Diterima</p><div class="pg-stat-number">{{ $hitung['diterima'] ?? 0 }}</div></div></div>
-        <div class="pg-stat"><div class="pg-stat-icon pg-red-icon"><i class="bi bi-x-circle"></i></div><div><p class="pg-stat-label">Ditolak</p><div class="pg-stat-number">{{ $hitung['ditolak'] ?? 0 }}</div></div></div>
-    </div>
-
-    <section class="pg-panel">
-        <div class="pg-panel-head">
-            <div><h2>Daftar Pengajuan Mahasiswa</h2><p>Pengajuan resmi yang sudah dikirim; draft mahasiswa tidak muncul di sini.</p></div>
-            <form class="pg-filter" method="GET" action="{{ route('admin.pengajuan.index') }}">
-                <input type="search" name="q" value="{{ request('q') }}" placeholder="Cari nama, NIM, universitas..." aria-label="Cari mahasiswa">
-                <select name="status" aria-label="Filter status">
-                    <option value="">Semua status</option>
-                    @foreach($statusLabels as $value => $label)
-                        <option value="{{ $value }}" @selected(request('status') === $value)>{{ $label }}</option>
-                    @endforeach
-                </select>
-                <button class="pg-btn pg-btn-blue" type="submit">Cari</button>
-                @if(request()->filled('q') || request()->filled('status'))
-                    <a class="pg-btn pg-btn-light" href="{{ route('admin.pengajuan.index') }}">Reset</a>
-                @endif
-            </form>
-        </div>
-        <div class="pg-table-wrap">
-            <table class="pg-table">
-                <thead><tr><th>Mahasiswa</th><th>Periode</th><th>Dokumen</th><th>Status</th><th>Aksi</th></tr></thead>
-                <tbody>
-                    @forelse($daftar as $p)
-                        @php
-                            $mhs = $p->user?->mahasiswa;
-                            $nama = $mhs?->nama ?: ($p->user?->name ?? 'Mahasiswa');
-                            $inisial = \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr($nama, 0, 1));
-                            $kampus = $mhs?->perguruan_tinggi;
-                            $prodi = $mhs?->program_studi;
-                            $nim = $mhs?->nim;
-                            $jumlahDokumen = collect([
-                                filled($p->link_cv),
-                                filled($p->link_surat),
-                                filled($p->link_proposal),
-                            ])->filter()->count();
-                        @endphp
-                        <tr>
-                            <td>
-                                <div class="pg-student"><span class="pg-avatar">{{ $inisial }}</span><div>
-                                    <div class="pg-main">{{ $nama }}</div>
-                                    <div class="pg-muted">NIM: {{ $nim ?: '—' }} · {{ $p->user?->email ?? '—' }}</div>
-                                    <div class="pg-muted">{{ $kampus ?: '—' }}{{ $prodi ? ' / '.$prodi : '' }}</div>
-                                </div></div>
-                            </td>
-                            <td>
-                                <div class="pg-main">{{ $tanggal($p->periode_mulai) }}</div>
-                                <div class="pg-muted">s/d {{ $tanggal($p->periode_selesai) }}</div>
-                                @if($p->durasi_bulan)<div class="pg-muted">{{ $p->durasi_bulan }} bulan · {{ ucfirst($p->jenis_pendaftaran ?? 'reguler') }}</div>@endif
-                            </td>
-                            <td><span class="pg-badge {{ $jumlahDokumen === 3 ? 'pg-s-diterima' : 'pg-s-diproses' }}">{{ $jumlahDokumen }}/3 Link Drive</span></td>
-                            <td><span class="pg-badge pg-s-{{ in_array($p->status, array_keys($statusLabels), true) ? $p->status : 'diproses' }}">{{ $statusLabels[$p->status] ?? ucfirst($p->status) }}</span></td>
-                            <td><div class="pg-actions">
-                                <button type="button" class="pg-btn pg-btn-blue" data-modal-open="pg-dok-{{ $p->id }}">Periksa Berkas</button>
-                                <a class="pg-btn pg-btn-light" href="{{ route('admin.pengajuan.show', $p) }}">Detail</a>
-                            </div></td>
-                        </tr>
-                    @empty
-                        <tr><td colspan="5" class="pg-empty"><strong>Belum ada pengajuan yang ditemukan</strong>Coba ubah pencarian atau tunggu mahasiswa mengirim pengajuan.</td></tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
-        <div class="pg-footer"><span>Menampilkan {{ $daftar->count() }} dari {{ $daftar->total() }} pengajuan sesuai filter</span><div>{{ $daftar->links() }}</div></div>
-    </section>
-</div>
-
-@foreach($daftar as $p)
-    @php
-        $dokumen = [
-            ['jenis'=>'cv','judul'=>'Curriculum Vitae (CV)','link'=>$p->link_cv],
-            ['jenis'=>'surat','judul'=>'Surat Pengantar','link'=>$p->link_surat],
-            ['jenis'=>'proposal','judul'=>'Proposal Magang','link'=>$p->link_proposal],
-        ];
-        $bisaDiproses = in_array($p->status, ['diproses', 'diverifikasi'], true);
-    @endphp
-    <div class="pg-modal" id="pg-dok-{{ $p->id }}" role="dialog" aria-modal="true" aria-label="Dokumen pengajuan {{ $p->user?->name }}" aria-hidden="true">
-        <div class="pg-dialog pg-dialog-wide">
-            <div class="pg-dialog-head">
-                <div><h3>Dokumen Pengajuan</h3><p>{{ $p->user?->name ?? 'Mahasiswa' }} · {{ $tanggal($p->created_at) }}</p></div>
-                <button type="button" class="pg-close" data-modal-close aria-label="Tutup">×</button>
-            </div>
-            <div class="pg-dialog-body">
-                <div class="pg-hint" style="margin-bottom:14px">Mahasiswa mengumpulkan dokumen melalui tautan Google Drive atau Google Docs. Pastikan izin berbagi memungkinkan Admin membukanya.</div>
-                @foreach($dokumen as $d)
-                    <div class="pg-doc">
-                        <div>
-                            <div class="pg-doc-name"><i class="bi bi-link-45deg"></i> {{ $d['judul'] }}</div>
-                            <div class="pg-doc-sub">{{ filled($d['link']) ? 'Tautan Google Drive / Docs tersedia' : 'Tautan belum dikirim' }}</div>
-                        </div>
-                        <div class="pg-doc-actions">
-                            @if(filled($d['link']) && $adaRouteDokumen)
-                                <a class="pg-btn pg-btn-blue" href="{{ route('admin.pengajuan.dokumen', [$p, $d['jenis']]) }}" target="_blank" rel="noopener noreferrer"><i class="bi bi-box-arrow-up-right"></i> Buka Google Drive</a>
-                            @elseif(filled($d['link']))
-                                <span class="pg-muted">Route dokumen Admin belum terdaftar</span>
-                            @else
-                                <span class="pg-muted">Belum tersedia</span>
-                            @endif
-                        </div>
-                    </div>
-                @endforeach
-                @if($p->tujuan_magang || $p->motivasi)<div class="pg-note"><strong>Maksud dan Tujuan Magang</strong>{{ $p->tujuan_magang ?: $p->motivasi }}</div>@endif
-                @if($p->keterangan_tambahan)<div class="pg-note"><strong>Keterangan Tambahan</strong>{{ $p->keterangan_tambahan }}</div>@endif
-                @if($p->catatan_admin)<div class="pg-note"><strong>Catatan Admin</strong>{{ $p->catatan_admin }}</div>@endif
-
-            </div>
-            <div class="pg-dialog-foot">
-                @if($bisaDiproses)
-                    @if($p->status === 'diproses')
-                        <form method="POST" action="{{ route('admin.pengajuan.verifikasi', $p) }}" style="margin:0">@csrf
-                            <button class="pg-btn pg-btn-green" type="submit">Verifikasi</button>
-                        </form>
-                    @endif
-                    <button type="button" class="pg-btn pg-btn-blue" data-modal-open="pg-terima-{{ $p->id }}">Terima</button>
-                    <button type="button" class="pg-btn pg-btn-red" data-modal-open="pg-tolak-{{ $p->id }}">Tolak</button>
-                @endif
-                <button type="button" class="pg-btn pg-btn-light" data-modal-close>Tutup</button>
-            </div>
-        </div>
-    </div>
-
-    @if($bisaDiproses)
-        <div class="pg-modal" id="pg-terima-{{ $p->id }}" role="dialog" aria-modal="true" aria-label="Terima pengajuan" aria-hidden="true">
-            <div class="pg-dialog">
-                <form method="POST" action="{{ route('admin.pengajuan.terima', $p) }}">
-                    @csrf
-                    <div class="pg-dialog-head"><div><h3>Terima Pengajuan</h3><p>{{ $p->user?->name }} · Tentukan penempatan mahasiswa</p></div><button class="pg-close" type="button" data-modal-close aria-label="Tutup">×</button></div>
-                    <div class="pg-dialog-body">
-                        @if($divisis->isEmpty())<div class="pg-note">Belum ada divisi. Silakan kelola divisi terlebih dahulu.</div>@endif
-                        <div class="pg-field"><label for="pg-divisi-{{ $p->id }}">Divisi Penempatan *</label>
-                            <select id="pg-divisi-{{ $p->id }}" name="divisi_id" data-pg-divisi data-jobdesk="pg-jobdesk-{{ $p->id }}" data-pembimbing="pg-pembimbing-{{ $p->id }}" required>
-                                <option value="">Pilih divisi</option>
-                                @foreach($divisis as $dv)<option value="{{ $dv->id }}" data-jobdesk="{{ $dv->jobdesk }}" @selected((string) old('divisi_id', $p->divisi_id) === (string) $dv->id)>{{ $dv->nama }}</option>@endforeach
-                            </select>
-                        </div>
-                        <div class="pg-field"><label for="pg-pembimbing-{{ $p->id }}">Pembimbing *</label>
-                            <select id="pg-pembimbing-{{ $p->id }}" name="pembimbing_id" required>
-                                <option value="">Pilih pembimbing</option>
-                                @foreach($pembimbings as $pb)<option value="{{ $pb->id }}" data-divisi="{{ $pb->divisi_id }}" @selected((string) old('pembimbing_id', $p->pembimbing_id) === (string) $pb->id)>{{ $pb->nama }}</option>@endforeach
-                            </select>
-                            <div class="pg-hint">Pembimbing ditampilkan sesuai divisi yang dipilih.</div>
-                        </div>
-                        <div class="pg-field"><label for="pg-jobdesk-{{ $p->id }}">Jobdesk *</label><textarea id="pg-jobdesk-{{ $p->id }}" name="jobdesk" maxlength="2000" required placeholder="Jelaskan tugas mahasiswa selama magang...">{{ old('jobdesk', $p->jobdesk) }}</textarea><div class="pg-hint">Dapat terisi otomatis berdasarkan divisi dan disesuaikan kembali.</div></div>
-                    </div>
-                    <div class="pg-dialog-foot"><button type="button" class="pg-btn pg-btn-light" data-modal-close>Batal</button><button type="submit" class="pg-btn pg-btn-blue" @disabled($divisis->isEmpty() || $pembimbings->isEmpty())>Terima Pengajuan</button></div>
-                </form>
-            </div>
-        </div>
-        <div class="pg-modal" id="pg-tolak-{{ $p->id }}" role="dialog" aria-modal="true" aria-label="Tolak pengajuan" aria-hidden="true">
-            <div class="pg-dialog">
-                <form method="POST" action="{{ route('admin.pengajuan.tolak', $p) }}">
-                    @csrf
-                    <div class="pg-dialog-head"><div><h3>Tolak Pengajuan</h3><p>{{ $p->user?->name }} · Sertakan alasan yang jelas</p></div><button class="pg-close" type="button" data-modal-close aria-label="Tutup">×</button></div>
-                    <div class="pg-dialog-body"><div class="pg-field"><label for="pg-alasan-{{ $p->id }}">Alasan Penolakan *</label><textarea id="pg-alasan-{{ $p->id }}" name="catatan_admin" minlength="5" maxlength="1000" required placeholder="Tuliskan alasan penolakan...">{{ old('catatan_admin') }}</textarea><div class="pg-hint">Minimal 5 karakter. Catatan akan terlihat oleh mahasiswa.</div></div></div>
-                    <div class="pg-dialog-foot"><button type="button" class="pg-btn pg-btn-light" data-modal-close>Batal</button><button type="submit" class="pg-btn pg-btn-red">Tolak Pengajuan</button></div>
-                </form>
-            </div>
+    @if(session('success'))
+        <div class="sa-alert sa-alert-success" role="status">
+            <i class="bi bi-check-circle"></i>
+            {{ session('success') }}
         </div>
     @endif
-@endforeach
+
+    @if(session('error'))
+        <div class="sa-alert sa-alert-error" role="alert">
+            <i class="bi bi-exclamation-circle"></i>
+            {{ session('error') }}
+        </div>
+    @endif
+
+    @if($errors->any())
+        <div class="sa-alert sa-alert-error" role="alert">
+            <strong>Periksa kembali data:</strong>
+
+            <ul style="padding-left:20px;margin-top:7px">
+                @foreach($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
+    {{-- STATISTIK --}}
+
+    <div class="sa-stats">
+
+        @foreach($statistik as $stat)
+            <a href="{{ route('admin.pengajuan.index', array_filter([
+                'status' => $stat['status']
+            ])) }}"
+               class="sa-stat">
+
+                <div class="sa-stat-icon sa-icon-{{ $stat['warna'] }}">
+                    <i class="bi {{ $stat['icon'] }}"></i>
+                </div>
+
+                <div class="sa-stat-content">
+                    <div class="sa-stat-label">
+                        {{ $stat['label'] }}
+                    </div>
+
+                    <div class="sa-stat-value">
+                        {{ $stat['jumlah'] }}
+                    </div>
+                </div>
+
+            </a>
+        @endforeach
+
+    </div>
+
+    {{-- DAFTAR PENGAJUAN --}}
+
+    <section class="sa-panel">
+
+        <div class="sa-panel-head">
+
+            <div>
+                <h2>
+                    <i class="bi bi-inbox"></i>
+                    Daftar Pengajuan Mahasiswa
+                </h2>
+
+                <p class="sa-panel-description">
+                    Pengajuan yang telah dikirim melalui SIMASTA.
+                </p>
+            </div>
+
+            <span class="pg-count">
+                {{ $daftar->total() }} pengajuan
+            </span>
+
+        </div>
+
+        {{-- TAB STATUS --}}
+
+        <div class="pg-status-tabs">
+
+            <a href="{{ route('admin.pengajuan.index', array_filter([
+                'q' => request('q')
+            ])) }}"
+               class="sa-btn sa-btn-light sa-btn-small
+               {{ !request()->filled('status') ? 'pg-tab-active' : '' }}">
+                Semua ({{ $hitung['semua'] }})
+            </a>
+
+            @foreach($statusLabels as $status => $label)
+                <a href="{{ route('admin.pengajuan.index', array_filter([
+                    'q' => request('q'),
+                    'status' => $status
+                ])) }}"
+                   class="sa-btn sa-btn-light sa-btn-small
+                   {{ request('status') === $status ? 'pg-tab-active' : '' }}">
+
+                    {{ $label }} ({{ $hitung[$status] ?? 0 }})
+
+                </a>
+            @endforeach
+
+        </div>
+
+        {{-- FILTER --}}
+
+        <form class="sa-filter pg-filter"
+              method="GET"
+              action="{{ route('admin.pengajuan.index') }}">
+
+            <div class="pg-search">
+                <input type="search"
+                       name="q"
+                       value="{{ request('q') }}"
+                       maxlength="150"
+                       class="sa-input"
+                       placeholder="Cari nama, NIM, atau perguruan tinggi..."
+                       aria-label="Cari mahasiswa">
+            </div>
+
+            <select name="status"
+                    class="sa-select"
+                    aria-label="Filter status pengajuan">
+
+                <option value="">Semua Status</option>
+
+                @foreach($statusLabels as $status => $label)
+
+                    <option value="{{ $status }}"
+                        @selected(request('status') === $status)>
+
+                        {{ $label }}
+
+                    </option>
+
+                @endforeach
+
+            </select>
+
+            <button type="submit"
+                    class="sa-btn sa-btn-primary">
+                <i class="bi bi-search"></i>
+                Cari
+            </button>
+
+            <a href="{{ route('admin.pengajuan.index') }}"
+               class="sa-btn sa-btn-light">
+                <i class="bi bi-arrow-clockwise"></i>
+                Reset
+            </a>
+
+        </form>
+
+        {{-- TABEL --}}
+
+        <div class="sa-table-wrap">
+
+            <table class="sa-table pg-table">
+
+                <thead>
+                    <tr>
+                        <th>Mahasiswa</th>
+                        <th>Periode Magang</th>
+                        <th>Dokumen</th>
+                        <th>Status</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @forelse($daftar as $p)
+
+                        @php
+                            $mhs = $p->user?->mahasiswa;
+
+                            $nama = $mhs?->nama
+                                ?: ($p->user?->name ?? 'Mahasiswa');
+
+                            $inisial = collect(
+                                preg_split('/\s+/', trim($nama))
+                            )
+                                ->filter()
+                                ->take(2)
+                                ->map(fn ($kata) =>
+                                    mb_strtoupper(mb_substr($kata, 0, 1))
+                                )
+                                ->implode('');
+
+                            $berkas = $dokumenMap->get($p->id);
+
+                            $jumlah = $berkas
+                                ->where('tersedia', true)->count();
+
+                            $drive = $berkas
+                                ->where('drive', true)->count();
+
+                            $pdf = $berkas
+                                ->where('pdf', true)->count();
+
+                            $sumber = match (true) {
+                                $drive > 0 && $pdf > 0 =>
+                                    'Google Drive & PDF',
+                                $drive > 0 => 'Google Drive',
+                                $pdf > 0 => 'Arsip PDF',
+                                default => 'Belum tersedia',
+                            };
+
+                            $statusClass = isset($statusLabels[$p->status])
+                                ? $p->status
+                                : 'default';
+                        @endphp
+
+                        <tr>
+
+                            <td>
+                                <div class="sa-student">
+
+                                    <div class="sa-avatar">
+                                        {{ $inisial }}
+                                    </div>
+
+                                    <div>
+                                        <div class="sa-table-title">
+                                            {{ $nama }}
+                                        </div>
+
+                                        <div class="sa-muted">
+                                            NIM: {{ $mhs?->nim ?: '—' }}
+                                        </div>
+
+                                        <div class="sa-muted">
+                                            {{ $mhs?->perguruan_tinggi ?: '—' }}
+                                        </div>
+
+                                        <div class="sa-muted">
+                                            {{ $mhs?->program_studi ?: '—' }}
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </td>
+
+                            <td>
+                                <div class="sa-table-title">
+                                    {{ $tanggal($p->periode_mulai) }}
+                                </div>
+
+                                <div class="sa-muted">
+                                    s/d {{ $tanggal($p->periode_selesai) }}
+                                </div>
+
+                                @if($p->durasi_bulan)
+                                    <div class="sa-muted">
+                                        {{ $p->durasi_bulan }} bulan
+                                    </div>
+                                @endif
+                            </td>
+
+                            <td>
+                                <span class="sa-badge
+                                    {{ $jumlah === 3
+                                        ? 'sa-status-diterima'
+                                        : 'sa-status-diproses' }}">
+
+                                    {{ $jumlah }}/3 Dokumen
+
+                                </span>
+
+                                <div class="sa-muted"
+                                     style="margin-top:6px">
+                                    {{ $sumber }}
+                                </div>
+                            </td>
+
+                            <td>
+                                <span class="sa-badge sa-status-{{ $statusClass }}">
+                                    {{ $statusLabels[$p->status] ?? 'Tidak diketahui' }}
+                                </span>
+                            </td>
+
+                            <td>
+                                <div class="sa-actions">
+
+                                    <button type="button"
+                                            class="sa-btn sa-btn-primary sa-btn-small"
+                                            data-pg-open="pg-dok-{{ $p->id }}">
+
+                                        <i class="bi bi-folder2-open"></i>
+                                        Periksa Berkas
+
+                                    </button>
+
+                                    <a href="{{ route('admin.pengajuan.show', $p) }}"
+                                       class="sa-btn sa-btn-light sa-btn-small">
+
+                                        <i class="bi bi-eye"></i>
+                                        Detail
+
+                                    </a>
+
+                                </div>
+                            </td>
+
+                        </tr>
+
+                    @empty
+
+                        <tr>
+                            <td colspan="5">
+                                <div class="sa-empty">
+                                    <i class="bi bi-inbox"></i>
+                                    Tidak ada pengajuan yang ditemukan.
+                                </div>
+                            </td>
+                        </tr>
+
+                    @endforelse
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {{-- PAGINATION --}}
+
+        <div class="pg-footer">
+
+            <span>
+                Menampilkan
+                {{ $daftar->firstItem() ?? 0 }}
+                -
+                {{ $daftar->lastItem() ?? 0 }}
+                dari {{ $daftar->total() }} pengajuan.
+            </span>
+
+            @if($daftar->hasPages())
+
+                <nav class="pg-pagination"
+                     aria-label="Halaman pengajuan">
+
+                    @unless($daftar->onFirstPage())
+
+                        <a class="pg-page-number"
+                           href="{{ $daftar->previousPageUrl() }}"
+                           aria-label="Halaman sebelumnya">
+                            <i class="bi bi-chevron-left"></i>
+                        </a>
+
+                    @endunless
+
+                    @for(
+                        $page = max(1, $daftar->currentPage() - 2);
+                        $page <= min($daftar->lastPage(), $daftar->currentPage() + 2);
+                        $page++
+                    )
+
+                        <a href="{{ $daftar->url($page) }}"
+                           class="pg-page-number
+                           {{ $page === $daftar->currentPage() ? 'active' : '' }}"
+                           @if($page === $daftar->currentPage())
+                               aria-current="page"
+                           @endif>
+
+                            {{ $page }}
+
+                        </a>
+
+                    @endfor
+
+                    @if($daftar->hasMorePages())
+
+                        <a class="pg-page-number"
+                           href="{{ $daftar->nextPageUrl() }}"
+                           aria-label="Halaman berikutnya">
+                            <i class="bi bi-chevron-right"></i>
+                        </a>
+
+                    @endif
+
+                </nav>
+
+            @endif
+
+        </div>
+
+    </section>
+
+    {{-- MODAL PER MAHASISWA --}}
+
+    @foreach($daftar as $p)
+
+        @php
+            $dokumen = $dokumenMap->get($p->id);
+
+            $lengkap = $dokumen
+                ->where('tersedia', true)->count() === 3;
+
+            $bisaDiproses = in_array(
+                $p->status,
+                ['diproses', 'diverifikasi'],
+                true
+            );
+
+            $nama = $p->user?->mahasiswa?->nama
+                ?: ($p->user?->name ?? 'Mahasiswa');
+
+            $formTerimaAktif =
+                old('_pg_modal') === 'pg-terima-'.$p->id;
+
+            $formTolakAktif =
+                old('_pg_modal') === 'pg-tolak-'.$p->id;
+        @endphp
+
+        {{-- MODAL PERIKSA BERKAS --}}
+
+        <div class="sa-modal pg-modal"
+             id="pg-dok-{{ $p->id }}"
+             role="dialog"
+             aria-modal="true"
+             aria-hidden="true"
+             aria-labelledby="pg-judul-{{ $p->id }}">
+
+            <div class="sa-dialog sa-dialog-wide">
+
+                <div class="sa-dialog-head">
+
+                    <div>
+                        <h3 id="pg-judul-{{ $p->id }}">
+                            Periksa Berkas Pengajuan
+                        </h3>
+
+                        <p>
+                            {{ $nama }}
+                            · {{ $tanggal($p->created_at) }}
+                        </p>
+                    </div>
+
+                    <button type="button"
+                            class="sa-close"
+                            data-pg-close
+                            aria-label="Tutup">
+                        &times;
+                    </button>
+
+                </div>
+
+                <div class="sa-dialog-body">
+
+                    <div class="sa-alert
+                        {{ $lengkap
+                            ? 'sa-alert-info'
+                            : 'sa-alert-error' }}">
+
+                        <i class="bi bi-info-circle"></i>
+
+                        @if($lengkap)
+                            Seluruh dokumen tersedia.
+                            Pastikan isi dan izin akses setiap dokumen
+                            telah diperiksa sebelum memberikan keputusan.
+                        @else
+                            Dokumen belum lengkap.
+                            Verifikasi dan penerimaan belum dapat dilakukan.
+                        @endif
+
+                    </div>
+
+                    @foreach($dokumen as $d)
+
+                        <div class="pg-doc">
+
+                            <div class="sa-student">
+
+                                <div class="sa-avatar">
+                                    <i class="bi {{ $d['icon'] }}"
+                                       style="font-size:19px"></i>
+                                </div>
+
+                                <div>
+                                    <div class="pg-doc-name">
+                                        {{ $d['judul'] }}
+                                    </div>
+
+                                    <div class="sa-muted"
+                                         style="color:{{ $d['tersedia'] ? '#059669' : '#b45309' }}">
+
+                                        {{ $d['status'] }}
+
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <input type="text"
+                                   class="sa-input pg-doc-url"
+                                   value="{{ $d['informasi'] }}"
+                                   aria-label="Informasi {{ $d['judul'] }}"
+                                   readonly>
+
+                            <div class="pg-doc-actions">
+
+                                <button type="button"
+                                        class="sa-btn sa-btn-light sa-btn-small"
+
+                                        @if($d['drive'])
+                                            data-pg-copy="{{ $d['link'] }}"
+                                        @else
+                                            disabled
+                                            title="Tidak memiliki link Google Drive"
+                                        @endif>
+
+                                    <i class="bi bi-copy"></i>
+                                    Salin Link
+
+                                </button>
+
+                                @if($d['tersedia'])
+
+                                    <a href="{{ route('admin.pengajuan.dokumen', [$p, $d['jenis']]) }}"
+                                       target="_blank"
+                                       rel="noopener noreferrer"
+                                       class="sa-btn sa-btn-primary sa-btn-small">
+
+                                        <i class="bi bi-box-arrow-up-right"></i>
+                                        Buka Dokumen
+
+                                    </a>
+
+                                @else
+
+                                    <button type="button"
+                                            class="sa-btn sa-btn-primary sa-btn-small"
+                                            disabled>
+
+                                        <i class="bi bi-box-arrow-up-right"></i>
+                                        Buka Dokumen
+
+                                    </button>
+
+                                @endif
+
+                            </div>
+
+                        </div>
+
+                    @endforeach
+
+                    @foreach([
+                        'Maksud dan Tujuan Magang' =>
+                            $p->tujuan_magang ?: $p->motivasi,
+                        'Keterangan Tambahan' =>
+                            $p->keterangan_tambahan,
+                        'Catatan Admin' =>
+                            $p->catatan_admin,
+                    ] as $label => $isi)
+
+                        @if(filled($isi))
+
+                            <div class="pg-note">
+                                <strong>{{ $label }}</strong>
+                                <div class="pg-note-content">{{ $isi }}</div>
+                            </div>
+
+                        @endif
+
+                    @endforeach
+
+                </div>
+
+                <div class="sa-dialog-footer">
+
+                    @if($bisaDiproses)
+
+                        @if($p->status === 'diproses')
+
+                            <form method="POST"
+                                  action="{{ route('admin.pengajuan.verifikasi', $p) }}">
+
+                                @csrf
+
+                                <input type="hidden"
+                                       name="_pg_modal"
+                                       value="pg-dok-{{ $p->id }}">
+
+                                <button type="submit"
+                                        class="sa-btn sa-btn-success"
+                                        @disabled(!$lengkap)>
+
+                                    <i class="bi bi-check2-circle"></i>
+                                    Verifikasi
+
+                                </button>
+
+                            </form>
+
+                        @endif
+
+                        <button type="button"
+                                class="sa-btn sa-btn-primary"
+                                data-pg-open="pg-terima-{{ $p->id }}"
+                                @disabled(!$lengkap)>
+
+                            <i class="bi bi-check-lg"></i>
+                            Terima
+
+                        </button>
+
+                        <button type="button"
+                                class="sa-btn sa-btn-danger"
+                                data-pg-open="pg-tolak-{{ $p->id }}">
+
+                            <i class="bi bi-x-circle"></i>
+                            Tolak
+
+                        </button>
+
+                    @endif
+
+                    <button type="button"
+                            class="sa-btn sa-btn-light"
+                            data-pg-close>
+                        Tutup
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        @if($bisaDiproses)
+
+            {{-- MODAL TERIMA --}}
+
+            <div class="sa-modal pg-modal"
+                 id="pg-terima-{{ $p->id }}"
+                 role="dialog"
+                 aria-modal="true"
+                 aria-hidden="true"
+                 aria-label="Terima pengajuan">
+
+                <div class="sa-dialog">
+
+                    <form method="POST"
+                          action="{{ route('admin.pengajuan.terima', $p) }}">
+
+                        @csrf
+
+                        <input type="hidden"
+                               name="_pg_modal"
+                               value="pg-terima-{{ $p->id }}">
+
+                        <div class="sa-dialog-head">
+
+                            <div>
+                                <h3>Terima Pengajuan</h3>
+                                <p>{{ $nama }} · Tentukan penempatan</p>
+                            </div>
+
+                            <button type="button"
+                                    class="sa-close"
+                                    data-pg-close
+                                    aria-label="Tutup">
+                                &times;
+                            </button>
+
+                        </div>
+
+                        <div class="sa-dialog-body">
+
+                            @if($formTerimaAktif && $errors->any())
+
+                                <div class="sa-alert sa-alert-error">
+                                    @foreach($errors->all() as $error)
+                                        <div>{{ $error }}</div>
+                                    @endforeach
+                                </div>
+
+                            @endif
+
+                            @if(!$lengkap)
+                                <div class="sa-alert sa-alert-error">
+                                    Dokumen mahasiswa belum lengkap.
+                                </div>
+                            @endif
+
+                            @if($timKerjas->isEmpty() || $pembimbings->isEmpty())
+                                <div class="sa-alert sa-alert-error">
+                                    Lengkapi master tim kerja dan
+                                    pembimbing terlebih dahulu.
+                                </div>
+                            @endif
+
+                            <div class="sa-field">
+
+                                <label class="sa-label"
+                                       for="pg-tim-{{ $p->id }}">
+                                    Tim Kerja
+                                    <span class="sa-required">*</span>
+                                </label>
+
+                                <select name="tim_kerja_id"
+                                        id="pg-tim-{{ $p->id }}"
+                                        class="sa-select"
+                                        data-pg-team
+                                        required>
+
+                                    <option value="">Pilih Tim Kerja</option>
+
+                                    @foreach($timKerjas as $tim)
+
+                                        <option value="{{ $tim->id }}"
+                                                data-jobdesk="{{ $tim->jobdesk ?? '' }}"
+                                                @selected(
+                                                    (string) ($formTerimaAktif
+                                                        ? old('tim_kerja_id')
+                                                        : $p->tim_kerja_id)
+                                                    === (string) $tim->id
+                                                )>
+
+                                            {{ $tim->nama }}
+
+                                        </option>
+
+                                    @endforeach
+
+                                </select>
+
+                            </div>
+
+                            <div class="sa-field">
+
+                                <label class="sa-label"
+                                       for="pg-pb-{{ $p->id }}">
+                                    Pembimbing Lapangan
+                                    <span class="sa-required">*</span>
+                                </label>
+
+                                <select name="pembimbing_id"
+                                        id="pg-pb-{{ $p->id }}"
+                                        class="sa-select"
+                                        required>
+
+                                    <option value="">Pilih Pembimbing</option>
+
+                                    @foreach($pembimbings as $pb)
+
+                                        <option value="{{ $pb->id }}"
+                                                @selected(
+                                                    (string) ($formTerimaAktif
+                                                        ? old('pembimbing_id')
+                                                        : $p->pembimbing_id)
+                                                    === (string) $pb->id
+                                                )>
+                                            {{ $pb->nama }}
+                                        </option>
+
+                                    @endforeach
+
+                                </select>
+
+                                <p class="pg-field-hint">
+                                    Pembimbing dapat dipilih lintas tim kerja.
+                                </p>
+
+                            </div>
+
+                            <div class="sa-field">
+
+                                <label class="sa-label"
+                                       for="pg-jobdesk-{{ $p->id }}">
+                                    Jobdesk Magang
+                                    <span class="sa-required">*</span>
+                                </label>
+
+                                <textarea name="jobdesk"
+                                          id="pg-jobdesk-{{ $p->id }}"
+                                          class="sa-textarea"
+                                          data-pg-jobdesk
+                                          maxlength="2000"
+                                          required>{{ $formTerimaAktif
+                                    ? old('jobdesk')
+                                    : ($p->jobdesk ?: $p->timKerja?->jobdesk) }}</textarea>
+
+                                <p class="pg-field-hint">
+                                    Terisi otomatis berdasarkan tim kerja
+                                    dan dapat disesuaikan.
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                        <div class="sa-dialog-footer">
+
+                            <button type="button"
+                                    class="sa-btn sa-btn-light"
+                                    data-pg-open="pg-dok-{{ $p->id }}">
+                                Kembali
+                            </button>
+
+                            <button type="submit"
+                                    class="sa-btn sa-btn-primary"
+                                    @disabled(
+                                        !$lengkap
+                                        || $timKerjas->isEmpty()
+                                        || $pembimbings->isEmpty()
+                                    )>
+
+                                <i class="bi bi-check-circle"></i>
+                                Terima Pengajuan
+
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+            {{-- MODAL TOLAK --}}
+
+            <div class="sa-modal pg-modal"
+                 id="pg-tolak-{{ $p->id }}"
+                 role="dialog"
+                 aria-modal="true"
+                 aria-hidden="true"
+                 aria-label="Tolak pengajuan">
+
+                <div class="sa-dialog">
+
+                    <form method="POST"
+                          action="{{ route('admin.pengajuan.tolak', $p) }}">
+
+                        @csrf
+
+                        <input type="hidden"
+                               name="_pg_modal"
+                               value="pg-tolak-{{ $p->id }}">
+
+                        <div class="sa-dialog-head">
+
+                            <div>
+                                <h3>Tolak Pengajuan</h3>
+                                <p>{{ $nama }}</p>
+                            </div>
+
+                            <button type="button"
+                                    class="sa-close"
+                                    data-pg-close
+                                    aria-label="Tutup">
+                                &times;
+                            </button>
+
+                        </div>
+
+                        <div class="sa-dialog-body">
+
+                            @if($formTolakAktif && $errors->any())
+
+                                <div class="sa-alert sa-alert-error">
+                                    @foreach($errors->all() as $error)
+                                        <div>{{ $error }}</div>
+                                    @endforeach
+                                </div>
+
+                            @endif
+
+                            <label class="sa-label"
+                                   for="pg-alasan-{{ $p->id }}">
+
+                                Alasan Penolakan
+                                <span class="sa-required">*</span>
+
+                            </label>
+
+                            <textarea name="catatan_admin"
+                                      id="pg-alasan-{{ $p->id }}"
+                                      class="sa-textarea"
+                                      minlength="5"
+                                      maxlength="1000"
+                                      required
+                                      placeholder="Tuliskan alasan penolakan...">{{ $formTolakAktif ? old('catatan_admin') : '' }}</textarea>
+
+                            <p class="pg-field-hint">
+                                Minimal 5 karakter.
+                                Alasan akan ditampilkan kepada mahasiswa.
+                            </p>
+
+                        </div>
+
+                        <div class="sa-dialog-footer">
+
+                            <button type="button"
+                                    class="sa-btn sa-btn-light"
+                                    data-pg-open="pg-dok-{{ $p->id }}">
+                                Kembali
+                            </button>
+
+                            <button type="submit"
+                                    class="sa-btn sa-btn-danger">
+
+                                <i class="bi bi-x-circle"></i>
+                                Tolak Pengajuan
+
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        @endif
+
+    @endforeach
+
+    {{-- NOTIFIKASI COPY --}}
+
+    <div id="pgToast"
+         class="pg-toast sa-alert sa-alert-success"
+         role="status"
+         aria-live="polite"
+         hidden>
+    </div>
+
+</div>
 
 <script>
-(function(){
+(function () {
+
+    'use strict';
+
     const modals = document.querySelectorAll('.pg-modal');
-    const closeAll = () => {
+
+    let triggerTerakhir = null;
+    let toastTimer = null;
+
+    function tutupModal(restoreFocus = true) {
+
         modals.forEach(modal => {
+
             modal.classList.remove('is-open');
             modal.setAttribute('aria-hidden', 'true');
 
         });
+
         document.body.classList.remove('pg-modal-open');
-    };
-    document.querySelectorAll('[data-modal-open]').forEach(button => button.addEventListener('click', () => {
-        const modal = document.getElementById(button.dataset.modalOpen);
+
+        if (restoreFocus) {
+
+            triggerTerakhir?.focus();
+            triggerTerakhir = null;
+
+        }
+    }
+
+    function bukaModal(id, trigger = null) {
+
+        const modal = document.getElementById(id);
+
         if (!modal) return;
-        closeAll();
+
+        tutupModal(false);
+
+        if (trigger && !trigger.closest('.pg-modal')) {
+
+            triggerTerakhir = trigger;
+
+        }
+
         modal.classList.add('is-open');
         modal.setAttribute('aria-hidden', 'false');
+
         document.body.classList.add('pg-modal-open');
-        modal.querySelector('[data-modal-close]')?.focus();
-    }));
-    document.querySelectorAll('[data-modal-close]').forEach(button => button.addEventListener('click', closeAll));
-    modals.forEach(modal => modal.addEventListener('mousedown', event => { if(event.target === modal) closeAll(); }));
-    document.addEventListener('keydown', event => { if(event.key === 'Escape') closeAll(); });
-    document.querySelectorAll('[data-pg-divisi]').forEach(select => {
-        const jobdesk = document.getElementById(select.dataset.jobdesk);
-        const pembimbing = document.getElementById(select.dataset.pembimbing);
-        if (!jobdesk || !pembimbing) return;
-        const update = fillJobdesk => {
-            const selected = select.options[select.selectedIndex];
-            if (fillJobdesk) jobdesk.value = selected?.dataset.jobdesk || '';
-            [...pembimbing.options].forEach(option => {
-                if (!option.value) return;
-                option.hidden = Boolean(select.value && option.dataset.divisi && option.dataset.divisi !== select.value);
+
+        const first = modal.querySelector(
+            'select:not(:disabled), textarea:not(:disabled)'
+        ) || modal.querySelector('[data-pg-close]');
+
+        first?.focus();
+    }
+
+    document.querySelectorAll('[data-pg-open]')
+        .forEach(button => {
+
+            button.addEventListener('click', () => {
+
+                if (!button.disabled) {
+
+                    bukaModal(
+                        button.dataset.pgOpen,
+                        button
+                    );
+
+                }
+
             });
-            if (pembimbing.selectedOptions[0]?.hidden) pembimbing.value = '';
-        };
-        select.addEventListener('change', () => update(true));
-        update(false);
+
+        });
+
+    document.querySelectorAll('[data-pg-close]')
+        .forEach(button => {
+
+            button.addEventListener('click', () => {
+
+                tutupModal();
+
+            });
+
+        });
+
+    modals.forEach(modal => {
+
+        modal.addEventListener('click', event => {
+
+            if (event.target === modal) {
+
+                tutupModal();
+
+            }
+
+        });
+
     });
+
+    document.addEventListener('keydown', event => {
+
+        const aktif = document.querySelector(
+            '.pg-modal.is-open'
+        );
+
+        if (!aktif) return;
+
+        if (event.key === 'Escape') {
+
+            tutupModal();
+            return;
+
+        }
+
+        if (event.key !== 'Tab') return;
+
+        const focusable = Array.from(
+            aktif.querySelectorAll(
+                'a[href], button:not(:disabled), input:not(:disabled):not([type="hidden"]), select:not(:disabled), textarea:not(:disabled)'
+            )
+        ).filter(el => el.getClientRects().length > 0);
+
+        if (!focusable.length) return;
+
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+
+        if (!aktif.contains(document.activeElement)) {
+
+            event.preventDefault();
+            first.focus();
+
+        } else if (
+            event.shiftKey
+            && document.activeElement === first
+        ) {
+
+            event.preventDefault();
+            last.focus();
+
+        } else if (
+            !event.shiftKey
+            && document.activeElement === last
+        ) {
+
+            event.preventDefault();
+            first.focus();
+
+        }
+    });
+
+    // Jobdesk otomatis.
+
+    document.querySelectorAll('[data-pg-team]')
+        .forEach(select => {
+
+            select.addEventListener('change', () => {
+
+                const jobdesk = select.closest('form')
+                    ?.querySelector('[data-pg-jobdesk]');
+
+                if (jobdesk) {
+
+                    jobdesk.value =
+                        select.selectedOptions[0]?.dataset.jobdesk
+                        || '';
+
+                }
+
+            });
+
+        });
+
+    // Notifikasi.
+
+    function tampilkanToast(message, success = true) {
+
+        const toast = document.getElementById('pgToast');
+
+        if (!toast) return;
+
+        clearTimeout(toastTimer);
+
+        toast.textContent = message;
+
+        toast.classList.toggle(
+            'sa-alert-success',
+            success
+        );
+
+        toast.classList.toggle(
+            'sa-alert-error',
+            !success
+        );
+
+        toast.hidden = false;
+
+        toastTimer = setTimeout(() => {
+
+            toast.hidden = true;
+
+        }, 3000);
+
+    }
+
+    // Salin link Google Drive.
+
+    async function salinText(value) {
+
+        if (navigator.clipboard && window.isSecureContext) {
+
+            try {
+
+                await navigator.clipboard.writeText(value);
+
+                return true;
+
+            } catch (_) {}
+
+        }
+
+        const previousFocus = document.activeElement;
+
+        const input = document.createElement('textarea');
+
+        input.value = value;
+        input.setAttribute('readonly', '');
+        input.style.position = 'fixed';
+        input.style.left = '-9999px';
+
+        document.body.appendChild(input);
+
+        input.select();
+        input.setSelectionRange(0, value.length);
+
+        let berhasil = false;
+
+        try {
+
+            berhasil = document.execCommand('copy');
+
+        } catch (_) {
+
+            berhasil = false;
+
+        } finally {
+
+            input.remove();
+            previousFocus?.focus();
+
+        }
+
+        return berhasil;
+    }
+
+    document.querySelectorAll('[data-pg-copy]')
+        .forEach(button => {
+
+            button.addEventListener('click', async () => {
+
+                const value = button.dataset.pgCopy;
+
+                if (!value) return;
+
+                const berhasil = await salinText(value);
+
+                tampilkanToast(
+                    berhasil
+                        ? 'Link Google Drive berhasil disalin.'
+                        : 'Gagal menyalin. Silakan salin secara manual.',
+                    berhasil
+                );
+
+            });
+
+        });
+
+    // Buka kembali modal ketika validasi gagal.
+
+    const adaError = @json($errors->any());
+
+    const modalLama = @json(old('_pg_modal'));
+
+    if (adaError && modalLama) {
+
+        bukaModal(modalLama);
+
+    }
+
 })();
 </script>
+
 @endsection

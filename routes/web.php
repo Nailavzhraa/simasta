@@ -1,9 +1,11 @@
 <?php
+use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Mahasiswa\PengajuanDraftController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Mahasiswa\LaporanController as MahasiswaLaporanController;
 use App\Http\Controllers\Admin\LaporanController as AdminLaporanController;
 use App\Http\Controllers\Admin\PenilaianController as AdminPenilaianController;
+use App\Http\Controllers\Admin\SertifikatController as AdminSertifikatController;
 use App\Http\Controllers\Admin\MahasiswaController;
 use App\Http\Controllers\Admin\PengajuanController as AdminPengajuanController;
 use App\Http\Controllers\Auth\AuthController;
@@ -19,6 +21,8 @@ use App\Http\Controllers\Admin\PembimbingController;
 use App\Http\Controllers\Admin\PenempatanController;
 use App\Http\Controllers\Admin\LogbookController as AdminLogbookController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Admin\SuratKeteranganController as AdminSuratKeteranganController;
+use App\Http\Controllers\Mahasiswa\SuratKeteranganController as MahasiswaSuratKeteranganController;
 use App\Http\Controllers\Admin\NotifikasiController as AdminNotifikasiController;
 use App\Http\Controllers\Mahasiswa\NotifikasiController as MahasiswaNotifikasiController;
 
@@ -87,15 +91,15 @@ Route::middleware(['auth', 'role:mahasiswa'])
         Route::post('/notifikasi/baca-semua', [MahasiswaNotifikasiController::class, 'bacaSemua'])->name('notifikasi.baca-semua');
 
         Route::middleware('profil.lengkap')->group(function () {
-            Route::get('/dashboard', fn () => view('mahasiswa.dashboard'))->name('dashboard');
-            Route::get('/dokumen', [DokumenController::class, 'index'])->name('dokumen');
+            Route::get('/dashboard', [AdminDashboardController::class,'index'])->name('dashboard');            Route::get('/dokumen', [DokumenController::class, 'index'])->name('dokumen');
             Route::post('/dokumen', [DokumenController::class, 'store'])->name('dokumen.store');
             Route::get('/pengajuan', [PengajuanController::class, 'index'])->name('pengajuan');
             Route::post('/pengajuan', [PengajuanController::class, 'store'])->name('pengajuan.simpan');
             Route::get('/pengajuan/draft', [PengajuanDraftController::class, 'show'])->name('pengajuan.draft.show');
             Route::post('/pengajuan/draft', [PengajuanDraftController::class, 'save'])->middleware('throttle:60,1')->name('pengajuan.draft.save');
             Route::delete('/pengajuan/draft', [PengajuanDraftController::class, 'destroy'])->name('pengajuan.draft.destroy');
-            Route::get('/surat', function () {return view('mahasiswa.surat');})->middleware('magang.diterima')->name('surat');            
+            Route::get('/surat', [MahasiswaSuratKeteranganController::class, 'index'])->middleware('magang.diterima')->name('surat'); 
+            Route::post('/surat/loa/ajukan', [\App\Http\Controllers\Mahasiswa\SuratKeteranganController::class,'ajukanLoa'])->middleware(['magang.diterima', 'throttle:5,1'])->name('surat.loa.ajukan');           
             Route::get('/bantuan', fn () => view('mahasiswa.bantuan'))->name('bantuan');
             Route::get('/pengumuman', fn () => view('mahasiswa.pengumuman'))->name('pengumuman');
             Route::get('/penempatan', fn () => redirect('/mahasiswa/profil#posisi'))->name('penempatan');
@@ -154,36 +158,38 @@ Route::middleware(['auth', 'role:admin'])
         Route::post('/logbook/{logbook}/tinjau', [AdminLogbookController::class,'tinjau'])->name('logbook.tinjau');
 
         
-        // ==========================================
-        // KELOLA DIVISI & TIM KERJA
-        // ==========================================
 
-        // CRUD Divisi (tetap menggunakan route lama)
-        Route::get('/divisi', [DivisiController::class, 'index'])
-            ->name('divisi.index');
+// ==========================================
+// TIM KERJA - ADMIN
+// ==========================================
 
-        Route::post('/divisi', [DivisiController::class, 'simpanDivisi'])
-            ->name('divisi.simpan');
+Route::get('/tim-kerja', [
+    DivisiController::class,
+    'index'
+])->name('tim-kerja.index');
 
-        Route::put('/divisi/{divisi}', [DivisiController::class, 'updateDivisi'])
-            ->name('divisi.update');
+Route::post('/tim-kerja', [
+    DivisiController::class,
+    'simpanTimKerja'
+])->name('tim-kerja.simpan');
 
-        Route::delete('/divisi/{divisi}', [DivisiController::class, 'hapusDivisi'])
-            ->name('divisi.hapus');
+Route::put('/tim-kerja/{timKerja}', [
+    DivisiController::class,
+    'updateTimKerja'
+])->name('tim-kerja.update');
+
+Route::delete('/tim-kerja/{timKerja}', [
+    DivisiController::class,
+    'hapusTimKerja'
+])->name('tim-kerja.hapus');
+
+// Kompatibilitas URL lama selama masa transisi.
+Route::get('/divisi', function () {
+    return redirect()->route('admin.tim-kerja.index');
+})->name('divisi.index');
 
 
-        // CRUD Tim Kerja (fitur baru)
-        Route::post('/divisi/tim', [DivisiController::class, 'simpanTimKerja'])
-            ->name('divisi.tim.simpan');
-
-        Route::put('/divisi/tim/{timKerja}', [DivisiController::class, 'updateTimKerja'])
-            ->name('divisi.tim.update');
-
-        Route::delete('/divisi/tim/{timKerja}', [DivisiController::class, 'hapusTimKerja'])
-            ->name('divisi.tim.hapus');
-
-
-                /*
+        /*
         |--------------------------------------------------------------------------
         | NAVBAR 5 - PENILAIAN & SERTIFIKAT
         |--------------------------------------------------------------------------
@@ -201,13 +207,35 @@ Route::middleware(['auth', 'role:admin'])
             'kirimHasil'
         ])->name('penilaian.hasil.kirim');
 
-        // Admin mengunduh template dari mahasiswa
-        Route::get('/penilaian/berkas/{berkas}/template', [
-            AdminPenilaianController::class,
-            'unduhTemplate'
-        ])->name('penilaian.template.unduh');
 
-        
+// ==========================================
+// SERTIFIKAT ADMIN - GOOGLE DRIVE ONLY
+// ==========================================
+
+// Terbitkan sertifikat mahasiswa
+Route::post('/sertifikat/{pengajuan}/terbitkan', [
+    AdminSertifikatController::class,
+    'terbitkan'
+])->name('sertifikat.terbitkan');
+
+// Perbarui sertifikat mahasiswa
+Route::post('/sertifikat/{pengajuan}/perbarui', [
+    AdminSertifikatController::class,
+    'perbarui'
+])->name('sertifikat.perbarui');
+
+
+        // ==========================================
+        // SURAT KETERANGAN ADMIN
+        // LoA dan Surat Keterangan Selesai Magang
+        // ==========================================
+
+        Route::get('/surat', function () {return redirect()->route('admin.penilaian.index', ['tab' => 'surat', ]);})->name('surat.index');
+        Route::post('/surat/{pengajuan}/simpan', [AdminSuratKeteranganController::class,'simpan',])->name('surat.simpan');
+        // Admin menerbitkan surat melalui Google Drive
+        Route::post('/surat/{pengajuan}/terbitkan', [AdminSuratKeteranganController::class,'terbitkan',])->name('surat.terbitkan');
+        // Admin mengunduh template penilaian mahasiswa
+        Route::get('/penilaian/berkas/{berkas}/template', [AdminPenilaianController::class,'unduhTemplate',])->name('penilaian.template.unduh');     
 /*
 |--------------------------------------------------------------------------
 | NAVBAR 6 — LAPORAN ADMIN
@@ -434,3 +462,4 @@ Route::middleware('guest')->group(function () {
       ->name('password.update');
 
 });
+

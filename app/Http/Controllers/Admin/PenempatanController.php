@@ -3,256 +3,552 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Divisi;
 use App\Models\Pembimbing;
 use App\Models\Pengajuan;
 use App\Models\TimKerja;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
-use Illuminate\Support\Carbon;
 
 class PenempatanController extends Controller
 {
+    // =========================================
+    // DAFTAR PENEMPATAN MAGANG
+    // =========================================
+
     public function index(Request $request)
     {
+        $filter = $request->validate([
+            'q' => 'nullable|string|max:150',
+            'status' => 'nullable|in:sudah,belum',
+            'pelaksanaan' => 'nullable|in:belum_mulai,berlangsung,selesai',
+            'tim_kerja_id' => 'nullable|integer|exists:tim_kerjas,id',
+        ]);
+
         $query = Pengajuan::query()
             ->with([
                 'user.mahasiswa',
-                'divisi',
                 'timKerja',
-                'pembimbingRef',
+                'pembimbingRef.timKerja',
             ])
             ->where('status', 'diterima')
-            ->latest('updated_at');
+            ->latest('updated_at')
+            ->orderByDesc('id');
 
-        // Pencarian mahasiswa
+        // =========================================
+        // PENCARIAN MAHASISWA
+        // =========================================
+
         if ($request->filled('q')) {
-            $keyword = trim($request->input('q'));
+            $keyword = trim($filter['q']);
 
             $query->where(function ($q) use ($keyword) {
+
                 $q->whereHas('user', function ($user) use ($keyword) {
                     $user->where('name', 'like', "%{$keyword}%")
                         ->orWhere('email', 'like', "%{$keyword}%");
-                })->orWhere('instansi', 'like', "%{$keyword}%");
+                })
+                ->orWhereHas('user.mahasiswa', function ($mhs) use ($keyword) {
+                    $mhs->where('nama', 'like', "%{$keyword}%")
+                        ->orWhere('nim', 'like', "%{$keyword}%")
+                        ->orWhere('perguruan_tinggi', 'like', "%{$keyword}%");
+                })
+                ->orWhereHas('timKerja', function ($tim) use ($keyword) {
+                    $tim->where('nama', 'like', "%{$keyword}%");
+                })
+                ->orWhereHas('pembimbingRef', function ($pb) use ($keyword) {
+                    $pb->where('nama', 'like', "%{$keyword}%");
+                })
+                ->orWhere('instansi', 'like', "%{$keyword}%");
+
             });
         }
 
-        // Filter status penempatan
-        if ($request->input('status') === 'sudah') {
-            $query->whereNotNull('divisi_id')
-                ->whereNotNull('pembimbing_id');
-        }
+        // =========================================
+        // FILTER KELENGKAPAN PENEMPATAN
+        // =========================================
 
-        if ($request->input('status') === 'belum') {
+        if (($filter['status'] ?? null) === 'sudah') {
+
+            $query->whereHas('timKerja')
+                ->whereHas('pembimbingRef')
+                ->whereNotNull('jobdesk')
+                ->whereRaw('TRIM(jobdesk) != ?', ['']);
+
+        } elseif (($filter['status'] ?? null) === 'belum') {
+
             $query->where(function ($q) {
-                $q->whereNull('divisi_id')
-                    ->orWhereNull('pembimbing_id');
+
+                $q->whereDoesntHave('timKerja')
+                    ->orWhereDoesntHave('pembimbingRef')
+                    ->orWhereNull('jobdesk')
+                    ->orWhereRaw('TRIM(jobdesk) = ?', ['']);
+
             });
         }
 
-        // Filter divisi
-        if ($request->filled('divisi_id')) {
-            $query->where('divisi_id', $request->input('divisi_id'));
+        // =========================================
+        // FILTER STATUS PELAKSANAAN
+        // =========================================
+
+        if ($request->filled('pelaksanaan')) {
+            $query->where(
+                'status_pelaksanaan',
+                $filter['pelaksanaan']
+            );
         }
 
-        // Statistik penempatan
-        $total = Pengajuan::where('status', 'diterima')->count();
+        // =========================================
+        // FILTER TIM KERJA
+        // =========================================
+
+        if ($request->filled('tim_kerja_id')) {
+            $query->where(
+                'tim_kerja_id',
+                $filter['tim_kerja_id']
+            );
+        }
+
+        // =========================================
+        // STATISTIK PENEMPATAN
+        // =========================================
+
+        $total = Pengajuan::where('status', 'diterima')
+            ->count();
 
         $sudah = Pengajuan::where('status', 'diterima')
-            ->whereNotNull('divisi_id')
-            ->whereNotNull('pembimbing_id')
+            ->whereHas('timKerja')
+            ->whereHas('pembimbingRef')
+            ->whereNotNull('jobdesk')
+            ->whereRaw('TRIM(jobdesk) != ?', [''])
             ->count();
 
         $belum = $total - $sudah;
 
-        $divisiTerisi = Pengajuan::where('status', 'diterima')
-            ->whereNotNull('divisi_id')
-            ->whereNotNull('pembimbing_id')
+        $belumMulai = Pengajuan::where('status', 'diterima')
+            ->where('status_pelaksanaan', 'belum_mulai')
+            ->count();
+
+        $berlangsung = Pengajuan::where('status', 'diterima')
+            ->where('status_pelaksanaan', 'berlangsung')
+            ->count();
+
+        $selesai = Pengajuan::where('status', 'diterima')
+            ->where('status_pelaksanaan', 'selesai')
+            ->count();
+
+        $timKerjaTerisi = Pengajuan::where('status', 'diterima')
+            ->whereHas('timKerja')
+            ->whereHas('pembimbingRef')
+            ->whereNotNull('jobdesk')
+            ->whereRaw('TRIM(jobdesk) != ?', [''])
             ->distinct()
-            ->count('divisi_id');
+            ->count('tim_kerja_id');
+
+        $statistik = [
+            'total' => $total,
+            'sudah' => $sudah,
+            'belum' => $belum,
+            'belum_mulai' => $belumMulai,
+            'berlangsung' => $berlangsung,
+            'selesai' => $selesai,
+            'tim_kerja' => $timKerjaTerisi,
+        ];
+
+        // =========================================
+        // PAGINATION
+        // =========================================
+
+        $penempatans = $query
+            ->paginate(10)
+            ->withQueryString();
+
+        // =========================================
+        // HAK AKSI SETIAP MAHASISWA
+        // =========================================
+
+        foreach ($penempatans as $p) {
+
+            $p->penempatan_lengkap =
+                $p->timKerja !== null
+                && $p->pembimbingRef !== null
+                && filled($p->jobdesk);
+
+            $p->boleh_diedit =
+                $p->status_pelaksanaan === 'belum_mulai';
+
+            $p->boleh_dimulai =
+                $p->boleh_diedit
+                && $p->penempatan_lengkap;
+
+            $p->boleh_diselesaikan =
+                $p->status_pelaksanaan === 'berlangsung'
+                && $p->tanggal_mulai_aktual !== null;
+        }
+
+        // =========================================
+        // TAMPILKAN HALAMAN
+        // =========================================
 
         return view('admin.penempatan.index', [
-            'penempatans' => $query
-                ->paginate(10)
-                ->withQueryString(),
 
-            'divisis' => Divisi::orderBy('nama')->get(),
+            'penempatans' => $penempatans,
 
-            'timKerjas' => TimKerja::orderBy('nama')->get(),
+            'timKerjas' => TimKerja::orderBy('nama')
+                ->get(),
 
-            'pembimbings' => Pembimbing::orderBy('nama')->get(),
+            'pembimbings' => Pembimbing::with('timKerja')
+                ->orderBy('nama')
+                ->get(),
 
-            'statistik' => [
-                'total' => $total,
-                'sudah' => $sudah,
-                'belum' => $belum,
-                'divisi' => $divisiTerisi,
-            ],
+            'statistik' => $statistik,
+
         ]);
     }
 
-    public function simpan(Request $request, Pengajuan $pengajuan)
-    {
-        if ($pengajuan->status !== 'diterima') {
-            return redirect()
-                ->route('admin.penempatan.index')
-                ->with(
-                    'error',
-                    'Hanya mahasiswa yang diterima yang dapat ditempatkan.'
-                );
-        }
+    // =========================================
+    // SIMPAN PENEMPATAN MAHASISWA
+    // =========================================
 
-        // Penempatan tidak boleh diubah setelah magang dimulai
-        if ($pengajuan->status_pelaksanaan !== 'belum_mulai') {
-            return back()->with(
-                'error',
-                'Penempatan tidak dapat diubah setelah magang dimulai.'
-            );
+    public function simpan(
+        Request $request,
+        Pengajuan $pengajuan
+    ) {
+
+        if (is_string($request->input('jobdesk'))) {
+            $request->merge([
+                'jobdesk' => trim($request->input('jobdesk')),
+            ]);
         }
 
         $data = $request->validate([
-            'divisi_id' => [
-                'required',
-                'exists:divisis,id',
-            ],
+
             'tim_kerja_id' => [
-                'nullable',
+                'required',
+                'integer',
                 'exists:tim_kerjas,id',
             ],
+
             'pembimbing_id' => [
                 'required',
+                'integer',
                 'exists:pembimbings,id',
             ],
+
             'jobdesk' => [
                 'required',
                 'string',
                 'max:2000',
             ],
+
+        ], [
+
+            'tim_kerja_id.required' =>
+                'Tim Kerja wajib dipilih.',
+
+            'tim_kerja_id.integer' =>
+                'Pilihan Tim Kerja tidak valid.',
+
+            'tim_kerja_id.exists' =>
+                'Tim Kerja yang dipilih tidak tersedia.',
+
+            'pembimbing_id.required' =>
+                'Pembimbing lapangan wajib dipilih.',
+
+            'pembimbing_id.integer' =>
+                'Pilihan pembimbing tidak valid.',
+
+            'pembimbing_id.exists' =>
+                'Pembimbing yang dipilih tidak tersedia.',
+
+            'jobdesk.required' =>
+                'Jobdesk mahasiswa wajib diisi.',
+
+            'jobdesk.string' =>
+                'Jobdesk harus berupa teks.',
+
+            'jobdesk.max' =>
+                'Jobdesk maksimal 2000 karakter.',
+
         ]);
 
-        $divisi = Divisi::findOrFail($data['divisi_id']);
-        $pembimbing = Pembimbing::findOrFail($data['pembimbing_id']);
+        DB::transaction(function () use ($data, $pengajuan) {
 
-        // Validasi pembimbing sesuai divisi
-        if (
-            $pembimbing->divisi_id !== null &&
-            (int) $pembimbing->divisi_id !== (int) $divisi->id
-        ) {
-            throw ValidationException::withMessages([
-                'pembimbing_id' =>
-                    'Pembimbing tidak sesuai dengan divisi yang dipilih.',
-            ]);
-        }
+            $pengajuanAktual = Pengajuan::query()
+                ->lockForUpdate()
+                ->findOrFail($pengajuan->id);
 
-        $timKerjaId = $data['tim_kerja_id'] ?? null;
+            // Hanya mahasiswa diterima yang dapat ditempatkan.
 
-        // Validasi tim kerja sesuai divisi
-        if ($timKerjaId !== null) {
-            $timKerja = TimKerja::findOrFail($timKerjaId);
+            if ($pengajuanAktual->status !== 'diterima') {
 
-            if ((int) $timKerja->divisi_id !== (int) $divisi->id) {
                 throw ValidationException::withMessages([
-                    'tim_kerja_id' =>
-                        'Tim Kerja tidak sesuai dengan divisi yang dipilih.',
+                    'penempatan' =>
+                        'Hanya mahasiswa yang telah diterima yang dapat ditempatkan.',
                 ]);
             }
-        }
 
-        $pengajuan->update([
-            'divisi_id' => $divisi->id,
-            'tim_kerja_id' => $timKerjaId,
-            'pembimbing_id' => $pembimbing->id,
-            'jobdesk' => $data['jobdesk'],
+            // Penempatan terkunci setelah magang dimulai.
 
-            // Kompatibilitas tampilan mahasiswa
-            'bidang' => $divisi->nama,
-            'pembimbing' => $pembimbing->nama,
-        ]);
+            if (
+                $pengajuanAktual->status_pelaksanaan
+                !== 'belum_mulai'
+            ) {
 
-        return redirect()
-            ->route('admin.penempatan.index')
-            ->with(
-                'success',
-                'Penempatan mahasiswa berhasil disimpan.'
-            );
-    }
+                throw ValidationException::withMessages([
+                    'penempatan' =>
+                        'Penempatan tidak dapat diubah setelah magang dimulai.',
+                ]);
+            }
 
-    // Konfirmasi mulai magang
-    public function mulai(Request $request, Pengajuan $pengajuan)
-    {
-        if (
-            $pengajuan->status !== 'diterima' ||
-            !$pengajuan->divisi_id ||
-            !$pengajuan->pembimbing_id
-        ) {
-            return back()->with(
-                'error',
-                'Mahasiswa harus diterima dan ditempatkan terlebih dahulu.'
-            );
-        }
+            $pembimbing = Pembimbing::query()
+                ->lockForUpdate()
+                ->find($data['pembimbing_id']);
 
-        if ($pengajuan->status_pelaksanaan !== 'belum_mulai') {
-            return back()->with(
-                'error',
-                'Magang sudah dimulai atau telah selesai.'
-            );
-        }
+            $timKerja = TimKerja::query()
+                ->lockForUpdate()
+                ->find($data['tim_kerja_id']);
 
-        $data = $request->validate([
-            'tanggal_mulai_aktual' => [
-                'required',
-                'date',
-                'before_or_equal:today',
-            ],
-        ]);
+            if (!$timKerja) {
 
-        $pengajuan->update([
-            'status_pelaksanaan' => 'berlangsung',
-            'tanggal_mulai_aktual' => $data['tanggal_mulai_aktual'],
-            'tanggal_selesai_aktual' => null,
-        ]);
+                throw ValidationException::withMessages([
+                    'tim_kerja_id' =>
+                        'Tim Kerja sudah tidak tersedia.',
+                ]);
+            }
+
+            if (!$pembimbing) {
+
+                throw ValidationException::withMessages([
+                    'pembimbing_id' =>
+                        'Pembimbing sudah tidak tersedia.',
+                ]);
+            }
+
+            // Pembimbing lintas Tim Kerja diperbolehkan.
+            // Tim asal pembimbing tidak ikut diubah.
+
+            $pengajuanAktual->update([
+
+                'tim_kerja_id' => $timKerja->id,
+
+                'pembimbing_id' => $pembimbing->id,
+
+                'jobdesk' => $data['jobdesk'],
+
+                // Kompatibilitas struktur lama.
+
+                'divisi_id' => $timKerja->divisi_id,
+
+                'bidang' => $timKerja->nama,
+
+                'pembimbing' => $pembimbing->nama,
+
+            ]);
+
+        }, 3);
 
         return back()->with(
             'success',
-            'Status pelaksanaan berhasil diubah menjadi Sedang Magang.'
+            'Penempatan mahasiswa berhasil disimpan.'
         );
     }
 
-    // Konfirmasi selesai magang
-    public function selesai(Request $request, Pengajuan $pengajuan)
-    {
-        if ($pengajuan->status_pelaksanaan !== 'berlangsung') {
-            return back()->with(
-                'error',
-                'Hanya mahasiswa yang sedang magang yang dapat diselesaikan.'
-            );
-        }
+    // =========================================
+    // KONFIRMASI MULAI MAGANG
+    // =========================================
 
-        if (!$pengajuan->tanggal_mulai_aktual) {
-            return back()->with(
-                'error',
-                'Tanggal mulai aktual belum tersedia.'
-            );
-        }
+    public function mulai(
+        Request $request,
+        Pengajuan $pengajuan
+    ) {
 
         $data = $request->validate([
-            'tanggal_selesai_aktual' => [
+
+            'tanggal_mulai_aktual' => [
                 'required',
-                'date',
-                'after_or_equal:' .
-                    $pengajuan->tanggal_mulai_aktual->format('Y-m-d'),
+                'date_format:Y-m-d',
                 'before_or_equal:today',
             ],
+
+        ], [
+
+            'tanggal_mulai_aktual.required' =>
+                'Tanggal mulai aktual wajib diisi.',
+
+            'tanggal_mulai_aktual.date_format' =>
+                'Format tanggal mulai tidak valid.',
+
+            'tanggal_mulai_aktual.before_or_equal' =>
+                'Tanggal mulai tidak boleh melebihi hari ini.',
+
         ]);
 
-        $pengajuan->update([
-            'status_pelaksanaan' => 'selesai',
-            'tanggal_selesai_aktual' => $data['tanggal_selesai_aktual'],
-        ]);
+        DB::transaction(function () use ($data, $pengajuan) {
+
+            $pengajuanAktual = Pengajuan::query()
+                ->lockForUpdate()
+                ->findOrFail($pengajuan->id);
+
+            if ($pengajuanAktual->status !== 'diterima') {
+
+                throw ValidationException::withMessages([
+                    'pelaksanaan' =>
+                        'Mahasiswa belum diterima magang.',
+                ]);
+            }
+
+            if (
+                $pengajuanAktual->status_pelaksanaan
+                !== 'belum_mulai'
+            ) {
+
+                throw ValidationException::withMessages([
+                    'pelaksanaan' =>
+                        'Magang sudah dimulai atau telah selesai.',
+                ]);
+            }
+
+            // Pastikan penempatan sudah lengkap.
+
+            if (
+                !$pengajuanAktual->tim_kerja_id
+                || !$pengajuanAktual->pembimbing_id
+                || blank($pengajuanAktual->jobdesk)
+            ) {
+
+                throw ValidationException::withMessages([
+                    'penempatan' =>
+                        'Lengkapi Tim Kerja, pembimbing, dan jobdesk sebelum memulai magang.',
+                ]);
+            }
+
+            $pembimbing = Pembimbing::query()
+                ->lockForUpdate()
+                ->find($pengajuanAktual->pembimbing_id);
+
+            $timKerja = TimKerja::query()
+                ->lockForUpdate()
+                ->find($pengajuanAktual->tim_kerja_id);
+
+            if (!$pembimbing) {
+
+                throw ValidationException::withMessages([
+                    'pembimbing_id' =>
+                        'Pembimbing lapangan sudah tidak tersedia.',
+                ]);
+            }
+
+            if (!$timKerja) {
+
+                throw ValidationException::withMessages([
+                    'tim_kerja_id' =>
+                        'Tim Kerja mahasiswa sudah tidak tersedia.',
+                ]);
+            }
+
+            $pengajuanAktual->update([
+
+                'status_pelaksanaan' => 'berlangsung',
+
+                'tanggal_mulai_aktual' =>
+                    $data['tanggal_mulai_aktual'],
+
+                'tanggal_selesai_aktual' => null,
+
+            ]);
+
+        }, 3);
 
         return back()->with(
             'success',
-            'Status pelaksanaan berhasil diubah menjadi Selesai Magang.'
+            'Pelaksanaan magang berhasil dimulai.'
+        );
+    }
+
+    // =========================================
+    // KONFIRMASI SELESAI MAGANG
+    // =========================================
+
+    public function selesai(
+        Request $request,
+        Pengajuan $pengajuan
+    ) {
+
+        $data = $request->validate([
+
+            'tanggal_selesai_aktual' => [
+                'required',
+                'date_format:Y-m-d',
+                'before_or_equal:today',
+            ],
+
+        ], [
+
+            'tanggal_selesai_aktual.required' =>
+                'Tanggal selesai aktual wajib diisi.',
+
+            'tanggal_selesai_aktual.date_format' =>
+                'Format tanggal selesai tidak valid.',
+
+            'tanggal_selesai_aktual.before_or_equal' =>
+                'Tanggal selesai tidak boleh melebihi hari ini.',
+
+        ]);
+
+        DB::transaction(function () use ($data, $pengajuan) {
+
+            $pengajuanAktual = Pengajuan::query()
+                ->lockForUpdate()
+                ->findOrFail($pengajuan->id);
+
+            if (
+                $pengajuanAktual->status !== 'diterima'
+                || $pengajuanAktual->status_pelaksanaan
+                    !== 'berlangsung'
+            ) {
+
+                throw ValidationException::withMessages([
+                    'pelaksanaan' =>
+                        'Hanya mahasiswa yang sedang magang yang dapat diselesaikan.',
+                ]);
+            }
+
+            if (!$pengajuanAktual->tanggal_mulai_aktual) {
+
+                throw ValidationException::withMessages([
+                    'tanggal_selesai_aktual' =>
+                        'Tanggal mulai aktual belum tersedia.',
+                ]);
+            }
+
+            if (
+                $data['tanggal_selesai_aktual']
+                < $pengajuanAktual
+                    ->tanggal_mulai_aktual
+                    ->format('Y-m-d')
+            ) {
+
+                throw ValidationException::withMessages([
+                    'tanggal_selesai_aktual' =>
+                        'Tanggal selesai tidak boleh sebelum tanggal mulai magang.',
+                ]);
+            }
+
+            $pengajuanAktual->update([
+
+                'status_pelaksanaan' => 'selesai',
+
+                'tanggal_selesai_aktual' =>
+                    $data['tanggal_selesai_aktual'],
+
+            ]);
+
+        }, 3);
+
+        return back()->with(
+            'success',
+            'Pelaksanaan magang berhasil diselesaikan. Administrasi akhir dapat dilanjutkan.'
         );
     }
 }

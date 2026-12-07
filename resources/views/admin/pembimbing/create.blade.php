@@ -1,69 +1,590 @@
+
 @extends('layouts.admin')
 
-@php $edit = isset($pembimbing); @endphp
+@php
 
-@section('title', ($edit ? 'Edit' : 'Tambah') . ' Pembimbing - SIMASTA')
-@section('page-title', ($edit ? 'Edit' : 'Tambah') . ' Pembimbing')
-@section('user-role', 'Admin')
-@section('user-avatar', 'A')
+    $edit = isset($pembimbing);
+
+    $timTerkunci = $timTerkunci ?? false;
+
+    $judul = $edit
+        ? 'Edit Pembimbing'
+        : 'Tambah Pembimbing';
+
+    $timTerpilih = $timTerkunci
+        ? ($pembimbing->tim_kerja_id ?? '')
+        : old(
+            'tim_kerja_id',
+            $pembimbing->tim_kerja_id ?? ''
+        );
+
+    $inisial = $edit
+        ? collect(
+            preg_split(
+                '/\s+/',
+                trim($pembimbing->nama ?: 'P')
+            )
+        )
+            ->filter()
+            ->take(2)
+            ->map(fn ($kata) =>
+                mb_strtoupper(mb_substr($kata, 0, 1))
+            )
+            ->implode('')
+        : '';
+
+@endphp
+
+@section('title', $judul . ' - SIMASTA')
+@section('page-title', $judul)
 
 @section('content')
 
 <style>
-    .pf-card { max-width: 620px; }
-    .pf-card h2 { margin: 0 0 6px; color: #1e293b; font-size: 22px; font-weight: 700; }
-    .pf-card > p { margin: 0 0 22px; color: #64748b; font-size: 14px; }
-    .pf-err { padding: 12px 16px; margin-bottom: 18px; color: #b91c1c; background: #fef2f2; border: 1px solid #fecaca; border-radius: 9px; font-size: 13px; }
-    .pf-field { margin-bottom: 18px; }
-    .pf-field label { display: block; margin-bottom: 6px; color: #475569; font-size: 13px; font-weight: 600; }
-    .pf-field input, .pf-field select { width: 100%; box-sizing: border-box; padding: 11px 13px; border: 1px solid #e2e8f0; border-radius: 9px; font-family: inherit; font-size: 14px; color: #334155; background: #fff; }
-    .pf-hint { margin-top: 5px; color: #94a3b8; font-size: 12px; }
-    .pf-aksi { display: flex; gap: 10px; margin-top: 24px; }
-    .pf-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 10px 20px; border: 1px solid transparent; border-radius: 9px; font-family: inherit; font-size: 14px; font-weight: 600; text-decoration: none; cursor: pointer; }
-    .pf-simpan { color: #fff; background: #2563eb; }
-    .pf-simpan:hover { background: #1d4ed8; }
-    .pf-batal { color: #475569; background: #fff; border-color: #e2e8f0; }
+
+    /* =========================================
+       FORM PEMBIMBING
+    ========================================= */
+
+    .pf-panel {
+        width: 100%;
+        max-width: 100%;
+        padding: 26px;
+    }
+
+    .pf-profile {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        flex-wrap: wrap;
+
+        padding-bottom: 22px;
+        margin-bottom: 22px;
+
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .pf-profile .sa-avatar {
+        width: 48px;
+        height: 48px;
+        font-size: 16px;
+    }
+
+    .pf-profile-info {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .pf-profile-name {
+        color: #163f71;
+        font-weight: 700;
+        font-size: 15px;
+        margin-bottom: 5px;
+        overflow-wrap: anywhere;
+    }
+
+    .pf-profile-team {
+        color: #64748b;
+        font-size: 12px;
+        line-height: 1.6;
+    }
+
+    .pf-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 20px;
+    }
+
+    .pf-field {
+        min-width: 0;
+        width: 100%;
+    }
+
+    .pf-field .sa-label {
+        margin-bottom: 8px;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .pf-field .sa-input,
+    .pf-field .sa-select {
+        width: 100%;
+        min-height: 43px;
+        padding: 11px 13px;
+        font-size: 13px;
+        border-radius: 9px;
+    }
+
+    .pf-field .sa-input::placeholder {
+        color: #94a3b8;
+    }
+
+    .pf-field .sa-select:disabled {
+        color: #64748b;
+        background: #f8fafc;
+        cursor: not-allowed;
+        opacity: 1;
+    }
+
+    .pf-hint {
+        color: #64748b;
+        font-size: 11px;
+        margin-top: 7px;
+        line-height: 1.7;
+    }
+
+    .pf-optional {
+        color: #94a3b8;
+        font-size: 11px;
+        font-weight: 400;
+    }
+
+    .pf-field .pf-invalid {
+        border-color: #dc2626;
+    }
+
+    .pf-error {
+        color: #dc2626;
+        font-size: 11px;
+        margin-top: 6px;
+        line-height: 1.6;
+    }
+
+    .pf-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 15px;
+
+        margin-top: 26px;
+        padding-top: 20px;
+
+        border-top: 1px solid #e2e8f0;
+    }
+
+    .pf-actions {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .pf-actions .sa-btn {
+        min-height: 40px;
+    }
+
+    .pf-footer-note {
+        color: #64748b;
+        font-size: 11px;
+        line-height: 1.6;
+    }
+
+    @media(max-width:650px) {
+
+        .pf-panel {
+            padding: 18px;
+        }
+
+        .pf-grid {
+            gap: 16px;
+        }
+
+        .pf-footer {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .pf-actions {
+            width: 100%;
+        }
+
+        .pf-actions .sa-btn {
+            flex: 1;
+        }
+    }
+
 </style>
 
-<div class="card pf-card">
+<div class="sa-page">
 
-    <h2>{{ $edit ? 'Edit Pembimbing' : 'Tambah Pembimbing' }}</h2>
-    <p>Pembimbing akan muncul sebagai pilihan di halaman Penempatan.</p>
+    {{-- HEADER --}}
 
-    @if ($errors->any())
-        <div class="pf-err">{{ $errors->first() }}</div>
+    <header class="sa-hero">
+
+        <div>
+
+            <h1>{{ $judul }}</h1>
+
+            <p>
+
+                {{ $edit
+                    ? 'Perbarui informasi pembimbing lapangan.'
+                    : 'Tambahkan pegawai yang ditugaskan sebagai pembimbing magang.' }}
+
+            </p>
+
+        </div>
+
+        <a href="{{ route('admin.pembimbing.index') }}"
+           class="sa-btn sa-btn-light">
+
+            <i class="bi bi-arrow-left"></i>
+
+            Kembali
+
+        </a>
+
+    </header>
+
+    {{-- VALIDASI --}}
+
+    @if($errors->any())
+
+        <div class="sa-alert sa-alert-error"
+             role="alert">
+
+            <strong>
+
+                Data belum dapat disimpan.
+
+            </strong>
+
+            <ul style="margin:8px 0 0;padding-left:20px">
+
+                @foreach($errors->all() as $error)
+
+                    <li>{{ $error }}</li>
+
+                @endforeach
+
+            </ul>
+
+        </div>
+
     @endif
 
-      <form method="POST" action="{{ $edit ? route('admin.pembimbing.update', $pembimbing) : route('admin.pembimbing.simpan') }}">    
+    {{-- FORM GABUNGAN TAMBAH DAN EDIT --}}
+
+    <form method="POST"
+          action="{{ $edit
+              ? route('admin.pembimbing.update', $pembimbing)
+              : route('admin.pembimbing.simpan') }}">
+
         @csrf
-        @if ($edit) @method('PUT') @endif
 
-        <div class="pf-field">
-            <label for="nama">Nama pembimbing</label>
-            <input id="nama" type="text" name="nama" required maxlength="150" value="{{ old('nama', $pembimbing->nama ?? '') }}">
-        </div>
+        @if($edit)
 
-        <div class="pf-field">
-            <label for="nip">NIP (opsional)</label>
-            <input id="nip" type="text" name="nip" maxlength="50" value="{{ old('nip', $pembimbing->nip ?? '') }}">
-        </div>
+            @method('PUT')
 
-        <div class="pf-field">
-            <label for="divisi_id">Divisi</label>
-            <select id="divisi_id" name="divisi_id">
-                <option value="">Semua divisi</option>
-                @foreach ($divisis as $dv)
-                    <option value="{{ $dv->id }}" @selected((int) old('divisi_id', $pembimbing->divisi_id ?? 0) === $dv->id)>{{ $dv->nama }}</option>
-                @endforeach
-            </select>
-            <div class="pf-hint">Pembimbing hanya muncul saat divisinya dipilih di Penempatan. Pilih "Semua divisi" kalau bisa membimbing di mana saja.</div>
-        </div>
+        @endif
 
-        <div class="pf-aksi">
-            <button type="submit" class="pf-btn pf-simpan">{{ $edit ? 'Simpan perubahan' : 'Simpan' }}</button>
-            <a href="{{ route('admin.pembimbing.index') }}" class="pf-btn pf-batal">Batal</a>
-        </div>
+        <section class="sa-panel pf-panel">
+
+            {{-- PROFIL KHUSUS EDIT --}}
+
+            @if($edit)
+
+                <div class="pf-profile">
+
+                    <div class="sa-avatar">
+
+                        {{ $inisial }}
+
+                    </div>
+
+                    <div class="pf-profile-info">
+
+                        <div class="pf-profile-name">
+
+                            {{ $pembimbing->nama }}
+
+                        </div>
+
+                        <div class="pf-profile-team">
+
+                            {{ $pembimbing->timKerja?->nama
+                                ?? 'Tanpa Tim Kerja Tetap' }}
+
+                        </div>
+
+                    </div>
+
+                    <span class="sa-badge sa-status-default">
+
+                        Pembimbing Lapangan
+
+                    </span>
+
+                </div>
+
+            @endif
+
+            <div class="sa-panel-head">
+
+                <div>
+
+                    <h2>
+
+                        <i class="bi bi-person-vcard"></i>
+
+                        Informasi Pembimbing
+
+                    </h2>
+
+                    <p class="sa-panel-description">
+
+                        Lengkapi identitas dan tim kerja pembimbing.
+
+                    </p>
+
+                </div>
+
+            </div>
+
+            {{-- INPUT SATU KOLOM --}}
+
+            <div class="pf-grid">
+
+                {{-- NAMA --}}
+
+                <div class="pf-field">
+
+                    <label for="nama"
+                           class="sa-label">
+
+                        Nama Lengkap
+
+                        <span class="sa-required">*</span>
+
+                    </label>
+
+                    <input type="text"
+                           id="nama"
+                           name="nama"
+                           class="sa-input
+                           @error('nama') pf-invalid @enderror"
+                           value="{{ old('nama', $pembimbing->nama ?? '') }}"
+                           placeholder="Masukkan nama lengkap pembimbing"
+                           maxlength="150"
+                           @error('nama')
+                               aria-invalid="true"
+                               aria-describedby="error-nama"
+                           @enderror
+                           required>
+
+                    @error('nama')
+
+                        <div class="pf-error"
+                             id="error-nama">
+
+                            {{ $message }}
+
+                        </div>
+
+                    @enderror
+
+                </div>
+
+                {{-- NIP --}}
+
+                <div class="pf-field">
+
+                    <label for="nip"
+                           class="sa-label">
+
+                        NIP
+
+                        <span class="pf-optional">
+
+                            (Opsional)
+
+                        </span>
+
+                    </label>
+
+                    <input type="text"
+                           id="nip"
+                           name="nip"
+                           class="sa-input
+                           @error('nip') pf-invalid @enderror"
+                           maxlength="50"
+                           inputmode="numeric"
+                           value="{{ old('nip', $pembimbing->nip ?? '') }}"
+                           placeholder="Masukkan NIP pembimbing"
+                           @error('nip')
+                               aria-invalid="true"
+                               aria-describedby="error-nip"
+                           @enderror>
+
+                    <p class="pf-hint">
+
+                        Masukkan NIP resmi apabila tersedia.
+                        NIP yang sama tidak boleh digunakan
+                        oleh dua pembimbing.
+
+                    </p>
+
+                    @error('nip')
+
+                        <div class="pf-error"
+                             id="error-nip">
+
+                            {{ $message }}
+
+                        </div>
+
+                    @enderror
+
+                </div>
+
+                {{-- TIM KERJA --}}
+
+                <div class="pf-field">
+
+                    <label for="tim_kerja_id"
+                           class="sa-label">
+
+                        Tim Kerja
+
+                    </label>
+
+                    <select id="tim_kerja_id"
+                            name="tim_kerja_id"
+                            class="sa-select
+                            @error('tim_kerja_id') pf-invalid @enderror"
+
+                            @error('tim_kerja_id')
+                                aria-invalid="true"
+                                aria-describedby="error-tim"
+                            @enderror
+
+                            @disabled($timTerkunci)>
+
+                        <option value=""
+                            @selected((string) $timTerpilih === '')>
+
+                            Tanpa Tim Kerja Tetap
+
+                        </option>
+
+                        @foreach($timKerjas as $tim)
+
+                            <option value="{{ $tim->id }}"
+                                @selected(
+                                    (string) $timTerpilih
+                                    === (string) $tim->id
+                                )>
+
+                                {{ $tim->nama }}
+
+                            </option>
+
+                        @endforeach
+
+                    </select>
+
+                    {{-- Select disabled tidak dikirim browser --}}
+
+                    @if($timTerkunci)
+
+                        <input type="hidden"
+                               name="tim_kerja_id"
+                               value="{{ $pembimbing->tim_kerja_id }}">
+
+                        <p class="pf-hint">
+
+                            <i class="bi bi-shield-check"></i>
+
+                            Tim Kerja dilindungi karena pembimbing
+                            memiliki riwayat penempatan mahasiswa.
+
+                        </p>
+
+                    @else
+
+                        <p class="pf-hint">
+
+                            Pilih tim kerja asal pembimbing.
+                            Pilihan tanpa tim tetap dapat digunakan
+                            apabila pembimbing tidak memiliki
+                            tim kerja yang ditetapkan.
+
+                        </p>
+
+                    @endif
+
+                    @error('tim_kerja_id')
+
+                        <div class="pf-error"
+                             id="error-tim">
+
+                            {{ $message }}
+
+                        </div>
+
+                    @enderror
+
+                </div>
+
+            </div>
+
+            {{-- INFORMASI --}}
+
+            <div class="sa-alert sa-alert-info"
+                 style="margin-top:22px">
+
+                <i class="bi bi-info-circle"></i>
+
+                Pembimbing yang terdaftar dapat ditugaskan
+                pada penempatan mahasiswa magang, termasuk
+                penugasan lintas Tim Kerja.
+
+            </div>
+
+            {{-- FOOTER FORM --}}
+
+            <div class="pf-footer">
+
+                <p class="pf-footer-note">
+
+                    Kolom bertanda
+
+                    <span class="sa-required">*</span>
+
+                    wajib diisi.
+
+                </p>
+
+                <div class="pf-actions">
+
+                    <a href="{{ route('admin.pembimbing.index') }}"
+                       class="sa-btn sa-btn-light">
+
+                        Batal
+
+                    </a>
+
+                    <button type="submit"
+                            class="sa-btn sa-btn-primary">
+
+                        <i class="bi bi-save"></i>
+
+                        {{ $edit
+                            ? 'Simpan Perubahan'
+                            : 'Simpan Pembimbing' }}
+
+                    </button>
+
+                </div>
+
+            </div>
+
+        </section>
+
     </form>
+
 </div>
 
 @endsection

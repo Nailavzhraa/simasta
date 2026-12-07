@@ -25,6 +25,26 @@
 
     $sertifikatTerbit = $sertifikat?->status === 'terbit';
 
+    // Hanya tautan file Google Drive HTTPS yang boleh dibuka.
+    $linkSertifikatValid = false;
+    if ($sertifikatTerbit && is_string($sertifikat->file_url)) {
+        $parts = parse_url($sertifikat->file_url);
+        if (filter_var($sertifikat->file_url, FILTER_VALIDATE_URL)
+            && is_array($parts)
+            && strtolower($parts['scheme'] ?? '') === 'https'
+            && strtolower($parts['host'] ?? '') === 'drive.google.com'
+            && !isset($parts['user']) && !isset($parts['pass'])
+            && !isset($parts['port'])) {
+            $path = $parts['path'] ?? '';
+            $linkSertifikatValid = preg_match('~^/file/d/[A-Za-z0-9_-]+(?:/view|/preview)?/?$~D', $path) === 1;
+            if ($path === '/open') {
+                parse_str($parts['query'] ?? '', $query);
+                $linkSertifikatValid = isset($query['id']) && is_string($query['id'])
+                    && preg_match('/^[A-Za-z0-9_-]+$/D', $query['id']) === 1;
+            }
+        }
+    }
+
     $tanggalTemplate = $berkas?->template_dikirim_at
         ? $berkas->template_dikirim_at->format('d/m/Y H:i')
         : '-';
@@ -304,48 +324,6 @@
         box-shadow: 0 0 0 3px rgba(37,99,235,.08);
     }
 
-    .sim-penilaian .sp-upload {
-        border: 1px dashed #93c5fd;
-        border-radius: 11px;
-        background: #f8fbff;
-        padding: 22px 16px;
-        text-align: center;
-    }
-
-    .sim-penilaian .sp-upload .sp-icon {
-        margin: 0 auto 11px;
-    }
-
-    .sim-penilaian .sp-upload strong {
-        display: block;
-        color: #163f71;
-        font-size: 12px;
-        margin-bottom: 5px;
-    }
-
-    .sim-penilaian .sp-upload input {
-        max-width: 100%;
-        margin-top: 12px;
-        font-size: 11px;
-    }
-
-    .sim-penilaian .sp-divider {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        margin: 18px 0;
-        font-size: 10px;
-        color: #94a3b8;
-    }
-
-    .sim-penilaian .sp-divider::before,
-    .sim-penilaian .sp-divider::after {
-        content: "";
-        flex: 1;
-        height: 1px;
-        background: #e2e8f0;
-    }
-
     .sim-penilaian .sp-btn {
         display: inline-flex;
         align-items: center;
@@ -442,21 +420,98 @@
     }
 
     .sim-penilaian .sp-note {
-        padding: 13px;
-        margin-top: 13px;
+        padding: 9px 12px;
+        margin-top: 10px;
         background: #eff6ff;
         border: 1px solid #dbeafe;
-        border-radius: 9px;
+        border-radius: 8px;
         color: #475569;
-        line-height: 1.7;
-        white-space: pre-wrap;
+        line-height: 1.5;
         overflow-wrap: anywhere;
+        white-space: normal;
     }
 
     .sim-penilaian .sp-note strong {
         display: block;
         margin-bottom: 4px;
         color: #1d4ed8;
+        font-size: 12px;
+    }
+
+    .sim-penilaian .sp-note-content {
+        margin: 0;
+        font-size: 12px;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
+
+    /* Compact document cards: only assessment history and results. */
+    .sim-penilaian .sp-compact-panel {
+        padding: 14px;
+        margin-bottom: 12px;
+        border-radius: 12px;
+    }
+    .sim-penilaian .sp-compact-panel .sp-panel-head {
+        gap: 10px;
+        margin-bottom: 12px;
+    }
+    .sim-penilaian .sp-compact-panel .sp-panel-head h2 {
+        margin: 0;
+        font-size: 14px;
+        font-weight: 600;
+    }
+    .sim-penilaian .sp-compact-panel .sp-icon {
+        width: 32px;
+        height: 32px;
+    }
+    .sim-penilaian .sp-compact-panel .sp-icon svg {
+        width: 16px;
+        height: 16px;
+    }
+    .sim-penilaian .sp-compact-panel .sp-document {
+        display: block;
+        padding: 10px 12px;
+        margin-bottom: 10px;
+        border-radius: 10px;
+    }
+    .sim-penilaian .sp-compact-panel .sp-document-name {
+        font-size: 13px;
+        margin-bottom: 4px;
+    }
+    .sim-penilaian .sp-compact-panel .sp-badge {
+        background: transparent;
+        padding: 0;
+        margin-top: 4px;
+        font-size: 12px;
+        font-weight: 500;
+    }
+    .sim-penilaian .sp-compact-panel .sp-btn {
+        min-height: 0;
+        padding: 6px 9px;
+        border: 0;
+        border-radius: 7px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+    .sim-penilaian .sp-compact-panel .sp-btn svg {
+        width: 13px;
+        height: 13px;
+    }
+    .sim-penilaian .sp-compact-panel .sp-note {
+        padding: 10px 12px;
+        margin-top: 10px;
+        background: #f3f6fa;
+        border-color: #dce6f2;
+        border-radius: 10px;
+    }
+    .sim-penilaian .sp-compact-panel .sp-note strong {
+        color: #334155;
+        font-size: 13px;
+        font-weight: 600;
+    }
+    .sim-penilaian .sp-compact-panel .sp-note-content {
+        color: #64748b;
+        font-size: 13px;
     }
 
     .sim-penilaian .sp-alert {
@@ -537,8 +592,8 @@
             <h1>Penilaian & Sertifikat</h1>
 
             <p>
-                Kirim template penilaian dari universitas,
-                pantau dokumen yang diproses BPS Kota Batu,
+                Kirim tautan Google Drive penilaian kampus beserta deskripsi dan catatan,
+                pantau hasil penilaian BPS Kota Batu,
                 dan terima sertifikat magang setelah diterbitkan.
             </p>
         </div>
@@ -703,7 +758,7 @@
                     Admin BPS akan mengisi penilaian menggunakan
                     format yang disediakan universitas.
                 @else
-                    Silakan unggah file atau kirim tautan template
+                    Silakan kirim tautan Google Drive template
                     penilaian dari universitas terlebih dahulu.
                 @endif
             </div>
@@ -728,8 +783,8 @@
                                 : 'Kirim Template Penilaian Kampus' }}
                         </h2>
                         <p>
-                            Kirim format penilaian resmi yang
-                            diberikan oleh universitas.
+                            Kirim tautan Google Drive dokumen penilaian resmi
+                            yang diberikan oleh universitas.
                         </p>
                     </div>
                 </div>
@@ -738,48 +793,12 @@
                    id="sp-template-form"
                    method="POST"
                    action="{{ $modePreview ? '#' : route('mahasiswa.penilaian.template.kirim') }}"
-                   enctype="multipart/form-data"
                 >
                     @csrf
 
                     <div class="sp-field">
-                        <label for="sp-template-file">
-                            Upload File Template
-                        </label>
-
-                        <div class="sp-upload">
-                            <div class="sp-icon">
-                                <svg viewBox="0 0 24 24">
-                                    <path d="M12 16V3M7 8l5-5 5 5"/>
-                                    <path d="M4 16v4h16v-4"/>
-                                </svg>
-                            </div>
-
-                            <strong>
-                                Pilih dokumen penilaian dari kampus
-                            </strong>
-
-                            <div class="sp-help">
-                                PDF, DOC, DOCX, XLS, XLSX.
-                                Ukuran maksimal 10 MB.
-                            </div>
-
-                            <input
-                                id="sp-template-file"
-                                type="file"
-                                name="template_file"
-                                accept=".pdf,.doc,.docx,.xls,.xlsx"
-                            >
-                        </div>
-                    </div>
-
-                    <div class="sp-divider">
-                        ATAU GUNAKAN TAUTAN
-                    </div>
-
-                    <div class="sp-field">
                         <label for="sp-template-url">
-                            Link Google Drive
+                            Link Google Drive *
                         </label>
 
                         <input
@@ -787,14 +806,33 @@
                             class="sp-input"
                             type="url"
                             name="template_url"
+                            required
                             maxlength="2000"
                             placeholder="https://drive.google.com/..."
-                            value="{{ old('template_url') }}"
+                            value="{{ old('template_url', $berkas?->template_url) }}"
                         >
 
                         <div class="sp-help">
-                            Isi file atau tautan. Pastikan admin
-                            BPS sudah mendapatkan akses ke dokumen.
+                            Unggah dokumen ke Google Drive terlebih dahulu, lalu tempel tautannya di sini.
+                            Pastikan Admin BPS memiliki izin akses ke dokumen.
+                        </div>
+                    </div>
+
+                    <div class="sp-field">
+                        <label for="sp-description">
+                            Deskripsi Dokumen Penilaian Kampus
+                        </label>
+
+                        <textarea
+                            id="sp-description"
+                            name="deskripsi_template"
+                            class="sp-textarea"
+                            maxlength="3000"
+                            placeholder="Contoh: Form penilaian dari Fakultas Teknik, berisi aspek kedisiplinan, kemampuan teknis, dan kerja sama."
+                        >{{ old('deskripsi_template', $berkas?->deskripsi_template) }}</textarea>
+
+                        <div class="sp-help">
+                            Jelaskan isi dan tujuan dokumen agar Admin BPS lebih mudah memeriksanya.
                         </div>
                     </div>
 
@@ -839,7 +877,7 @@
         @endif
 
         <!-- TEMPLATE TERKIRIM -->
-        <div class="sp-panel">
+        <div class="sp-panel sp-compact-panel">
             <div class="sp-panel-head">
                 <div class="sp-icon">
                     <svg viewBox="0 0 24 24">
@@ -850,19 +888,13 @@
 
                 <div>
                     <h2>Template Kampus Terkirim</h2>
-                    <p>Riwayat dokumen template yang dikirim.</p>
+                    
                 </div>
             </div>
 
             @if($adaTemplate)
                 <div class="sp-document">
                     <div class="sp-document-main">
-                        <div class="sp-icon">
-                            <svg viewBox="0 0 24 24">
-                                <path d="M5 3h10l4 4v14H5z"/>
-                                <path d="M14 3v5h5"/>
-                            </svg>
-                        </div>
 
                         <div>
                             <div class="sp-document-name">
@@ -888,7 +920,8 @@
                         target="_blank"
                         rel="noopener noreferrer"
                     >
-                        Buka Template di Google Drive
+                        Buka Template Kampus
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 5h6v6M19 5l-9 9"/><path d="M19 13v6H5V5h6"/></svg>
                     </a>
                 @endif
 
@@ -898,6 +931,14 @@
                         dan tersedia bagi Admin BPS.
                     </div>
                 @endif
+
+                @if($berkas->deskripsi_template)
+                    <div class="sp-note">
+                        <strong>Catatan Dokumen Kampus</strong>
+                        <div class="sp-note-content">{{ $berkas->deskripsi_template }}</div>
+                    </div>
+                @endif
+
 
             @else
                 <div class="sp-empty">
@@ -911,7 +952,7 @@
         </div>
 
         <!-- HASIL PENILAIAN -->
-        <div class="sp-panel">
+        <div class="sp-panel sp-compact-panel">
             <div class="sp-panel-head">
                 <div class="sp-icon green">
                     <svg viewBox="0 0 24 24">
@@ -922,10 +963,6 @@
 
                 <div>
                     <h2>Hasil Penilaian BPS</h2>
-                    <p>
-                        File yang dikirim setelah pihak
-                        BPS menyelesaikan penilaian magang.
-                    </p>
                 </div>
             </div>
 
@@ -935,12 +972,6 @@
             )
                 <div class="sp-document">
                     <div class="sp-document-main">
-                        <div class="sp-icon green">
-                            <svg viewBox="0 0 24 24">
-                                <path d="M5 3h10l4 4v14H5z"/>
-                                <path d="M14 3v5h5M8 12h8"/>
-                            </svg>
-                        </div>
 
                         <div>
                             <div class="sp-document-name">
@@ -974,17 +1005,19 @@
                             target="_blank"
                             rel="noopener noreferrer"
                         >
-                            Buka Link Hasil BPS
+                            Buka Hasil Penilaian
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 5h6v6M19 5l-9 9"/><path d="M19 13v6H5V5h6"/></svg>
                         </a>
                     @endif
                 </div>
 
-                @if($berkas->catatan_admin)
+                @if($berkas->deskripsi_hasil)
                     <div class="sp-note">
-                        <strong>Catatan dari Admin BPS</strong>
-                        {{ $berkas->catatan_admin }}
+                        <strong>Keterangan Hasil Penilaian</strong>
+                        <div class="sp-note-content">{{ $berkas->deskripsi_hasil }}</div>
                     </div>
                 @endif
+
             @else
                 <div class="sp-empty">
                     <strong>Belum Ada Hasil Penilaian</strong>
@@ -1049,9 +1082,31 @@
                     </div>
 
                     <div class="sp-help">
-                        Dokumen PDF dapat diunduh setelah
-                        fitur unduh sertifikat dipasang.
+                        Instansi: {{ $sertifikat->nama_instansi ?? 'BPS Kota Batu' }}
                     </div>
+
+                    @if($sertifikat->deskripsi)
+                        <div class="sp-note" style="text-align:left;max-width:470px;margin:12px auto">
+                            <strong>Keterangan Sertifikat</strong>
+                            <div class="sp-note-content">{{ $sertifikat->deskripsi }}</div>
+                        </div>
+                    @endif
+
+                    @if($linkSertifikatValid)
+                        <a class="sp-btn" style="margin-top:16px"
+                           href="{{ $sertifikat->file_url }}"
+                           target="_blank" rel="noopener noreferrer">
+                            Buka &amp; Unduh Sertifikat
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 5h6v6M19 5l-9 9M19 13v6H5V5h6"/></svg>
+                        </a>
+                        <div class="sp-help">
+                            Dokumen dibuka melalui Google Drive. Gunakan akun Google yang telah diberi akses oleh Admin BPS.
+                        </div>
+                    @else
+                        <div class="sp-help" role="status">
+                            Tautan sertifikat belum tersedia atau tidak valid. Hubungi Admin BPS untuk mendapatkan akses dokumen.
+                        </div>
+                    @endif
                 </div>
             @else
                 <div class="sp-certificate">
@@ -1085,16 +1140,15 @@
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     const form = document.getElementById('sp-template-form');
-    const file = document.getElementById('sp-template-file');
     const url = document.getElementById('sp-template-url');
 
-    if (!form || !file || !url) return;
+    if (!form || !url) return;
 
     form.addEventListener('submit', function (event) {
-        if (!file.files.length && !url.value.trim()) {
+        if (!url.value.trim()) {
             event.preventDefault();
             alert(
-                'Unggah template penilaian atau isi link Google Drive terlebih dahulu.'
+                'Isi link Google Drive terlebih dahulu.'
             );
         }
     });

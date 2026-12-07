@@ -1,0 +1,2681 @@
+{
+  "kode_satker": "3579",
+  "satker": "BPS Kota Batu",
+  "tanggal_sk": "2026-10-01",
+  "sumber_sk": "SK Perubahan Ketiga Ketua Tim Kerja BPS KabKota 2026 (1 Oktober 2026).pdf",
+  "sumber_mph": "3579 MPH level 1 2026.xlsx",
+  "judul_internal_mph": "MPH LEVEL 1 TH 2025",
+  "status": "perlu_verifikasi_mph",
+  "tim": [
+    {
+      "kode": "UMUM",
+      "nama": "Tim Umum",
+      "ketua_nama": "Gatot Suharmoko, M.Si",
+      "ketua_jabatan": "Ketua Tim Umum/Kasubbag",
+      "halaman_sk": 28,
+      "sheet_mph": "Tim Umum",
+      "ketua_mph": {
+        "baris_excel": 2,
+        "nama": "Gatot Suharmoko M.Si",
+        "jabatan_mph": "Kepala Subbagian Umum",
+        "status_mph": "Ketua",
+        "rencana_kinerja": [
+          {
+            "rencana": "Terselenggaranya penyusunan SAKIP yang terintegrasi",
+            "indikator": "Persentase terlaksananya penyusunan SAKIP yang terintegrasi sebesar 100 persen"
+          },
+          {
+            "rencana": "Terselenggaranya Perencanaan dan Pengelolaan keuangan yang efektif dan akuntabel",
+            "indikator": "Persentase Terlaksananya Perencanaan dan Pengelolaan keuangan yang efektif dan akuntabel sebesar 100 persen"
+          },
+          {
+            "rencana": "Terselenggaranya pengelolaan data kepegawaian yang lengkap dan mutakhir",
+            "indikator": "Persentase terlaksananya pengelolaan data kepegawaian yang lengkap dan mutakhir sebesar 100 persen"
+          },
+          {
+            "rencana": "Terselenggaranya pengelolaan BMN dan kearsipan yang transparan dan akuntabel",
+            "indikator": "Persentase Terlaksananya pengelolaan BMN dan kearsipan yang transparan dan akuntabel sebesar 100 persen"
+          },
+          {
+            "rencana": "Terselenggaranya pengendalian intern dan manajemen risiko yang baik",
+            "indikator": "Persentase terlaksananya pengendalian intern dan manajemen risiko yang baik sebesar 100 persen"
+          },
+          {
+            "rencana": "Terlaksananya rencana pembangunan ZI untuk mendukung peningkatan indeks implementasi berAKHLAK yang optimal",
+            "indikator": "Persentase terselesaikannya rencana pembangunan ZI untuk mendukung peningkatan indeks implementasi berAKHLAK yang optimal sebesar 100 persen"
+          }
+        ]
+      },
+      "jobdesk_usulan": "Membantu administrasi perkantoran, pengarsipan dokumen, pengolahan data pendukung, penyusunan rekapitulasi dan dokumentasi kegiatan sesuai arahan pembimbing.",
+      "anggota": [
+        {
+          "baris_excel": 3,
+          "nama": "Eko Wibowo S.E.",
+          "jabatan_mph": "Statistisi Ahli Pertama",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "Tersedianya data pendukung implementasi SAKIP yang akuntabel dan tepat waktu",
+              "indikator": "Persentase tersedianya data pendukung implementasi SAKIP yang akuntabel dan tepat waktu sebesar 100 persen"
+            },
+            {
+              "rencana": "Tercapainya peningkatan kompetensi pegawai dan update data kepegawaian yang optimal",
+              "indikator": "Persentase Tercapainya peningkatan kompetensi pegawai dan update data kepegawaian yang optimal sebesar 100 persen"
+            },
+            {
+              "rencana": "Terlaksananya partisipasi dalam kegiatan yang mendukung pembangunan ZI dengan baik",
+              "indikator": "Persentase Terlaksananya partisipasi dalam kegiatan yang mendukung pembangunan ZI dengan baik sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 4,
+          "nama": "Singgih Wicaksono S.E.",
+          "jabatan_mph": "Statistisi Ahli Pertama",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "Tersedianya data pendukung implementasi SAKIP yang akuntabel dan tepat waktu",
+              "indikator": "Persentase tersedianya data pendukung implementasi SAKIP yang akuntabel dan tepat waktu sebesar 100 persen"
+            },
+            {
+              "rencana": "Tercapainya peningkatan kompetensi pegawai dan update data kepegawaian yang optimal",
+              "indikator": "Persentase Tercapainya peningkatan kompetensi pegawai dan update data kepegawaian yang optimal sebesar 100 persen"
+            },
+            {
+              "rencana": "Terlaksananya partisipasi dalam kegiatan yang mendukung pembangunan ZI dengan baik",
+              "indikator": "Persentase Terlaksananya partisipasi dalam kegiatan yang mendukung pembangunan ZI dengan baik sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 5,
+          "nama": "Adina Astasia SST, M.Stat",
+          "jabatan_mph": "Statistisi Ahli Pertama",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "Tersedianya data pendukung implementasi SAKIP yang akuntabel dan tepat waktu",
+              "indikator": "Persentase tersedianya data pendukung implementasi SAKIP yang akuntabel dan tepat waktu sebesar 100 persen"
+            },
+            {
+              "rencana": "Tercapainya peningkatan kompetensi pegawai dan update data kepegawaian yang optimal",
+              "indikator": "Persentase Tercapainya peningkatan kompetensi pegawai dan update data kepegawaian yang optimal sebesar 100 persen"
+            },
+            {
+              "rencana": "Terselesaikannya laporan pengendalian intern dan pengelolaan risiko tim kerja yang baik",
+              "indikator": "Persentase Terselesaikannya laporan pengendalian intern dan pengelolaan risiko tim kerja yang baik sebesar 100 persen"
+            },
+            {
+              "rencana": "Terlaksananya partisipasi dalam kegiatan yang mendukung pembangunan ZI dengan baik",
+              "indikator": "Persentase Terlaksananya partisipasi dalam kegiatan yang mendukung pembangunan ZI dengan baik sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 6,
+          "nama": "Fx Gugus Febri Putranto SST",
+          "jabatan_mph": "Statistisi Ahli Pertama",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "Tersedianya data pendukung implementasi SAKIP yang akuntabel dan tepat waktu",
+              "indikator": "Persentase tersedianya data pendukung implementasi SAKIP yang akuntabel dan tepat waktu sebesar 100 persen"
+            },
+            {
+              "rencana": "Tercapainya peningkatan kompetensi pegawai dan update data kepegawaian yang optimal",
+              "indikator": "Persentase Tercapainya peningkatan kompetensi pegawai dan update data kepegawaian yang optimal sebesar 100 persen"
+            },
+            {
+              "rencana": "Terselesaikannya laporan pengendalian intern dan pengelolaan risiko tim kerja yang baik",
+              "indikator": "Persentase Terselesaikannya laporan pengendalian intern dan pengelolaan risiko tim kerja yang baik sebesar 100 persen"
+            },
+            {
+              "rencana": "Terlaksananya partisipasi dalam kegiatan yang mendukung pembangunan ZI dengan baik",
+              "indikator": "Persentase Terlaksananya partisipasi dalam kegiatan yang mendukung pembangunan ZI dengan baik sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 7,
+          "nama": "Eka Cahyani SST",
+          "jabatan_mph": "Statistisi Ahli Pertama",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "Tersedianya data pendukung implementasi SAKIP yang akuntabel dan tepat waktu",
+              "indikator": "Persentase tersedianya data pendukung implementasi SAKIP yang akuntabel dan tepat waktu sebesar 100 persen"
+            },
+            {
+              "rencana": "Tercapainya peningkatan kompetensi pegawai dan update data kepegawaian yang optimal",
+              "indikator": "Persentase Tercapainya peningkatan kompetensi pegawai dan update data kepegawaian yang optimal sebesar 100 persen"
+            },
+            {
+              "rencana": "Terselesaikannya laporan pengendalian intern dan pengelolaan risiko tim kerja yang baik",
+              "indikator": "Persentase Terselesaikannya laporan pengendalian intern dan pengelolaan risiko tim kerja yang baik sebesar 100 persen"
+            },
+            {
+              "rencana": "Terlaksananya partisipasi dalam kegiatan yang mendukung pembangunan ZI dengan baik",
+              "indikator": "Persentase Terlaksananya partisipasi dalam kegiatan yang mendukung pembangunan ZI dengan baik sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 8,
+          "nama": "Nurlaila Oktarahmayanti SST",
+          "jabatan_mph": "Statistisi Ahli Pertama",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "Tersedianya data pendukung implementasi SAKIP yang akuntabel dan tepat waktu",
+              "indikator": "Persentase tersedianya data pendukung implementasi SAKIP yang akuntabel dan tepat waktu sebesar 100 persen"
+            },
+            {
+              "rencana": "Tercapainya peningkatan kompetensi pegawai dan update data kepegawaian yang optimal",
+              "indikator": "Persentase Tercapainya peningkatan kompetensi pegawai dan update data kepegawaian yang optimal sebesar 100 persen"
+            },
+            {
+              "rencana": "Terselesaikannya laporan pengendalian intern dan pengelolaan risiko tim kerja yang baik",
+              "indikator": "Persentase Terselesaikannya laporan pengendalian intern dan pengelolaan risiko tim kerja yang baik sebesar 100 persen"
+            },
+            {
+              "rencana": "Terlaksananya partisipasi dalam kegiatan yang mendukung pembangunan ZI dengan baik",
+              "indikator": "Persentase Terlaksananya partisipasi dalam kegiatan yang mendukung pembangunan ZI dengan baik sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 9,
+          "nama": "Ir. Yuniarni Erry Wahyuti MM.",
+          "jabatan_mph": "Statistisi Ahli Muda",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "Tersedianya data pendukung implementasi SAKIP yang akuntabel dan tepat waktu",
+              "indikator": "Persentase tersedianya data pendukung implementasi SAKIP yang akuntabel dan tepat waktu sebesar 100 persen"
+            },
+            {
+              "rencana": "Tercapainya peningkatan kompetensi pegawai dan update data kepegawaian yang optimal",
+              "indikator": "Persentase Tercapainya peningkatan kompetensi pegawai dan update data kepegawaian yang optimal sebesar 100 persen"
+            },
+            {
+              "rencana": "Terlaksananya partisipasi dalam kegiatan yang mendukung pembangunan ZI dengan baik",
+              "indikator": "Persentase Terlaksananya partisipasi dalam kegiatan yang mendukung pembangunan ZI dengan baik sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 10,
+          "nama": "Sayu Made Widiari SST., M.Si.",
+          "jabatan_mph": "Statistisi Ahli Muda",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "Tersedianya data pendukung implementasi SAKIP yang akuntabel dan tepat waktu",
+              "indikator": "Persentase tersedianya data pendukung implementasi SAKIP yang akuntabel dan tepat waktu sebesar 100 persen"
+            },
+            {
+              "rencana": "Terselenggaranya pengelolaan dan administrasi DIPA yang optimal dan akuntabel",
+              "indikator": "Persentase terselesaikannya pengelolaan dan administrasi DIPA yang optimal dan akuntabel sebesar 100 persen"
+            },
+            {
+              "rencana": "Tercapainya peningkatan kompetensi pegawai dan update data kepegawaian yang optimal",
+              "indikator": "Persentase Tercapainya peningkatan kompetensi pegawai dan update data kepegawaian yang optimal sebesar 100 persen"
+            },
+            {
+              "rencana": "Terselesaikannya laporan pengendalian intern dan pengelolaan risiko tim kerja yang baik",
+              "indikator": "Persentase Terselesaikannya laporan pengendalian intern dan pengelolaan risiko tim kerja yang baik sebesar 100 persen"
+            },
+            {
+              "rencana": "Terlaksananya partisipasi dalam kegiatan yang mendukung pembangunan ZI dengan baik",
+              "indikator": "Persentase Terlaksananya partisipasi dalam kegiatan yang mendukung pembangunan ZI dengan baik sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 11,
+          "nama": "A.Mahmud SE.,M.M.",
+          "jabatan_mph": "Statistisi Ahli Muda",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "Tersedianya data pendukung implementasi SAKIP yang akuntabel dan tepat waktu",
+              "indikator": "Persentase tersedianya data pendukung implementasi SAKIP yang akuntabel dan tepat waktu sebesar 100 persen"
+            },
+            {
+              "rencana": "Tercapainya peningkatan kompetensi pegawai dan update data kepegawaian yang optimal",
+              "indikator": "Persentase Tercapainya peningkatan kompetensi pegawai dan update data kepegawaian yang optimal sebesar 100 persen"
+            },
+            {
+              "rencana": "Terlaksananya partisipasi dalam kegiatan yang mendukung pembangunan ZI dengan baik",
+              "indikator": "Persentase Terlaksananya partisipasi dalam kegiatan yang mendukung pembangunan ZI dengan baik sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 12,
+          "nama": "Muhammad Arief Nurohman S.Si.",
+          "jabatan_mph": "Statistisi Ahli Muda",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "Tersedianya data pendukung implementasi SAKIP yang akuntabel dan tepat waktu",
+              "indikator": "Persentase tersedianya data pendukung implementasi SAKIP yang akuntabel dan tepat waktu sebesar 100 persen"
+            },
+            {
+              "rencana": "Tercapainya peningkatan kompetensi pegawai dan update data kepegawaian yang optimal",
+              "indikator": "Persentase Tercapainya peningkatan kompetensi pegawai dan update data kepegawaian yang optimal sebesar 100 persen"
+            },
+            {
+              "rencana": "Terselesaikannya laporan pengendalian intern dan pengelolaan risiko tim kerja yang baik",
+              "indikator": "Persentase Terselesaikannya laporan pengendalian intern dan pengelolaan risiko tim kerja yang baik sebesar 100 persen"
+            },
+            {
+              "rencana": "Terlaksananya partisipasi dalam kegiatan yang mendukung pembangunan ZI dengan baik",
+              "indikator": "Persentase Terlaksananya partisipasi dalam kegiatan yang mendukung pembangunan ZI dengan baik sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 13,
+          "nama": "Dwi Esti Kurniasih S.Si.,M.AP, M.PP",
+          "jabatan_mph": "Statistisi Ahli Muda",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "Tersedianya data pendukung implementasi SAKIP yang akuntabel dan tepat waktu",
+              "indikator": "Persentase tersedianya data pendukung implementasi SAKIP yang akuntabel dan tepat waktu sebesar 100 persen"
+            },
+            {
+              "rencana": "Tercapainya peningkatan kompetensi pegawai dan update data kepegawaian yang optimal",
+              "indikator": "Persentase Tercapainya peningkatan kompetensi pegawai dan update data kepegawaian yang optimal sebesar 100 persen"
+            },
+            {
+              "rencana": "Terselesaikannya laporan pengendalian intern dan pengelolaan risiko tim kerja yang baik",
+              "indikator": "Persentase Terselesaikannya laporan pengendalian intern dan pengelolaan risiko tim kerja yang baik sebesar 100 persen"
+            },
+            {
+              "rencana": "Terlaksananya partisipasi dalam kegiatan yang mendukung pembangunan ZI dengan baik",
+              "indikator": "Persentase Terlaksananya partisipasi dalam kegiatan yang mendukung pembangunan ZI dengan baik sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 14,
+          "nama": "Muhammad Basorudin, S.Tr.Stat",
+          "jabatan_mph": "Statistisi Ahli Muda",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "Tersedianya data pendukung implementasi SAKIP yang akuntabel dan tepat waktu",
+              "indikator": "Persentase tersedianya data pendukung implementasi SAKIP yang akuntabel dan tepat waktu sebesar 100 persen"
+            },
+            {
+              "rencana": "Tercapainya peningkatan kompetensi pegawai dan update data kepegawaian yang optimal",
+              "indikator": "Persentase Tercapainya peningkatan kompetensi pegawai dan update data kepegawaian yang optimal sebesar 100 persen"
+            },
+            {
+              "rencana": "Terlaksananya partisipasi dalam kegiatan yang mendukung pembangunan ZI dengan baik",
+              "indikator": "Persentase Terlaksananya partisipasi dalam kegiatan yang mendukung pembangunan ZI dengan baik sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 15,
+          "nama": "Mulia Estiwilaras S.M.",
+          "jabatan_mph": "Penata Laksana Barang Pelaksana/Terampil",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "Tersedianya data pendukung implementasi SAKIP yang akuntabel dan tepat waktu",
+              "indikator": "Persentase tersedianya data pendukung implementasi SAKIP yang akuntabel dan tepat waktu sebesar 100 persen"
+            },
+            {
+              "rencana": "Terselenggaranya pengelolaan dan administrasi DIPA yang optimal dan akuntabel",
+              "indikator": "Persentase terselesaikannya pengelolaan dan administrasi DIPA yang optimal dan akuntabel sebesar 100 persen"
+            },
+            {
+              "rencana": "Tercapainya peningkatan kompetensi pegawai dan update data kepegawaian yang optimal",
+              "indikator": "Persentase Tercapainya peningkatan kompetensi pegawai dan update data kepegawaian yang optimal sebesar 100 persen"
+            },
+            {
+              "rencana": "Terlaksananya pengadaan BMN dan pengelolaan kearsipan dengan baik",
+              "indikator": "Persentase Terlaksananya pengadaan BMN dan pengelolaan kearsipan dengan baik sebesar 100 persen"
+            },
+            {
+              "rencana": "Terselesaikannya laporan pengendalian intern dan pengelolaan risiko tim kerja yang baik",
+              "indikator": "Persentase Terselesaikannya laporan pengendalian intern dan pengelolaan risiko tim kerja yang baik sebesar 100 persen"
+            },
+            {
+              "rencana": "Terlaksananya partisipasi dalam kegiatan yang mendukung pembangunan ZI dengan baik",
+              "indikator": "Persentase Terlaksananya partisipasi dalam kegiatan yang mendukung pembangunan ZI dengan baik sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 16,
+          "nama": "Wahyu Mega Alfazip A.Md.Kb.N.",
+          "jabatan_mph": "Pranata Keuangan APBN Pelaksana/Terampil",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "Tersedianya data pendukung implementasi SAKIP yang akuntabel dan tepat waktu",
+              "indikator": "Persentase tersedianya data pendukung implementasi SAKIP yang akuntabel dan tepat waktu sebesar 100 persen"
+            },
+            {
+              "rencana": "Terselenggaranya pengelolaan dan administrasi DIPA yang optimal dan akuntabel",
+              "indikator": "- Persentase terselesaikannya pengelolaan dan administrasi DIPA yang optimal dan akuntabel sebesar 100 persen\n- Tercapainya indeks kualitas penyusunan dan penyampaian LPJ bendahara pengeluaran ke KPPN yang tepat waktu\n- Indeks kualitas kinerja pengelolaan UP dan TUP sebesar 75 poin\n- Indeks ketepatan waktu penyelesaian kewajiban perpajakan sebesar 80 poin\n- Indeks digitalisasi pengelolaan keuangan sebesar 49 persen\n- Indeks pemenuhan pengembangan kompetensi pejabat fungsional sebesar 35 jamlat"
+            },
+            {
+              "rencana": "Tercapainya peningkatan kompetensi pegawai dan update data kepegawaian yang optimal",
+              "indikator": "Persentase Tercapainya peningkatan kompetensi pegawai dan update data kepegawaian yang optimal sebesar 100 persen"
+            },
+            {
+              "rencana": "Terlaksananya pengadaan BMN dan pengelolaan kearsipan dengan baik",
+              "indikator": "Persentase Terlaksananya pengadaan BMN dan pengelolaan kearsipan dengan baik sebesar 100 persen"
+            },
+            {
+              "rencana": "Terlaksananya partisipasi dalam kegiatan yang mendukung pembangunan ZI dengan baik",
+              "indikator": "Persentase Terlaksananya partisipasi dalam kegiatan yang mendukung pembangunan ZI dengan baik sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 17,
+          "nama": "Arif Nugroho Wicaksono S.Si",
+          "jabatan_mph": "Pelaksana",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "Tersedianya data pendukung implementasi SAKIP yang akuntabel dan tepat waktu",
+              "indikator": "Persentase tersedianya data pendukung implementasi SAKIP yang akuntabel dan tepat waktu sebesar 100 persen"
+            },
+            {
+              "rencana": "Terselenggaranya pengelolaan dan administrasi DIPA yang optimal dan akuntabel",
+              "indikator": "- Persentase terselesaikannya pengelolaan dan administrasi DIPA yang optimal dan akuntabel sebesar 100 persen\n- Indeks akselerasi pelaksanaan perikatan/kontrak sebesar 85 persen\n- Nilai akselerasi penyelesaian pembayaran kontrak belanja modal sebesar 85 poin\n- Indeks kualitas data rekening suplier dalam SP2D sebesar 99 persen\n- Indeks kinerja pengelolaan pengadaan kontraktual sebesar 90 persen\n- Indeks pemenuhan pengembangan kompetensi pejabat fungsional sebesar 35 jamlat"
+            },
+            {
+              "rencana": "Tercapainya peningkatan kompetensi pegawai dan update data kepegawaian yang optimal",
+              "indikator": "Persentase Tercapainya peningkatan kompetensi pegawai dan update data kepegawaian yang optimal sebesar 100 persen"
+            },
+            {
+              "rencana": "Terlaksananya pengadaan BMN dan pengelolaan kearsipan dengan baik",
+              "indikator": "Persentase Terlaksananya pengadaan BMN dan pengelolaan kearsipan dengan baik sebesar 100 persen"
+            },
+            {
+              "rencana": "Terlaksananya partisipasi dalam kegiatan yang mendukung pembangunan ZI dengan baik",
+              "indikator": "Persentase Terlaksananya partisipasi dalam kegiatan yang mendukung pembangunan ZI dengan baik sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 18,
+          "nama": "Sulistyono SE.",
+          "jabatan_mph": "Statistisi Ahli Pertama",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "Tersedianya data pendukung implementasi SAKIP yang akuntabel dan tepat waktu",
+              "indikator": "Persentase tersedianya data pendukung implementasi SAKIP yang akuntabel dan tepat waktu sebesar 100 persen"
+            },
+            {
+              "rencana": "Terselenggaranya pengelolaan dan administrasi DIPA yang optimal dan akuntabel",
+              "indikator": "Persentase terselesaikannya pengelolaan dan administrasi DIPA yang optimal dan akuntabel sebesar 100 persen"
+            },
+            {
+              "rencana": "Tercapainya peningkatan kompetensi pegawai dan update data kepegawaian yang optimal",
+              "indikator": "Persentase Tercapainya peningkatan kompetensi pegawai dan update data kepegawaian yang optimal sebesar 100 persen"
+            },
+            {
+              "rencana": "Terlaksananya pengadaan BMN dan pengelolaan kearsipan dengan baik",
+              "indikator": "Persentase Terlaksananya pengadaan BMN dan pengelolaan kearsipan dengan baik sebesar 100 persen"
+            },
+            {
+              "rencana": "Terlaksananya partisipasi dalam kegiatan yang mendukung pembangunan ZI dengan baik",
+              "indikator": "Persentase Terlaksananya partisipasi dalam kegiatan yang mendukung pembangunan ZI dengan baik sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 19,
+          "nama": "Dhika Devara Prihastiono, SST",
+          "jabatan_mph": "Statistisi Ahli Pertama",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "Tersedianya data pendukung implementasi SAKIP yang akuntabel dan tepat waktu",
+              "indikator": "Persentase tersedianya data pendukung implementasi SAKIP yang akuntabel dan tepat waktu sebesar 100 persen"
+            },
+            {
+              "rencana": "Tercapainya peningkatan kompetensi pegawai dan update data kepegawaian yang optimal",
+              "indikator": "Persentase Tercapainya peningkatan kompetensi pegawai dan update data kepegawaian yang optimal sebesar 100 persen"
+            },
+            {
+              "rencana": "Terlaksananya partisipasi dalam kegiatan yang mendukung pembangunan ZI dengan baik",
+              "indikator": "Persentase Terlaksananya partisipasi dalam kegiatan yang mendukung pembangunan ZI dengan baik sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 20,
+          "nama": "Khoirul Anam",
+          "jabatan_mph": "P3K",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "Tersedianya data pendukung implementasi SAKIP yang akuntabel dan tepat waktu",
+              "indikator": "Persentase tersedianya data pendukung implementasi SAKIP yang akuntabel dan tepat waktu sebesar 100 persen"
+            },
+            {
+              "rencana": "Terselenggaranya pengelolaan dan administrasi DIPA yang optimal dan akuntabel",
+              "indikator": "Persentase terselesaikannya pengelolaan dan administrasi DIPA yang optimal dan akuntabel sebesar 100 persen"
+            },
+            {
+              "rencana": "Tercapainya peningkatan kompetensi pegawai dan update data kepegawaian yang optimal",
+              "indikator": "Persentase Tercapainya peningkatan kompetensi pegawai dan update data kepegawaian yang optimal sebesar 100 persen"
+            },
+            {
+              "rencana": "Terlaksananya pengadaan BMN dan pengelolaan kearsipan dengan baik",
+              "indikator": "Persentase Terlaksananya pengadaan BMN dan pengelolaan kearsipan dengan baik sebesar 100 persen"
+            },
+            {
+              "rencana": "Terlaksananya partisipasi dalam kegiatan yang mendukung pembangunan ZI dengan baik",
+              "indikator": "Persentase Terlaksananya partisipasi dalam kegiatan yang mendukung pembangunan ZI dengan baik sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 21,
+          "nama": "Rahmita Candra",
+          "jabatan_mph": "P3K",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "Tersedianya data pendukung implementasi SAKIP yang akuntabel dan tepat waktu",
+              "indikator": "Persentase tersedianya data pendukung implementasi SAKIP yang akuntabel dan tepat waktu sebesar 100 persen"
+            },
+            {
+              "rencana": "Terselenggaranya pengelolaan dan administrasi DIPA yang optimal dan akuntabel",
+              "indikator": "Persentase terselesaikannya pengelolaan dan administrasi DIPA yang optimal dan akuntabel sebesar 100 persen"
+            },
+            {
+              "rencana": "Tercapainya peningkatan kompetensi pegawai dan update data kepegawaian yang optimal",
+              "indikator": "Persentase Tercapainya peningkatan kompetensi pegawai dan update data kepegawaian yang optimal sebesar 100 persen"
+            },
+            {
+              "rencana": "Terlaksananya pengadaan BMN dan pengelolaan kearsipan dengan baik",
+              "indikator": "Persentase Terlaksananya pengadaan BMN dan pengelolaan kearsipan dengan baik sebesar 100 persen"
+            },
+            {
+              "rencana": "Terselesaikannya laporan pengendalian intern dan pengelolaan risiko tim kerja yang baik",
+              "indikator": "Persentase Terselesaikannya laporan pengendalian intern dan pengelolaan risiko tim kerja yang baik sebesar 100 persen"
+            },
+            {
+              "rencana": "Terlaksananya partisipasi dalam kegiatan yang mendukung pembangunan ZI dengan baik",
+              "indikator": "Persentase Terlaksananya partisipasi dalam kegiatan yang mendukung pembangunan ZI dengan baik sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 22,
+          "nama": "Lutfia Aprilia",
+          "jabatan_mph": "P3K",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "Tersedianya data pendukung implementasi SAKIP yang akuntabel dan tepat waktu",
+              "indikator": "Persentase tersedianya data pendukung implementasi SAKIP yang akuntabel dan tepat waktu sebesar 100 persen"
+            },
+            {
+              "rencana": "Terselenggaranya pengelolaan dan administrasi DIPA yang optimal dan akuntabel",
+              "indikator": "Persentase terselesaikannya pengelolaan dan administrasi DIPA yang optimal dan akuntabel sebesar 100 persen"
+            },
+            {
+              "rencana": "Tercapainya peningkatan kompetensi pegawai dan update data kepegawaian yang optimal",
+              "indikator": "Persentase Tercapainya peningkatan kompetensi pegawai dan update data kepegawaian yang optimal sebesar 100 persen"
+            },
+            {
+              "rencana": "Terlaksananya pengadaan BMN dan pengelolaan kearsipan dengan baik",
+              "indikator": "Persentase Terlaksananya pengadaan BMN dan pengelolaan kearsipan dengan baik sebesar 100 persen"
+            },
+            {
+              "rencana": "Terlaksananya partisipasi dalam kegiatan yang mendukung pembangunan ZI dengan baik",
+              "indikator": "Persentase Terlaksananya partisipasi dalam kegiatan yang mendukung pembangunan ZI dengan baik sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 23,
+          "nama": "Wahyu Andri Wijiyanto",
+          "jabatan_mph": "P3K",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "Tersedianya data pendukung implementasi SAKIP yang akuntabel dan tepat waktu",
+              "indikator": "Persentase tersedianya data pendukung implementasi SAKIP yang akuntabel dan tepat waktu sebesar 100 persen"
+            },
+            {
+              "rencana": "Tercapainya peningkatan kompetensi pegawai dan update data kepegawaian yang optimal",
+              "indikator": "Persentase Tercapainya peningkatan kompetensi pegawai dan update data kepegawaian yang optimal sebesar 100 persen"
+            },
+            {
+              "rencana": "Terlaksananya pengadaan BMN dan pengelolaan kearsipan dengan baik",
+              "indikator": "Persentase Terlaksananya pengadaan BMN dan pengelolaan kearsipan dengan baik sebesar 100 persen"
+            },
+            {
+              "rencana": "Terlaksananya partisipasi dalam kegiatan yang mendukung pembangunan ZI dengan baik",
+              "indikator": "Persentase Terlaksananya partisipasi dalam kegiatan yang mendukung pembangunan ZI dengan baik sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 24,
+          "nama": "Vanny Septiana Larasanti",
+          "jabatan_mph": "Statistisi Ahli Pertama",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "Tersedianya data pendukung implementasi SAKIP yang akuntabel dan tepat waktu",
+              "indikator": "Persentase tersedianya data pendukung implementasi SAKIP yang akuntabel dan tepat waktu sebesar 100 persen"
+            },
+            {
+              "rencana": "Tercapainya peningkatan kompetensi pegawai dan update data kepegawaian yang optimal",
+              "indikator": "Persentase Tercapainya peningkatan kompetensi pegawai dan update data kepegawaian yang optimal sebesar 100 persen"
+            },
+            {
+              "rencana": "Terlaksananya partisipasi dalam kegiatan yang mendukung pembangunan ZI dengan baik",
+              "indikator": "Persentase Terlaksananya partisipasi dalam kegiatan yang mendukung pembangunan ZI dengan baik sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        }
+      ]
+    },
+    {
+      "kode": "PRODUKSI",
+      "nama": "Tim Statistik Produksi",
+      "ketua_nama": "FX Gugus Febri Putranto, SST, M.E.",
+      "ketua_jabatan": "Ketua Tim Statistik Produksi",
+      "halaman_sk": 28,
+      "sheet_mph": "Tim Statistik Produksi",
+      "ketua_mph": {
+        "baris_excel": 2,
+        "nama": "Fx Gugus Febri Putranto SST",
+        "jabatan_mph": "Ketua Tim Statistik Produksi",
+        "status_mph": "Ketua",
+        "rencana_kinerja": [
+          {
+            "rencana": "Tersedianya Data Statistik Sumber Daya Mineral dan Konstruksi yang Berkualitas",
+            "indikator": "Persentase Tersedianya Data Statistik Sumber Daya Mineral dan Konstruksi yang Berkualitas sebesar 100 persen"
+          },
+          {
+            "rencana": "Tersedianya Data Statistik Sumber Daya Hayati yang Berkualitas",
+            "indikator": "Persentase Tersedianya Data Statistik Sumber Daya Hayati yang Berkualitas sebesar 100 persen"
+          },
+          {
+            "rencana": "Tersedianya Data Statistik Industri yang Berkualitas",
+            "indikator": "Persentase Tersedianya Data Statistik Industri yang Berkualitas sebesar 100 persen"
+          }
+        ]
+      },
+      "jobdesk_usulan": "Membantu pemeriksaan, input, cleaning, validasi, pengolahan dan visualisasi data statistik produksi serta penyusunan tabel pendukung publikasi.",
+      "anggota": [
+        {
+          "baris_excel": 3,
+          "nama": "Eko Wibowo S.E.",
+          "jabatan_mph": "Statistisi Ahli Pertama",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "Terlaksananya kegiatan Statistik Sumber Daya Hayati yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Sumber Daya Hayati yang sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "Terlaksananya kegiatan Statistik Industri yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Industri yang sesuai SOP sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 4,
+          "nama": "Singgih Wicaksono S.E.",
+          "jabatan_mph": "Statistisi Ahli Pertama",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "Terlaksananya  Kegiatan Statistik Sumber Daya Mineral dan Konstruksi yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Sumber Daya Mineral dan Konstruksi yang sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "Terlaksananya kegiatan Statistik Sumber Daya Hayati yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Sumber Daya Hayati yang sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "Terlaksananya kegiatan Statistik Industri yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Industri yang sesuai SOP sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 5,
+          "nama": "Adina Astasia SST, M.Stat",
+          "jabatan_mph": "Statistisi Ahli Muda",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "Terlaksananya kegiatan Statistik Sumber Daya Hayati yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Sumber Daya Hayati yang sesuai SOP sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 6,
+          "nama": "Muhammad Basorudin S.Tr.Stat",
+          "jabatan_mph": "Statistisi Ahli Muda",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "Terlaksananya kegiatan Statistik Sumber Daya Hayati yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Sumber Daya Hayati yang sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "Terlaksananya kegiatan Statistik Industri yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Industri yang sesuai SOP sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 7,
+          "nama": "Nurlaila Oktarahmayanti SST",
+          "jabatan_mph": "Statistisi Ahli Pertama",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "Terlaksananya kegiatan Statistik Sumber Daya Hayati yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Sumber Daya Hayati yang sesuai SOP sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 8,
+          "nama": "Dhika Devara Prihastiono, SST",
+          "jabatan_mph": "Statistisi Ahli Pertama",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "Terlaksananya  Kegiatan Statistik Sumber Daya Mineral dan Konstruksi yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Sumber Daya Mineral dan Konstruksi yang sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "Terlaksananya kegiatan Statistik Sumber Daya Hayati yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Sumber Daya Hayati yang sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "Terlaksananya kegiatan Statistik Industri yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Industri yang sesuai SOP sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 9,
+          "nama": "Vanny Septiana Larasanti, S.Tr.Stat",
+          "jabatan_mph": "Statistisi Ahli Pertama",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "Terlaksananya kegiatan Statistik Sumber Daya Hayati yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Sumber Daya Hayati yang sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "Terlaksananya kegiatan Statistik Industri yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Industri yang sesuai SOP sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 10,
+          "nama": "Saurina Banjarnahor, S.Si.",
+          "jabatan_mph": "Statistisi Ahli Pertama",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "Terlaksananya kegiatan Statistik Sumber Daya Hayati yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Sumber Daya Hayati yang sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "Terlaksananya kegiatan Statistik Industri yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Industri yang sesuai SOP sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 11,
+          "nama": "Khoirul Anam",
+          "jabatan_mph": null,
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "Terlaksananya kegiatan Statistik Sumber Daya Hayati yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Sumber Daya Hayati yang sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "Terlaksananya kegiatan Statistik Industri yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Industri yang sesuai SOP sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 12,
+          "nama": "Rahmita Candra",
+          "jabatan_mph": null,
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "Terlaksananya kegiatan Statistik Industri yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Industri yang sesuai SOP sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 13,
+          "nama": "Lutfia Aprilia",
+          "jabatan_mph": null,
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "Terlaksananya kegiatan Statistik Industri yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Industri yang sesuai SOP sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        }
+      ]
+    },
+    {
+      "kode": "DISTRIBUSI",
+      "nama": "Tim Statistik Distribusi",
+      "ketua_nama": "Dwi Esti Kurniasih, S.Si., M.AP, M.PP",
+      "ketua_jabatan": "Ketua Tim Statistik Distribusi",
+      "halaman_sk": 28,
+      "sheet_mph": "Tim Distribusi",
+      "ketua_mph": {
+        "baris_excel": 2,
+        "nama": "Dwi Esti Kurniasih S.Si.,M.AP, M.PP",
+        "jabatan_mph": "Statistisi Ahli Muda",
+        "status_mph": "Ketua",
+        "rencana_kinerja": [
+          {
+            "rencana": "- Tersedianya Data Statistik Distribusi yang Berkualitas\n- Tersedianya Data Sensus Ekonomi 2026 yang berkualitas",
+            "indikator": "- Persentase tersedianya Data Statistik Distribusi yang berkualitas sebesar 100 persen\n- Persentase tersedianya Data Sensus Ekonomi 2026 yang berkualitas sebesar 100 persen"
+          },
+          {
+            "rencana": "Tersedianya Data Statistik Harga yang Berkualitas",
+            "indikator": "Persentase tersedianya Data Statistik Harga yang berkualitas sebesar 100 persen"
+          },
+          {
+            "rencana": "Tersedianya Data Statistik Jasa yang Berkualitas",
+            "indikator": "Persentase tersedianya Data Statistik Jasa yang berkualitas sebesar 100 persen"
+          }
+        ]
+      },
+      "jobdesk_usulan": "Membantu pengolahan data distribusi, harga, perdagangan, jasa dan kegiatan pendukung Sensus Ekonomi sesuai penugasan serta kewenangan akses data.",
+      "anggota": [
+        {
+          "baris_excel": 3,
+          "nama": "Gatot Suharmoko M.Si",
+          "jabatan_mph": "Kepala Subbagian Umum",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "- Terlaksananya kegiatan dalam rangka Sensus Ekonomi 2026 yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan dalam rangka Sensus Ekonomi 2026 yang sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "- Terlaksananya kegiatan Statistik Harga yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Harga yang sesuai SOP sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 4,
+          "nama": "Eko Wibowo S.E.",
+          "jabatan_mph": "Statistisi Ahli Pertama",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "- Terlaksananya kegiatan Statistik Distribusi yang sesuai SOP\n- Terlaksananya kegiatan dalam rangka Sensus Ekonomi 2026 yang sesuai SOP",
+              "indikator": "- Persentase terlaksananya kegiatan Statistik Distribusi yang sesuai SOP sebesar 100 persen\n- Persentase terlaksananya kegiatan dalam rangka Sensus Ekonomi 2026 yang sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "- Terlaksananya kegiatan Statistik Harga yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Harga yang sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "- Terlaksananya kegiatan Statistik Jasa yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Jasa yang sesuai SOP sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 5,
+          "nama": "Singgih Wicaksono S.E.",
+          "jabatan_mph": "Statistisi Ahli Pertama",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "- Terlaksananya kegiatan Statistik Distribusi yang sesuai SOP\n- Terlaksananya kegiatan dalam rangka Sensus Ekonomi 2026 yang sesuai SOP",
+              "indikator": "- Persentase terlaksananya kegiatan Statistik Distribusi yang sesuai SOP sebesar 100 persen\n- Persentase terlaksananya kegiatan dalam rangka Sensus Ekonomi 2026 yang sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "- Terlaksananya kegiatan Statistik Harga yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Harga yang sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "- Terlaksananya kegiatan Statistik Jasa yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Jasa yang sesuai SOP sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 6,
+          "nama": "Adina Astasia SST, M.Stat",
+          "jabatan_mph": "Statistisi Ahli Muda",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "- Terlaksananya kegiatan Statistik Distribusi yang sesuai SOP\n- Terlaksananya kegiatan dalam rangka Sensus Ekonomi 2026 yang sesuai SOP",
+              "indikator": "- Persentase terlaksananya kegiatan Statistik Distribusi yang sesuai SOP sebesar 100 persen\n- Persentase terlaksananya kegiatan dalam rangka Sensus Ekonomi 2026 yang sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "- Terlaksananya kegiatan Statistik Harga yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Harga yang sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "- Terlaksananya kegiatan Statistik Jasa yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Jasa yang sesuai SOP sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 7,
+          "nama": "Fx Gugus Febri Putranto SST",
+          "jabatan_mph": "Statistisi Ahli Muda",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "- Terlaksananya kegiatan dalam rangka Sensus Ekonomi 2026 yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan dalam rangka Sensus Ekonomi 2026 yang sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "- Terlaksananya kegiatan Statistik Harga yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Harga yang sesuai SOP sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 8,
+          "nama": "Eka Cahyani SST",
+          "jabatan_mph": "Statistisi Ahli Muda",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "- Terlaksananya kegiatan dalam rangka Sensus Ekonomi 2026 yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan dalam rangka Sensus Ekonomi 2026 yang sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "- Terlaksananya kegiatan Statistik Harga yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Harga yang sesuai SOP sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 9,
+          "nama": "Nurlaila Oktarahmayanti SST",
+          "jabatan_mph": "Statistisi Ahli Pertama",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "- Terlaksananya kegiatan dalam rangka Sensus Ekonomi 2026 yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan dalam rangka Sensus Ekonomi 2026 yang sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "- Terlaksananya kegiatan Statistik Harga yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Harga yang sesuai SOP sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 10,
+          "nama": "Ir. Yuniarni Erry Wahyuti MM.",
+          "jabatan_mph": "Statistisi Ahli Muda",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "- Terlaksananya kegiatan dalam rangka Sensus Ekonomi 2026 yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan dalam rangka Sensus Ekonomi 2026 yang sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "- Terlaksananya kegiatan Statistik Harga yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Harga yang sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "- Terlaksananya kegiatan Statistik Jasa yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Jasa yang sesuai SOP sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 11,
+          "nama": "A.Mahmud SE.,M.M.",
+          "jabatan_mph": "Statistisi Ahli Muda",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "- Terlaksananya kegiatan dalam rangka Sensus Ekonomi 2026 yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan dalam rangka Sensus Ekonomi 2026 yang sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "- Terlaksananya kegiatan Statistik Harga yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Harga yang sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "- Terlaksananya kegiatan Statistik Jasa yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Jasa yang sesuai SOP sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 12,
+          "nama": "Muhammad Arief Nurohman S.Si.",
+          "jabatan_mph": "Statistisi Ahli Muda",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "- Terlaksananya kegiatan dalam rangka Sensus Ekonomi 2026 yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan dalam rangka Sensus Ekonomi 2026 yang sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "- Terlaksananya kegiatan Statistik Harga yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Harga yang sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "- Terlaksananya kegiatan Statistik Jasa yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Jasa yang sesuai SOP sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 13,
+          "nama": "Muhammad Basorudin, S.Tr.Stat",
+          "jabatan_mph": "Statistisi Ahli Muda",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "- Terlaksananya kegiatan dalam rangka Sensus Ekonomi 2026 yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan dalam rangka Sensus Ekonomi 2026 yang sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "- Terlaksananya kegiatan Statistik Harga yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Harga yang sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "- Terlaksananya kegiatan Statistik Jasa yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Jasa yang sesuai SOP sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": true
+        },
+        {
+          "baris_excel": 14,
+          "nama": "Mulia Estiwilaras S.M.",
+          "jabatan_mph": "Penata Laksana Barang Pelaksana/Terampil",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "- Terlaksananya kegiatan dalam rangka Sensus Ekonomi 2026 yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan dalam rangka Sensus Ekonomi 2026 yang sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "- Terlaksananya kegiatan Statistik Harga yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Harga yang sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "- Terlaksananya kegiatan Statistik Jasa yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Jasa yang sesuai SOP sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 15,
+          "nama": "Wahyu Mega Alfazip A.Md.Kb.N.",
+          "jabatan_mph": "Pranata Keuangan APBN Pelaksana/Terampil",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "- Terlaksananya kegiatan dalam rangka Sensus Ekonomi 2026 yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan dalam rangka Sensus Ekonomi 2026 yang sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "- Terlaksananya kegiatan Statistik Harga yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Harga yang sesuai SOP sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 16,
+          "nama": "Arif Nugroho Wicaksono S.Si",
+          "jabatan_mph": "Analis Pengelolaan Keuangan APBN Ahli Muda",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "- Terlaksananya kegiatan dalam rangka Sensus Ekonomi 2026 yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan dalam rangka Sensus Ekonomi 2026 yang sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "- Terlaksananya kegiatan Statistik Harga yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Harga yang sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "- Terlaksananya kegiatan Statistik Jasa yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Jasa yang sesuai SOP sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 17,
+          "nama": "Sulistyono SE.",
+          "jabatan_mph": "Statistisi Ahli Pertama",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "- Terlaksananya kegiatan dalam rangka Sensus Ekonomi 2026 yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan dalam rangka Sensus Ekonomi 2026 yang sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "- Terlaksananya kegiatan Statistik Harga yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Harga yang sesuai SOP sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 18,
+          "nama": "Dhika Devara Prihastiono, SST",
+          "jabatan_mph": "Statistisi Ahli Pertama",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "- Terlaksananya kegiatan dalam rangka Sensus Ekonomi 2026 yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan dalam rangka Sensus Ekonomi 2026 yang sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "- Terlaksananya kegiatan Statistik Harga yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Harga yang sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "- Terlaksananya kegiatan Statistik Jasa yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Jasa yang sesuai SOP sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 19,
+          "nama": "Vanny Septiana Larasanti, S.Tr.Stat",
+          "jabatan_mph": "Statistisi Ahli Pertama",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "- Terlaksananya kegiatan dalam rangka Sensus Ekonomi 2026 yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan dalam rangka Sensus Ekonomi 2026 yang sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "- Terlaksananya kegiatan Statistik Harga yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Harga yang sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "- Terlaksananya kegiatan Statistik Jasa yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Jasa yang sesuai SOP sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 20,
+          "nama": "Rahmita Candra Dewi",
+          "jabatan_mph": "Penata Layanan Operasional",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "- Terlaksananya kegiatan dalam rangka Sensus Ekonomi 2026 yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan dalam rangka Sensus Ekonomi 2026 yang sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "- Terlaksananya kegiatan Statistik Harga yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Harga yang sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "- Terlaksananya kegiatan Statistik Jasa yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Jasa yang sesuai SOP sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 21,
+          "nama": "Khoirul Anam",
+          "jabatan_mph": "Operator Layanan Operasional",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "- Terlaksananya kegiatan Statistik Distribusi yang sesuai SOP\n- Terlaksananya kegiatan dalam rangka Sensus Ekonomi 2026 yang sesuai SOP",
+              "indikator": "- Persentase terlaksananya kegiatan Statistik Distribusi yang sesuai SOP sebesar 100 persen\n- Persentase terlaksananya kegiatan dalam rangka Sensus Ekonomi 2026 yang sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "- Terlaksananya kegiatan Statistik Jasa yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Jasa yang sesuai SOP sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 22,
+          "nama": "Lutfia Aprilliani",
+          "jabatan_mph": "Operator Layanan Operasional",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "- Terlaksananya kegiatan dalam rangka Sensus Ekonomi 2026 yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan dalam rangka Sensus Ekonomi 2026 yang sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "- Terlaksananya kegiatan Statistik Jasa yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Jasa yang sesuai SOP sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 23,
+          "nama": "Wahyu Andri Wijiyanto",
+          "jabatan_mph": "Pengelola Umum Operasional",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "- Terlaksananya kegiatan dalam rangka Sensus Ekonomi 2026 yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan dalam rangka Sensus Ekonomi 2026 yang sesuai SOP sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 24,
+          "nama": "Muhammad Basorudin, S.Tr.Stat",
+          "jabatan_mph": "Statistisi Ahli Muda",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "- Terlaksananya kegiatan Statistik Distribusi yang sesuai SOP\n- Terlaksananya kegiatan dalam rangka Sensus Ekonomi 2026 yang sesuai SOP",
+              "indikator": "- Persentase terlaksananya kegiatan Statistik Distribusi yang sesuai SOP sebesar 100 persen\n- Persentase terlaksananya kegiatan dalam rangka Sensus Ekonomi 2026 yang sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "- Terlaksananya kegiatan Statistik Harga yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Harga yang sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "- Terlaksananya kegiatan Statistik Jasa yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Jasa yang sesuai SOP sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": true
+        },
+        {
+          "baris_excel": 25,
+          "nama": "Saurina Banjarnahor, S.Si",
+          "jabatan_mph": "Statistisi Ahli Pertama",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "- Terlaksananya kegiatan Statistik Distribusi yang sesuai SOP\n- Terlaksananya kegiatan dalam rangka Sensus Ekonomi 2026 yang sesuai SOP",
+              "indikator": "- Persentase terlaksananya kegiatan Statistik Distribusi yang sesuai SOP sebesar 100 persen\n- Persentase terlaksananya kegiatan dalam rangka Sensus Ekonomi 2026 yang sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "- Terlaksananya kegiatan Statistik Harga yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Harga yang sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "- Terlaksananya kegiatan Statistik Jasa yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Jasa yang sesuai SOP sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 26,
+          "nama": "Pomi Kartin Yunus, SE",
+          "jabatan_mph": "Pranata Ahli Pertama",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "- Terlaksananya kegiatan Statistik Distribusi yang sesuai SOP\n- Terlaksananya kegiatan dalam rangka Sensus Ekonomi 2026 yang sesuai SOP",
+              "indikator": "- Persentase terlaksananya kegiatan Statistik Distribusi yang sesuai SOP sebesar 100 persen\n- Persentase terlaksananya kegiatan dalam rangka Sensus Ekonomi 2026 yang sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "- Terlaksananya kegiatan Statistik Harga yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Harga yang sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "- Terlaksananya kegiatan Statistik Jasa yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Jasa yang sesuai SOP sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        }
+      ]
+    },
+    {
+      "kode": "SOSIAL",
+      "nama": "Tim Statistik Sosial",
+      "ketua_nama": "Eka Cahyani, SST",
+      "ketua_jabatan": "Ketua Tim Statistik Sosial",
+      "halaman_sk": 28,
+      "sheet_mph": "Tim Sosial",
+      "ketua_mph": {
+        "baris_excel": 2,
+        "nama": "Eka Cahyani, S.ST",
+        "jabatan_mph": "Statistisi Ahli Muda",
+        "status_mph": "Ketua",
+        "rencana_kinerja": [
+          {
+            "rencana": "Tersedianya Data Statistik Kependudukan dan Ketenagakerjaan yang Berkualitas",
+            "indikator": "Persentase tersedianya Data Statistik Kependudukan dan Ketenagakerjaan yang berkualitas sebesar 100 persen"
+          },
+          {
+            "rencana": "Tersedianya Data Statistik Kesejahteraan Rakyat yang Berkualitas",
+            "indikator": "Persentase tersedianya Data Statistik Kesejahteraan Rakyat yang berkualitas sebesar 100 persen"
+          },
+          {
+            "rencana": "Tersedianya Data Statistik Ketahanan Sosial yang Berkualitas",
+            "indikator": "Persentase tersedianya Data Statistik Ketahanan Sosial yang berkualitas sebesar 100 persen"
+          },
+          {
+            "rencana": "Terlaksananya Pembinaan Desa Cantik yang Berkualitas",
+            "indikator": "Persentase terlaksananya Pembinaan Desa Cantik yang berkualitas sebesar 100 persen"
+          }
+        ]
+      },
+      "jobdesk_usulan": "Membantu rekapitulasi, validasi, pengolahan, analisis deskriptif, visualisasi data statistik sosial dan dokumentasi kegiatan pendukung.",
+      "anggota": [
+        {
+          "baris_excel": 3,
+          "nama": "Gatot Suharmoko M.Si",
+          "jabatan_mph": "Kepala Subbagian Umum",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "Terlaksananya kegiatan Statistik Kesejahteraan Rakyat yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Kesejahteraan Rakyat yang sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "Tersedianya output kegiatan Pembinaan Desa Cantik yang sesuai standar",
+              "indikator": "Persentase tersedianya output kegiatan Pembinaan Desa Cantik yang sesuai standar sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 4,
+          "nama": "Ir. Yuniarni Erry Wahyuti, MM",
+          "jabatan_mph": "Statistisi Ahli Muda",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "Terlaksananya kegiatan Statistik Kesejahteraan Rakyat yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Kesejahteraan Rakyat yang sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "Terlaksananya kegiatan Statistik Ketahanan Sosial yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Ketahanan Sosial yang sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "Tersedianya output kegiatan Pembinaan Desa Cantik yang sesuai standar",
+              "indikator": "Persentase tersedianya output kegiatan Pembinaan Desa Cantik yang sesuai standar sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 5,
+          "nama": "Adam Mahmud, SE, MM",
+          "jabatan_mph": "Statistisi Ahli Muda",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "Terlaksananya kegiatan Statistik Kesejahteraan Rakyat yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Kesejahteraan Rakyat yang sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "Tersedianya output kegiatan Pembinaan Desa Cantik yang sesuai standar",
+              "indikator": "Persentase tersedianya output kegiatan Pembinaan Desa Cantik yang sesuai standar sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 6,
+          "nama": "Muhammad Arief Nurohman, S.Si",
+          "jabatan_mph": "Statistisi Ahli Muda",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "Terlaksananya kegiatan Statistik Kependudukan dan Ketenagakerjaan yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Kependudukan dan Ketenagakerjaan yang sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "Terlaksananya kegiatan Statistik Kesejahteraan Rakyat yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Kesejahteraan Rakyat yang sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "Tersedianya output kegiatan Pembinaan Desa Cantik yang sesuai standar",
+              "indikator": "Persentase tersedianya output kegiatan Pembinaan Desa Cantik yang sesuai standar sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 7,
+          "nama": "Dwi Esti Kurniasih, S.Si, M.AP, M.P.P.",
+          "jabatan_mph": "Statistisi Ahli Muda",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "Terlaksananya kegiatan Statistik Kependudukan dan Ketenagakerjaan yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Kependudukan dan Ketenagakerjaan yang sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "Terlaksananya kegiatan Statistik Kesejahteraan Rakyat yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Kesejahteraan Rakyat yang sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "Tersedianya output kegiatan Pembinaan Desa Cantik yang sesuai standar",
+              "indikator": "Persentase tersedianya output kegiatan Pembinaan Desa Cantik yang sesuai standar sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 8,
+          "nama": "Arif Nugroho Wicaksono, S.Si",
+          "jabatan_mph": "Analis Pengelolaan Keuangan APBN Ahli Muda",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "Terlaksananya kegiatan Statistik Kesejahteraan Rakyat yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Kesejahteraan Rakyat yang sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "Tersedianya output kegiatan Pembinaan Desa Cantik yang sesuai standar",
+              "indikator": "Persentase tersedianya output kegiatan Pembinaan Desa Cantik yang sesuai standar sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 9,
+          "nama": "FX Gugus Febri Putranto, SST, M.E.",
+          "jabatan_mph": "Statistisi Ahli Muda",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "Terlaksananya kegiatan Statistik Kependudukan dan Ketenagakerjaan yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Kependudukan dan Ketenagakerjaan yang sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "Terlaksananya kegiatan Statistik Kesejahteraan Rakyat yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Kesejahteraan Rakyat yang sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "Terlaksananya kegiatan Statistik Ketahanan Sosial yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Ketahanan Sosial yang sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "Tersedianya output kegiatan Pembinaan Desa Cantik yang sesuai standar",
+              "indikator": "Persentase tersedianya output kegiatan Pembinaan Desa Cantik yang sesuai standar sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 10,
+          "nama": "Sulistyono, SE",
+          "jabatan_mph": "Statistisi Ahli Pertama",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "Terlaksananya kegiatan Statistik Kesejahteraan Rakyat yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Kesejahteraan Rakyat yang sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "Tersedianya output kegiatan Pembinaan Desa Cantik yang sesuai standar",
+              "indikator": "Persentase tersedianya output kegiatan Pembinaan Desa Cantik yang sesuai standar sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 11,
+          "nama": "Adina Astasia, S.ST, M.Stat",
+          "jabatan_mph": "Statistisi Ahli Muda",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "Terlaksananya kegiatan Statistik Kependudukan dan Ketenagakerjaan yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Kependudukan dan Ketenagakerjaan yang sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "Terlaksananya kegiatan Statistik Kesejahteraan Rakyat yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Kesejahteraan Rakyat yang sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "Tersedianya output kegiatan Pembinaan Desa Cantik yang sesuai standar",
+              "indikator": "Persentase tersedianya output kegiatan Pembinaan Desa Cantik yang sesuai standar sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 12,
+          "nama": "Eko Wibowo, SE",
+          "jabatan_mph": "Statistisi Ahli Pertama",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "Terlaksananya kegiatan Statistik Kependudukan dan Ketenagakerjaan yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Kependudukan dan Ketenagakerjaan yang sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "Terlaksananya kegiatan Statistik Kesejahteraan Rakyat yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Kesejahteraan Rakyat yang sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "Tersedianya output kegiatan Pembinaan Desa Cantik yang sesuai standar",
+              "indikator": "Persentase tersedianya output kegiatan Pembinaan Desa Cantik yang sesuai standar sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 13,
+          "nama": "Singgih Wicaksono, SE",
+          "jabatan_mph": "Statistisi Ahli Pertama",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "Terlaksananya kegiatan Statistik Kependudukan dan Ketenagakerjaan yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Kependudukan dan Ketenagakerjaan yang sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "Terlaksananya kegiatan Statistik Kesejahteraan Rakyat yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Kesejahteraan Rakyat yang sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "Terlaksananya kegiatan Statistik Ketahanan Sosial yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Ketahanan Sosial yang sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "Tersedianya output kegiatan Pembinaan Desa Cantik yang sesuai standar",
+              "indikator": "Persentase tersedianya output kegiatan Pembinaan Desa Cantik yang sesuai standar sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 14,
+          "nama": "Nurlaila Oktarahmayanti, S.ST",
+          "jabatan_mph": "Statistisi Ahli Pertama",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "Terlaksananya kegiatan Statistik Kependudukan dan Ketenagakerjaan yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Kependudukan dan Ketenagakerjaan yang sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "Terlaksananya kegiatan Statistik Kesejahteraan Rakyat yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Kesejahteraan Rakyat yang sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "Tersedianya output kegiatan Pembinaan Desa Cantik yang sesuai standar",
+              "indikator": "Persentase tersedianya output kegiatan Pembinaan Desa Cantik yang sesuai standar sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 15,
+          "nama": "Dhika Devara Prihastiono, S.ST",
+          "jabatan_mph": "Statistisi Ahli Pertama",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "Terlaksananya kegiatan Statistik Kependudukan dan Ketenagakerjaan yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Kependudukan dan Ketenagakerjaan yang sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "Terlaksananya kegiatan Statistik Kesejahteraan Rakyat yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Kesejahteraan Rakyat yang sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "Tersedianya output kegiatan Pembinaan Desa Cantik yang sesuai standar",
+              "indikator": "Persentase tersedianya output kegiatan Pembinaan Desa Cantik yang sesuai standar sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 16,
+          "nama": "Vanny Septiana Larasanti, S.Tr.Stat.",
+          "jabatan_mph": "Statistisi Ahli Pertama",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "Terlaksananya kegiatan Statistik Kependudukan dan Ketenagakerjaan yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Kependudukan dan Ketenagakerjaan yang sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "Terlaksananya kegiatan Statistik Kesejahteraan Rakyat yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Kesejahteraan Rakyat yang sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "Terlaksananya kegiatan Statistik Ketahanan Sosial yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Ketahanan Sosial yang sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "Tersedianya output kegiatan Pembinaan Desa Cantik yang sesuai standar",
+              "indikator": "Persentase tersedianya output kegiatan Pembinaan Desa Cantik yang sesuai standar sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 17,
+          "nama": "Muhammad Basorudin S.Tr.Stat.",
+          "jabatan_mph": "Statistisi Ahli Muda",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "Terlaksananya kegiatan Statistik Kependudukan dan Ketenagakerjaan yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Kependudukan dan Ketenagakerjaan yang sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "Terlaksananya kegiatan Statistik Kesejahteraan Rakyat yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Kesejahteraan Rakyat yang sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "Tersedianya output kegiatan Pembinaan Desa Cantik yang sesuai standar",
+              "indikator": "Persentase tersedianya output kegiatan Pembinaan Desa Cantik yang sesuai standar sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 18,
+          "nama": "Saurina Banjarnahor, S.Si.",
+          "jabatan_mph": "Statistisi Ahli Pertama",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "Terlaksananya kegiatan Statistik Kependudukan dan Ketenagakerjaan yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Kependudukan dan Ketenagakerjaan yang sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "Terlaksananya kegiatan Statistik Kesejahteraan Rakyat yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Kesejahteraan Rakyat yang sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "Tersedianya output kegiatan Pembinaan Desa Cantik yang sesuai standar",
+              "indikator": "Persentase tersedianya output kegiatan Pembinaan Desa Cantik yang sesuai standar sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": true
+        },
+        {
+          "baris_excel": 19,
+          "nama": "Mulia Estiwilaras, SM",
+          "jabatan_mph": "Penata Laksana Barang Terampil",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "Terlaksananya kegiatan Statistik Kesejahteraan Rakyat yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Kesejahteraan Rakyat yang sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "Tersedianya output kegiatan Pembinaan Desa Cantik yang sesuai standar",
+              "indikator": "Persentase tersedianya output kegiatan Pembinaan Desa Cantik yang sesuai standar sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 20,
+          "nama": "Wahyu Mega Alfazip, A.Md.Kb.N.",
+          "jabatan_mph": "Pranata Keuangan APBN Terampil",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "Terlaksananya kegiatan Statistik Kesejahteraan Rakyat yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Kesejahteraan Rakyat yang sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "Tersedianya output kegiatan Pembinaan Desa Cantik yang sesuai standar",
+              "indikator": "Persentase tersedianya output kegiatan Pembinaan Desa Cantik yang sesuai standar sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 21,
+          "nama": "Rahmita Candra Dewi, S.Pd.",
+          "jabatan_mph": "Penata Layanan Operasional",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "Terlaksananya kegiatan Statistik Kesejahteraan Rakyat yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Kesejahteraan Rakyat yang sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "Tersedianya output kegiatan Pembinaan Desa Cantik yang sesuai standar",
+              "indikator": "Persentase tersedianya output kegiatan Pembinaan Desa Cantik yang sesuai standar sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 22,
+          "nama": "Khoirul Anam",
+          "jabatan_mph": "Operator Layanan Operasional",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "Terlaksananya kegiatan Statistik Kesejahteraan Rakyat yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Kesejahteraan Rakyat yang sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "Tersedianya output kegiatan Pembinaan Desa Cantik yang sesuai standar",
+              "indikator": "Persentase tersedianya output kegiatan Pembinaan Desa Cantik yang sesuai standar sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 23,
+          "nama": "Lutfia Aprilliani",
+          "jabatan_mph": "Operator Layanan Operasional",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "Terlaksananya kegiatan Statistik Kependudukan dan Ketenagakerjaan yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Kependudukan dan Ketenagakerjaan yang sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "Terlaksananya kegiatan Statistik Kesejahteraan Rakyat yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Kesejahteraan Rakyat yang sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "Terlaksananya kegiatan Statistik Ketahanan Sosial yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Ketahanan Sosial yang sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "Tersedianya output kegiatan Pembinaan Desa Cantik yang sesuai standar",
+              "indikator": "Persentase tersedianya output kegiatan Pembinaan Desa Cantik yang sesuai standar sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 24,
+          "nama": "Wahyu Andri Wijianto",
+          "jabatan_mph": "Pengelola Umum Operasional",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "Terlaksananya kegiatan Statistik Kesejahteraan Rakyat yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Kesejahteraan Rakyat yang sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "Tersedianya output kegiatan Pembinaan Desa Cantik yang sesuai standar",
+              "indikator": "Persentase tersedianya output kegiatan Pembinaan Desa Cantik yang sesuai standar sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 25,
+          "nama": "Saurina Banjarnahor, S.Si",
+          "jabatan_mph": "Statistisi Ahli Pertama",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "Terlaksananya kegiatan Statistik Kesejahteraan Rakyat yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Kesejahteraan Rakyat yang sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "Tersedianya output kegiatan Pembinaan Desa Cantik yang sesuai standar",
+              "indikator": "Persentase tersedianya output kegiatan Pembinaan Desa Cantik yang sesuai standar sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": true
+        },
+        {
+          "baris_excel": 26,
+          "nama": "Pomi Kartin Yunus, SE",
+          "jabatan_mph": "Pranata Ahli Pertama",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "Terlaksananya kegiatan Statistik Kesejahteraan Rakyat yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Statistik Kesejahteraan Rakyat yang sesuai SOP sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        }
+      ]
+    },
+    {
+      "kode": "NERWILIS",
+      "nama": "Tim Neraca Wilayah dan Analisis Statistik",
+      "ketua_nama": "Adina Astasia, SST, M.Stat.",
+      "ketua_jabatan": "Ketua Tim Neraca Wilayah dan Analisis Statistik",
+      "halaman_sk": 28,
+      "sheet_mph": "Tim Nerwilis",
+      "ketua_mph": {
+        "baris_excel": 2,
+        "nama": "Adina Astasia SST, M.Stat",
+        "jabatan_mph": "Statistisi Ahli Muda",
+        "status_mph": "Ketua",
+        "rencana_kinerja": [
+          {
+            "rencana": "Tersedianya Publikasi Neraca Produksi yang Berkualitas",
+            "indikator": "Persentase tersedianya Publikasi Neraca Produksi yang berkualitas sebesar 100 persen"
+          },
+          {
+            "rencana": "Tersedianya Publikasi Neraca Pengeluaran yang Berkualitas",
+            "indikator": "Persentase tersedianya Publikasi Neraca Pengeluaran yang berkualitas sebesar 100 persen"
+          },
+          {
+            "rencana": "Tersedianya publikasi Analisis Statistik dan Neraca Satelit yang Berkualitas",
+            "indikator": "Persentase tersedianya publikasi Analisis Statistik dan Neraca Satelit yang berkualitas sebesar 100 persen"
+          }
+        ]
+      },
+      "jobdesk_usulan": "Membantu pengolahan data PDRB, penyusunan tabel, analisis statistik deskriptif, visualisasi indikator ekonomi serta pemeriksaan data pendukung publikasi.",
+      "anggota": [
+        {
+          "baris_excel": 3,
+          "nama": "Fx Gugus Febri Putranto SST",
+          "jabatan_mph": "Statistisi Ahli Muda",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "Terselenggaranya Kegiatan Statistik Neraca Produksi yang tepat waktu dan sesuai SOP",
+              "indikator": "Persentase Terselenggaranya Kegiatan Statistik Neraca Produksi yang tepat waktu dan sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "Terselenggaranya Kegiatan Analisis Statistik dan Neraca Satelit yang tepat waktu dan sesuai SOP",
+              "indikator": "Persentase Terselenggaranya Kegiatan Analisis Statistik dan Neraca Satelit yang tepat waktu dan sesuai SOP sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 4,
+          "nama": "Dwi Esti Kurniasih S.Si.,M.AP, M.PP",
+          "jabatan_mph": "Statistisi Ahli Muda",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "Terselenggaranya Kegiatan Analisis Statistik dan Neraca Satelit yang tepat waktu dan sesuai SOP",
+              "indikator": "Persentase Terselenggaranya Kegiatan Analisis Statistik dan Neraca Satelit yang tepat waktu dan sesuai SOP sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 5,
+          "nama": "Dhika Devara Prihastiono, SST",
+          "jabatan_mph": "Statistisi Ahli Pertama",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "Terselenggaranya Kegiatan Statistik Neraca Produksi yang tepat waktu dan sesuai SOP",
+              "indikator": "Persentase Terselenggaranya Kegiatan Statistik Neraca Produksi yang tepat waktu dan sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "Terselenggaranya Kegiatan Statistik Neraca Pengeluaran yang tepat waktu dan sesuai SOP",
+              "indikator": "Persentase Terselenggaranya Kegiatan Statistik Neraca Pengeluaran yang tepat waktu dan sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "Terselenggaranya Kegiatan Analisis Statistik dan Neraca Satelit yang tepat waktu dan sesuai SOP",
+              "indikator": "Persentase Terselenggaranya Kegiatan Analisis Statistik dan Neraca Satelit yang tepat waktu dan sesuai SOP sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 6,
+          "nama": "Singgih Wicaksono S.E.",
+          "jabatan_mph": "Statistisi Ahli Pertama",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "Terselenggaranya Kegiatan Statistik Neraca Produksi yang tepat waktu dan sesuai SOP",
+              "indikator": "Persentase Terselenggaranya Kegiatan Statistik Neraca Produksi yang tepat waktu dan sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "Terselenggaranya Kegiatan Statistik Neraca Pengeluaran yang tepat waktu dan sesuai SOP",
+              "indikator": "Persentase Terselenggaranya Kegiatan Statistik Neraca Pengeluaran yang tepat waktu dan sesuai SOP sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 7,
+          "nama": "Eko Wibowo S.E.",
+          "jabatan_mph": "Statistisi Ahli Pertama",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "Terselenggaranya Kegiatan Statistik Neraca Produksi yang tepat waktu dan sesuai SOP",
+              "indikator": "Persentase Terselenggaranya Kegiatan Statistik Neraca Produksi yang tepat waktu dan sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "Terselenggaranya Kegiatan Statistik Neraca Pengeluaran yang tepat waktu dan sesuai SOP",
+              "indikator": "Persentase Terselenggaranya Kegiatan Statistik Neraca Pengeluaran yang tepat waktu dan sesuai SOP sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 8,
+          "nama": "Sulistyono SE.",
+          "jabatan_mph": "Statistisi Ahli Pertama",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "Terselenggaranya Kegiatan Statistik Neraca Produksi yang tepat waktu dan sesuai SOP",
+              "indikator": "Persentase Terselenggaranya Kegiatan Statistik Neraca Produksi yang tepat waktu dan sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "Terselenggaranya Kegiatan Statistik Neraca Pengeluaran yang tepat waktu dan sesuai SOP",
+              "indikator": "Persentase Terselenggaranya Kegiatan Statistik Neraca Pengeluaran yang tepat waktu dan sesuai SOP sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 9,
+          "nama": "Khoirul Anam",
+          "jabatan_mph": "Operator Layanan Operasional",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "Terselenggaranya Kegiatan Statistik Neraca Produksi yang tepat waktu dan sesuai SOP",
+              "indikator": "Persentase Terselenggaranya Kegiatan Statistik Neraca Produksi yang tepat waktu dan sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "Terselenggaranya Kegiatan Statistik Neraca Pengeluaran yang tepat waktu dan sesuai SOP",
+              "indikator": "Persentase Terselenggaranya Kegiatan Statistik Neraca Pengeluaran yang tepat waktu dan sesuai SOP sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 10,
+          "nama": "Vanny Septiana Larasanti",
+          "jabatan_mph": "Statistisi Ahli Pertama",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "Terselenggaranya Kegiatan Statistik Neraca Pengeluaran yang tepat waktu dan sesuai SOP",
+              "indikator": "Persentase Terselenggaranya Kegiatan Statistik Neraca Pengeluaran yang tepat waktu dan sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "Terselenggaranya Kegiatan Analisis Statistik dan Neraca Satelit yang tepat waktu dan sesuai SOP",
+              "indikator": "Persentase Terselenggaranya Kegiatan Analisis Statistik dan Neraca Satelit yang tepat waktu dan sesuai SOP sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 11,
+          "nama": "Muhammad Arief Nurohman S.Si.",
+          "jabatan_mph": "Statistisi Ahli Muda",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "Terselenggaranya Kegiatan Statistik Neraca Produksi yang tepat waktu dan sesuai SOP",
+              "indikator": "Persentase Terselenggaranya Kegiatan Statistik Neraca Produksi yang tepat waktu dan sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "Terselenggaranya Kegiatan Statistik Neraca Pengeluaran yang tepat waktu dan sesuai SOP",
+              "indikator": "Persentase Terselenggaranya Kegiatan Statistik Neraca Pengeluaran yang tepat waktu dan sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "Terselenggaranya Kegiatan Analisis Statistik dan Neraca Satelit yang tepat waktu dan sesuai SOP",
+              "indikator": "Persentase Terselenggaranya Kegiatan Analisis Statistik dan Neraca Satelit yang tepat waktu dan sesuai SOP sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 12,
+          "nama": "Muhammad Basorudin, S.Tr.Stat",
+          "jabatan_mph": "Statistisi Ahli Muda",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "Terselenggaranya Kegiatan Statistik Neraca Produksi yang tepat waktu dan sesuai SOP",
+              "indikator": "Persentase Terselenggaranya Kegiatan Statistik Neraca Produksi yang tepat waktu dan sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "Terselenggaranya Kegiatan Statistik Neraca Pengeluaran yang tepat waktu dan sesuai SOP",
+              "indikator": "Persentase Terselenggaranya Kegiatan Statistik Neraca Pengeluaran yang tepat waktu dan sesuai SOP sebesar 100 persen"
+            },
+            {
+              "rencana": "Terselenggaranya Kegiatan Analisis Statistik dan Neraca Satelit yang tepat waktu dan sesuai SOP",
+              "indikator": "Persentase Terselenggaranya Kegiatan Analisis Statistik dan Neraca Satelit yang tepat waktu dan sesuai SOP sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        }
+      ]
+    },
+    {
+      "kode": "PLS",
+      "nama": "Tim Pengolahan dan Layanan Statistik",
+      "ketua_nama": "Muhammad Arief Nurohman, S.Si",
+      "ketua_jabatan": "Ketua Tim Pengolahan dan Layanan Statistik",
+      "halaman_sk": 28,
+      "sheet_mph": "Tim PLS",
+      "ketua_mph": {
+        "baris_excel": 4,
+        "nama": "Muhammad Arief Nurohman, S.Si",
+        "jabatan_mph": "Statistisi Ahli Muda",
+        "status_mph": "Ketua Tim",
+        "rencana_kinerja": [
+          {
+            "rencana": "Terselenggaranya Kegiatan Pelayanan Publik yang baik dan Berkualitas",
+            "indikator": "- Persentase terselenggaranya Kegiatan Pelayanan Publik yang baik dan Berkualitas untuk mendukung peningkatan Indeks Pelayanan Publik sebesar 100 persen\n-  Persentase terselenggaranya pemberian pelayanan statistik terpadu sesuai standar target sebesar 100 persen\n- Persentase terselenggaranya pengelolaan jaringan dan pengolahan data yang sesuai standar sebesar 100 persen"
+          }
+        ]
+      },
+      "jobdesk_usulan": "Membantu pengembangan website dan aplikasi, pengolahan data, dashboard, pengujian sistem, desain infografis, pengelolaan layanan statistik dan dokumentasi teknis.",
+      "anggota": [
+        {
+          "baris_excel": 5,
+          "nama": "Fx Gugus Febri Putranto SST",
+          "jabatan_mph": "Statistisi Ahli Muda",
+          "status_mph": "Anggota Tim",
+          "rencana_kinerja": [
+            {
+              "rencana": "- Terselenggaranya pemenuhan bukti dukung PEKPPP dengan baik\n- Terselenggaranya pelayanan statistik terpadu sesuai standar\n- Terlaksananya dukungan teknis pengelolaan jaringan dan pengolahan data yang sesuai standar",
+              "indikator": "- Persentase Terselesaikannya pemenuhan bukti dukung PEKPPP tiap aspek dengan baik sebesar 100 persen\n- Persentase terselesaikannya pemberian pelayanan statistik terpadu sesuai standar target sebesar 100 persen\n- Persentase terlaksananya dukungan teknis pengelolaan jaringan dan pengolahan data yang sesuai standar sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 6,
+          "nama": "Singgih Wicaksono S.E.",
+          "jabatan_mph": "Statistisi Ahli Pertama",
+          "status_mph": "Anggota Tim",
+          "rencana_kinerja": [
+            {
+              "rencana": "- Terselenggaranya pemenuhan bukti dukung PEKPPP dengan baik\n- Terselenggaranya pelayanan statistik terpadu sesuai standar\n- Terlaksananya dukungan teknis pengelolaan jaringan dan pengolahan data yang sesuai standar",
+              "indikator": "- Persentase Terselesaikannya pemenuhan bukti dukung PEKPPP tiap aspek dengan baik sebesar 100 persen\n- Persentase terselesaikannya pemberian pelayanan statistik terpadu sesuai standar target sebesar 100 persen\n- Persentase terlaksananya dukungan teknis pengelolaan jaringan dan pengolahan data yang sesuai standar sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 7,
+          "nama": "Wahyu Mega Alfazip, A.Md.Kb.N.",
+          "jabatan_mph": "Statistisi Ahli Pertama",
+          "status_mph": "Anggota Tim",
+          "rencana_kinerja": [
+            {
+              "rencana": "Terselenggaranya pemenuhan bukti dukung PEKPPP dengan baik",
+              "indikator": "Persentase Terselesaikannya pemenuhan bukti dukung PEKPPP tiap aspek dengan baik sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 8,
+          "nama": "Eka Cahyani, S.ST",
+          "jabatan_mph": "Statistisi Ahli Muda",
+          "status_mph": "Anggota Tim",
+          "rencana_kinerja": [
+            {
+              "rencana": "- Terselenggaranya pemenuhan bukti dukung PEKPPP dengan baik\n- Terselenggaranya pelayanan statistik terpadu sesuai standar\n- Terlaksananya dukungan teknis pengelolaan jaringan dan pengolahan data yang sesuai standar",
+              "indikator": "- Persentase Terselesaikannya pemenuhan bukti dukung PEKPPP tiap aspek dengan baik sebesar 100 persen\n- Persentase terselesaikannya pemberian pelayanan statistik terpadu sesuai standar target sebesar 100 persen\n- Persentase terlaksananya dukungan teknis pengelolaan jaringan dan pengolahan data yang sesuai standar sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 9,
+          "nama": "Muhammad Basorudin, S.Tr.Stat",
+          "jabatan_mph": "Statistisi Ahli Muda",
+          "status_mph": "Anggota Tim",
+          "rencana_kinerja": [
+            {
+              "rencana": "- Terselenggaranya pelayanan statistik terpadu sesuai standar\n- Terlaksananya dukungan teknis pengelolaan jaringan dan pengolahan data yang sesuai standar",
+              "indikator": "- Persentase terselesaikannya pemberian pelayanan statistik terpadu sesuai standar target sebesar 100 persen\n- Persentase terlaksananya dukungan teknis pengelolaan jaringan dan pengolahan data yang sesuai standar sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": true
+        },
+        {
+          "baris_excel": 10,
+          "nama": "Sulistyono SE.",
+          "jabatan_mph": "Statistisi Ahli Pertama",
+          "status_mph": "Anggota Tim",
+          "rencana_kinerja": [
+            {
+              "rencana": "Terselenggaranya pemenuhan bukti dukung PEKPPP dengan baik",
+              "indikator": "Persentase Terselesaikannya pemenuhan bukti dukung PEKPPP tiap aspek dengan baik sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 11,
+          "nama": "Nurlaila Oktarahmayanti, S.ST",
+          "jabatan_mph": "Statistisi Ahli Pertama",
+          "status_mph": "Anggota Tim",
+          "rencana_kinerja": [
+            {
+              "rencana": "- Terselenggaranya pemenuhan bukti dukung PEKPPP dengan baik\n- Terselenggaranya pelayanan statistik terpadu sesuai standar\n- Terlaksananya dukungan teknis pengelolaan jaringan dan pengolahan data yang sesuai standar",
+              "indikator": "- Persentase Terselesaikannya pemenuhan bukti dukung PEKPPP tiap aspek dengan baik sebesar 100 persen\n- Persentase terselesaikannya pemberian pelayanan statistik terpadu sesuai standar target sebesar 100 persen\n- Persentase terlaksananya dukungan teknis pengelolaan jaringan dan pengolahan data yang sesuai standar sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 12,
+          "nama": "Gatot Suharmoko M.Si",
+          "jabatan_mph": "Statistisi Ahli Pertama",
+          "status_mph": "Anggota Tim",
+          "rencana_kinerja": [
+            {
+              "rencana": "Terselenggaranya pemenuhan bukti dukung PEKPPP dengan baik",
+              "indikator": "Persentase Terselesaikannya pemenuhan bukti dukung PEKPPP tiap aspek dengan baik sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 13,
+          "nama": "Arif Nugroho Wicaksono S.Si",
+          "jabatan_mph": "Pengelola Keuangan Ahli Muda",
+          "status_mph": "Anggota Tim",
+          "rencana_kinerja": [
+            {
+              "rencana": "- Terselenggaranya pemenuhan bukti dukung PEKPPP dengan baik\n- Terselenggaranya pelayanan statistik terpadu sesuai standar",
+              "indikator": "- Persentase Terselesaikannya pemenuhan bukti dukung PEKPPP tiap aspek dengan baik sebesar 100 persen\n- Persentase terselesaikannya pemberian pelayanan statistik terpadu sesuai standar target sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 14,
+          "nama": "Eko Wibowo S.E.",
+          "jabatan_mph": "Statistisi Ahli Pertama",
+          "status_mph": "Anggota Tim",
+          "rencana_kinerja": [
+            {
+              "rencana": "- Terselenggaranya pemenuhan bukti dukung PEKPPP dengan baik\n- Terselenggaranya pelayanan statistik terpadu sesuai standar\n- Terlaksananya dukungan teknis pengelolaan jaringan dan pengolahan data yang sesuai standar",
+              "indikator": "- Persentase Terselesaikannya pemenuhan bukti dukung PEKPPP tiap aspek dengan baik sebesar 100 persen\n- Persentase terselesaikannya pemberian pelayanan statistik terpadu sesuai standar target sebesar 100 persen\n- Persentase terlaksananya dukungan teknis pengelolaan jaringan dan pengolahan data yang sesuai standar sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 15,
+          "nama": "Mulia Estiwilaras, SM",
+          "jabatan_mph": "Penata Laksana Barang Terampil",
+          "status_mph": "Anggota Tim",
+          "rencana_kinerja": [
+            {
+              "rencana": "- Terselenggaranya pemenuhan bukti dukung PEKPPP dengan baik\n- Terselenggaranya pelayanan statistik terpadu sesuai standar\n- Terlaksananya dukungan teknis pengelolaan jaringan dan pengolahan data yang sesuai standar",
+              "indikator": "- Persentase Terselesaikannya pemenuhan bukti dukung PEKPPP tiap aspek dengan baik sebesar 100 persen\n- Persentase terselesaikannya pemberian pelayanan statistik terpadu sesuai standar target sebesar 100 persen\n- Persentase terlaksananya dukungan teknis pengelolaan jaringan dan pengolahan data yang sesuai standar sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 16,
+          "nama": "Rahmita Candra Dewi, S.Pd.",
+          "jabatan_mph": null,
+          "status_mph": "Anggota Tim",
+          "rencana_kinerja": [
+            {
+              "rencana": "- Terselenggaranya pemenuhan bukti dukung PEKPPP dengan baik\n- Terselenggaranya pelayanan statistik terpadu sesuai standar",
+              "indikator": "- Persentase Terlaksananya penyelenggaraan pemenuhan bukti dukung PEKPPP tiap aspek dengan baik sebesar 100 persen\n- Persentase terselesaikannya pemberian pelayanan statistik terpadu sesuai standar target sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 17,
+          "nama": "Dwi Esti Kurniasih S.Si.,M.AP, M.PP",
+          "jabatan_mph": "Statistisi Ahli Muda",
+          "status_mph": "Anggota Tim",
+          "rencana_kinerja": [
+            {
+              "rencana": "- Terselenggaranya pemenuhan bukti dukung PEKPPP dengan baik\n- Terselenggaranya pelayanan statistik terpadu sesuai standar\n- Terlaksananya dukungan teknis pengelolaan jaringan dan pengolahan data yang sesuai standar",
+              "indikator": "- Persentase Terselesaikannya pemenuhan bukti dukung PEKPPP tiap aspek dengan baik sebesar 100 persen\n- Persentase terselesaikannya pemberian pelayanan statistik terpadu sesuai standar target sebesar 100 persen\n- Persentase terlaksananya dukungan teknis pengelolaan jaringan dan pengolahan data yang sesuai standar sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 18,
+          "nama": "Ir. Yuniarni Erry Wahyuti, MM",
+          "jabatan_mph": "Statistisi Ahli Muda",
+          "status_mph": "Anggota Tim",
+          "rencana_kinerja": [
+            {
+              "rencana": "Terselenggaranya pemenuhan bukti dukung PEKPPP dengan baik",
+              "indikator": "Persentase Terselesaikannya pemenuhan bukti dukung PEKPPP tiap aspek dengan baik sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 19,
+          "nama": "Adam Mahmud, SE, MM",
+          "jabatan_mph": "Statistisi Ahli Muda",
+          "status_mph": "Anggota Tim",
+          "rencana_kinerja": [
+            {
+              "rencana": "Terselenggaranya pemenuhan bukti dukung PEKPPP dengan baik",
+              "indikator": "Persentase Terselesaikannya pemenuhan bukti dukung PEKPPP tiap aspek dengan baik sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 20,
+          "nama": "Adina Astasia SST, M.Stat",
+          "jabatan_mph": "Statistisi Ahli Muda",
+          "status_mph": "Anggota Tim",
+          "rencana_kinerja": [
+            {
+              "rencana": "- Terselenggaranya pemenuhan bukti dukung PEKPPP dengan baik\n- Terselenggaranya pelayanan statistik terpadu sesuai standar",
+              "indikator": "- Persentase Terselesaikannya pemenuhan bukti dukung PEKPPP tiap aspek dengan baik sebesar 100 persen\n- Persentase terselesaikannya pemberian pelayanan statistik terpadu sesuai standar target sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 21,
+          "nama": "Dhika Devara Prihastiono, SST",
+          "jabatan_mph": "Statistisi Ahli Pertama",
+          "status_mph": "Anggota Tim",
+          "rencana_kinerja": [
+            {
+              "rencana": "- Terselenggaranya pemenuhan bukti dukung PEKPPP dengan baik\n- Terselenggaranya pelayanan statistik terpadu sesuai standar\n- Terlaksananya dukungan teknis pengelolaan jaringan dan pengolahan data yang sesuai standar",
+              "indikator": "- Persentase Terselesaikannya pemenuhan bukti dukung PEKPPP tiap aspek dengan baik sebesar 100 persen\n- Persentase terselesaikannya pemberian pelayanan statistik terpadu sesuai standar target sebesar 100 persen\n- Persentase terlaksananya dukungan teknis pengelolaan jaringan dan pengolahan data yang sesuai standar sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 22,
+          "nama": "Khoirul Anam",
+          "jabatan_mph": "Operator Layanan Operasional",
+          "status_mph": "Anggota Tim",
+          "rencana_kinerja": [
+            {
+              "rencana": "- Terselenggaranya pemenuhan bukti dukung PEKPPP dengan baik\n- Terselenggaranya pelayanan statistik terpadu sesuai standar\n- Terlaksananya dukungan teknis pengelolaan jaringan dan pengolahan data yang sesuai standar",
+              "indikator": "- Persentase Terselesaikannya pemenuhan bukti dukung PEKPPP tiap aspek dengan baik sebesar 100 persen\n- Persentase terselesaikannya pemberian pelayanan statistik terpadu sesuai standar target sebesar 100 persen\n- Persentase terlaksananya dukungan teknis pengelolaan jaringan dan pengolahan data yang sesuai standar sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 23,
+          "nama": "Lutfia Aprilliani",
+          "jabatan_mph": "Operator Layanan Operasional",
+          "status_mph": "Anggota Tim",
+          "rencana_kinerja": [
+            {
+              "rencana": "- Terselenggaranya pemenuhan bukti dukung PEKPPP dengan baik\n- Terselenggaranya pelayanan statistik terpadu sesuai standar",
+              "indikator": "- Persentase Terselesaikannya pemenuhan bukti dukung PEKPPP tiap aspek dengan baik sebesar 100 persen\n- Persentase terselesaikannya pemberian pelayanan statistik terpadu sesuai standar target sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 24,
+          "nama": "Muhammad Basorudin, S.Tr.Stat",
+          "jabatan_mph": "Statistisi Ahli Pertama",
+          "status_mph": "Anggota Tim",
+          "rencana_kinerja": [
+            {
+              "rencana": "- Terselenggaranya pemenuhan bukti dukung PEKPPP dengan baik\n- Terselenggaranya pelayanan statistik terpadu sesuai standar",
+              "indikator": "- Persentase Terselesaikannya pemenuhan bukti dukung PEKPPP tiap aspek dengan baik sebesar 100 persen\n- Persentase terselesaikannya pemberian pelayanan statistik terpadu sesuai standar target sebesar 100 persen\n- Persentase terlaksananya dukungan teknis pengelolaan jaringan dan pengolahan data yang sesuai standar sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": true
+        },
+        {
+          "baris_excel": 25,
+          "nama": "Wahyu Andri Wijiyanto",
+          "jabatan_mph": "Operator Layanan Operasional",
+          "status_mph": "Anggota Tim",
+          "rencana_kinerja": [
+            {
+              "rencana": "Terselenggaranya pemenuhan bukti dukung PEKPPP dengan baik",
+              "indikator": "Persentase Terselesaikannya pemenuhan bukti dukung PEKPPP tiap aspek dengan baik sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 26,
+          "nama": "Saurina Banjarnahor, S.Si",
+          "jabatan_mph": "Statistisi Ahli Pertama",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "- Terselenggaranya pemenuhan bukti dukung PEKPPP dengan baik\n- Terselenggaranya pelayanan statistik terpadu sesuai standar",
+              "indikator": null
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 27,
+          "nama": "Pomi Kartin Yunus, SE",
+          "jabatan_mph": "Pranata Ahli Pertama",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "- Terselenggaranya pemenuhan bukti dukung PEKPPP dengan baik\n- Terselenggaranya pelayanan statistik terpadu sesuai standar\n- Terlaksananya dukungan teknis pengelolaan jaringan dan pengolahan data yang sesuai standar",
+              "indikator": null
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        }
+      ]
+    },
+    {
+      "kode": "PSS_EPSS",
+      "nama": "Tim Pembinaan Statistik Sektoral dan Evaluasi",
+      "ketua_nama": "Nurlaila Oktarahmayanti, SST",
+      "ketua_jabatan": "Ketua Tim Pembinaan Statistik Sektoral dan Evaluasi",
+      "halaman_sk": 28,
+      "sheet_mph": "Tim PSS dan EPSS",
+      "ketua_mph": {
+        "baris_excel": 2,
+        "nama": "Nurlaila Oktarahmayanti SST",
+        "jabatan_mph": "Statistisi Ahli Pertama",
+        "status_mph": "Ketua",
+        "rencana_kinerja": [
+          {
+            "rencana": "Terselenggaranya Pembinaan Statistik Sektoral (PPS) dan Evaluasi Penyelenggaraan Statistik Sektoral (EPSS) yang sesuai standar",
+            "indikator": "- Persentase terselenggaranya Pembinaan Statistik Sektoral (PSS)  yang sesuai standar sebesar 100 persen\n- Persentase tersedianya hasil Evaluasi Pembinaan Statistik Sektoral (EPSS) yang sesuai standar sebesar 100 persen"
+          }
+        ]
+      },
+      "jobdesk_usulan": "Membantu inventarisasi data sektoral, pengolahan metadata, rekapitulasi evaluasi, dokumentasi pembinaan statistik serta penyusunan laporan pendukung.",
+      "anggota": [
+        {
+          "baris_excel": 3,
+          "nama": "Gatot Suharmoko M.Si",
+          "jabatan_mph": "Kepala Subbagian Umum",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "Terlaksananya kegiatan Pembinaan Statistik Sektoral yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Pembinaan Statistik Sektoral yang sesuai SOP sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 4,
+          "nama": "Eko Wibowo S.E.",
+          "jabatan_mph": "Statistisi Pelaksana Lanjutan/Mahir",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "- Terlaksananya kegiatan Pembinaan Statistik Sektoral yang sesuai SOP\n- Terlaksananya kegiatan Evaluasi Penyelenggaraan Statistik Sektoral yang sesuai SOP",
+              "indikator": "- Persentase terlaksananya kegiatan Pembinaan Statistik Sektoral yang sesuai SOP sebesar 100 persen\n- Persentase terlaksananya kegiatan Evaluasi Penyelenggaraan Statistik Sektoral yang sesuai SOP sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 5,
+          "nama": "Singgih Wicaksono S.E.",
+          "jabatan_mph": "Statistisi Pelaksana Lanjutan/Mahir",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "Terlaksananya kegiatan Pembinaan Statistik Sektoral yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Pembinaan Statistik Sektoral yang sesuai SOP sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 6,
+          "nama": "Adina Astasia SST, M.Stat",
+          "jabatan_mph": "Statistisi Ahli Pertama",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "- Terlaksananya kegiatan Pembinaan Statistik Sektoral yang sesuai SOP\n- Terlaksananya kegiatan Evaluasi Penyelenggaraan Statistik Sektoral yang sesuai SOP",
+              "indikator": "- Persentase terlaksananya kegiatan Pembinaan Statistik Sektoral yang sesuai SOP sebesar 100 persen\n- Persentase terlaksananya kegiatan Evaluasi Penyelenggaraan Statistik Sektoral yang sesuai SOP sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 7,
+          "nama": "Fx Gugus Febri Putranto SST",
+          "jabatan_mph": "Statistisi Ahli Pertama",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "Terlaksananya kegiatan Pembinaan Statistik Sektoral yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Pembinaan Statistik Sektoral yang sesuai SOP sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 8,
+          "nama": "Eka Cahyani SST",
+          "jabatan_mph": "Statistisi Ahli Pertama",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "- Terlaksananya kegiatan Pembinaan Statistik Sektoral yang sesuai SOP\n- Terlaksananya kegiatan Evaluasi Penyelenggaraan Statistik Sektoral yang sesuai SOP",
+              "indikator": "- Persentase terlaksananya kegiatan Pembinaan Statistik Sektoral yang sesuai SOP sebesar 100 persen\n- Persentase terlaksananya kegiatan Evaluasi Penyelenggaraan Statistik Sektoral yang sesuai SOP sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 9,
+          "nama": "Ir. Yuniarni Erry Wahyuti MM.",
+          "jabatan_mph": "Statistisi Ahli Muda",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "Terlaksananya kegiatan Pembinaan Statistik Sektoral yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Pembinaan Statistik Sektoral yang sesuai SOP sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 10,
+          "nama": "Sayu Made Widiari SST., M.Si.",
+          "jabatan_mph": "Statistisi Ahli Muda",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "Terlaksananya kegiatan Pembinaan Statistik Sektoral yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Pembinaan Statistik Sektoral yang sesuai SOP sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 11,
+          "nama": "A.Mahmud SE.,M.M.",
+          "jabatan_mph": "Statistisi Ahli Muda",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "Terlaksananya kegiatan Pembinaan Statistik Sektoral yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Pembinaan Statistik Sektoral yang sesuai SOP sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 12,
+          "nama": "Muhammad Arief Nurohman S.Si.",
+          "jabatan_mph": "Statistisi Ahli Muda",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "Terlaksananya kegiatan Pembinaan Statistik Sektoral yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Pembinaan Statistik Sektoral yang sesuai SOP sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 13,
+          "nama": "Dwi Esti Kurniasih S.Si.,M.AP, M.PP",
+          "jabatan_mph": "Statistisi Ahli Muda",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "Terlaksananya kegiatan Pembinaan Statistik Sektoral yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Pembinaan Statistik Sektoral yang sesuai SOP sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 14,
+          "nama": "Muhammad Basorudin, S.Tr.Stat",
+          "jabatan_mph": "Statistisi Ahli Muda",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "Terlaksananya kegiatan Pembinaan Statistik Sektoral yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Pembinaan Statistik Sektoral yang sesuai SOP sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 15,
+          "nama": "Mulia Estiwilaras S.M.",
+          "jabatan_mph": "Penata Laksana Barang Pelaksana/Terampil",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "Terlaksananya kegiatan Pembinaan Statistik Sektoral yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Pembinaan Statistik Sektoral yang sesuai SOP sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 16,
+          "nama": "Wahyu Mega Alfazip A.Md.Kb.N.",
+          "jabatan_mph": "Pranata Keuangan APBN Pelaksana/Terampil",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "Terlaksananya kegiatan Pembinaan Statistik Sektoral yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Pembinaan Statistik Sektoral yang sesuai SOP sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 17,
+          "nama": "Arif Nugroho Wicaksono S.Si",
+          "jabatan_mph": "Pelaksana",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "Terlaksananya kegiatan Pembinaan Statistik Sektoral yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Pembinaan Statistik Sektoral yang sesuai SOP sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 18,
+          "nama": "Sulistyono SE.",
+          "jabatan_mph": "Pelaksana",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "Terlaksananya kegiatan Pembinaan Statistik Sektoral yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Pembinaan Statistik Sektoral yang sesuai SOP sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 19,
+          "nama": "Dhika Devara Prihastiono, SST",
+          "jabatan_mph": "Pelaksana",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "Terlaksananya kegiatan Pembinaan Statistik Sektoral yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Pembinaan Statistik Sektoral yang sesuai SOP sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 20,
+          "nama": "Vanny Septiana Larasanti, S.Tr.Stat.",
+          "jabatan_mph": "Statistisi Ahli Pertama",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "Terlaksananya kegiatan Pembinaan Statistik Sektoral yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Pembinaan Statistik Sektoral yang sesuai SOP sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 21,
+          "nama": "Saurina Banjarnahor S.Si.",
+          "jabatan_mph": "Statistisi Ahli Pertama",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "Terlaksananya kegiatan Pembinaan Statistik Sektoral yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Pembinaan Statistik Sektoral yang sesuai SOP sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 22,
+          "nama": "Rahmita Candra Dewi, S.Pd.",
+          "jabatan_mph": "Penata Layanan Operasional",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "Terlaksananya kegiatan Pembinaan Statistik Sektoral yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Pembinaan Statistik Sektoral yang sesuai SOP sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 23,
+          "nama": "Khoirul Anam",
+          "jabatan_mph": "Operator Layanan Operasional",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "Terlaksananya kegiatan Pembinaan Statistik Sektoral yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Pembinaan Statistik Sektoral yang sesuai SOP sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 24,
+          "nama": "Lutfia Aprilliani",
+          "jabatan_mph": "Operator Layanan Operasional",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "Terlaksananya kegiatan Pembinaan Statistik Sektoral yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Pembinaan Statistik Sektoral yang sesuai SOP sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        },
+        {
+          "baris_excel": 25,
+          "nama": "Wahyu Andri Wijianto",
+          "jabatan_mph": "Pengelola Umum Operasional",
+          "status_mph": "Anggota",
+          "rencana_kinerja": [
+            {
+              "rencana": "Terlaksananya kegiatan Pembinaan Statistik Sektoral yang sesuai SOP",
+              "indikator": "Persentase terlaksananya kegiatan Pembinaan Statistik Sektoral yang sesuai SOP sebesar 100 persen"
+            }
+          ],
+          "duplikat_nama_dalam_sheet": false
+        }
+      ]
+    }
+  ]
+}

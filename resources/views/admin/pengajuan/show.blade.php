@@ -1,233 +1,1077 @@
-{{-- resources/views/admin/pengajuan/show.blade.php --}}
+
 @extends('layouts.admin')
 
 @section('title', 'Detail Pengajuan Magang - SIMASTA')
 @section('page-title', 'Detail Pengajuan Magang')
-@section('user-role', 'Admin')
-@section('user-avatar', 'A')
 
 @section('content')
+
 @php
     $mhs = $pengajuan->user?->mahasiswa;
-    $statusLabels = [
-        'diproses' => 'Menunggu Verifikasi',
-        'diverifikasi' => 'Diverifikasi',
-        'perlu_revisi' => 'Perlu Revisi',
-        'diterima' => 'Diterima',
-        'ditolak' => 'Ditolak',
-    ];
-    $formatTanggal = fn ($tanggal) => $tanggal
-        ? \Illuminate\Support\Carbon::parse($tanggal)->translatedFormat('d M Y')
+
+    $nama = $mhs?->nama
+        ?: ($pengajuan->user?->name ?? 'Mahasiswa');
+
+    $tanggal = fn ($nilai) => $nilai
+        ? \Illuminate\Support\Carbon::parse($nilai)
+            ->locale('id')->translatedFormat('d M Y')
         : '—';
-    $bisaDiproses = in_array($pengajuan->status, ['diproses', 'diverifikasi'], true);
-    $dokumen = [
-        ['jenis' => 'cv', 'label' => 'Curriculum Vitae (CV)', 'link' => $pengajuan->link_cv],
-        ['jenis' => 'surat', 'label' => 'Surat Pengantar', 'link' => $pengajuan->link_surat],
-        ['jenis' => 'proposal', 'label' => 'Proposal Magang', 'link' => $pengajuan->link_proposal],
+
+    $jumlahDokumen = $dokumen
+        ->where('tersedia', true)->count();
+
+    $lengkap = $jumlahDokumen === 3;
+
+    $bisaDiproses = in_array(
+        $pengajuan->status,
+        ['diproses', 'diverifikasi'],
+        true
+    );
+
+    $statusClass = isset($statusLabels[$pengajuan->status])
+        ? $pengajuan->status
+        : 'default';
+
+    $pelaksanaanLabels = [
+        'belum_mulai' => 'Belum Mulai',
+        'berlangsung' => 'Sedang Magang',
+        'selesai' => 'Selesai Magang',
     ];
-    $jumlahDokumen = collect($dokumen)->filter(fn ($d) => filled($d['link']))->count();
-    $namaMahasiswa = $mhs?->nama ?: ($pengajuan->user?->name ?? 'Mahasiswa');
-    $namaDivisi = $pengajuan->divisi?->nama ?: $pengajuan->bidang;
-    $namaPembimbing = $pengajuan->pembimbingRef?->nama ?: $pengajuan->pembimbing;
-    $namaTimKerja = $pengajuan->timKerja?->nama;
+
+    $inisial = collect(
+        preg_split('/\s+/', trim($nama))
+    )
+        ->filter()
+        ->take(2)
+        ->map(fn ($kata) =>
+            mb_strtoupper(mb_substr($kata, 0, 1))
+        )
+        ->implode('');
 @endphp
 
 <style>
-.pd-page{--pd-blue:#1d5fa8;--pd-green:#169b71;--pd-orange:#ee963b;--pd-muted:#6b7e95;color:#223a56;font-family:inherit}
-.pd-page *{box-sizing:border-box}
-.pd-top{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:18px;padding:24px 26px;border-radius:16px;border:1px solid #dbe8f2;background:linear-gradient(115deg,#fff 0%,#f0f7ff 65%,#e9f9f0 100%)}
-.pd-top-label{color:#2270b0;font-size:11px;letter-spacing:.7px;font-weight:800;margin-bottom:7px}
-.pd-top h1{font-size:24px;line-height:1.3;color:#143c6a;margin:0 0 8px}.pd-top p{margin:0;color:#637c95;font-size:13px;line-height:1.6}
-.pd-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(280px,1fr);gap:17px;align-items:start}
-.pd-card{background:#fff;border:1px solid #e1e8f1;border-radius:15px;padding:21px 23px;margin-bottom:17px}
-.pd-card h2{font-size:16px;color:#163f71;margin:0 0 17px;display:flex;align-items:center;gap:9px}.pd-card h2 i{color:#2674b9}
-.pd-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px 15px}
-.pd-field{min-width:0}.pd-field small{display:block;color:#7d90a5;font-size:11px;margin-bottom:5px}.pd-field strong{display:block;color:#2b425f;font-size:13px;font-weight:650;overflow-wrap:anywhere;line-height:1.55}
-.pd-note{white-space:pre-wrap;overflow-wrap:anywhere;background:#f7faff;border:1px solid #e7eff8;border-radius:10px;padding:13px;font-size:12px;line-height:1.7;color:#4a6079}
-.pd-separator{border:0;border-top:1px solid #edf1f6;margin:19px 0}.pd-label{display:block;margin:0 0 8px;font-size:12px;font-weight:750;color:#425d7a}
-.pd-doc{border:1px solid #e4edf6;border-radius:12px;padding:13px 14px;display:flex;justify-content:space-between;align-items:center;gap:13px;flex-wrap:wrap;margin-bottom:10px}
-.pd-doc-main{display:flex;align-items:center;gap:11px;min-width:0;flex:1}.pd-doc-symbol{width:37px;height:37px;display:grid;place-items:center;background:#edf5ff;color:#2878bf;border-radius:10px;flex-shrink:0}.pd-doc b{font-size:12px;color:#1f3d5d}.pd-doc small{display:block;color:#8393a7;margin-top:5px;font-size:11px;overflow-wrap:anywhere}
-.pd-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.pd-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid transparent;border-radius:9px;padding:10px 13px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;text-decoration:none;line-height:1.3}
-.pd-btn:hover{text-decoration:none}.pd-blue{background:#2563eb;color:#fff}.pd-blue:hover{background:#1d4ed8;color:#fff}.pd-light{background:#f8fafc;border-color:#dce5ef;color:#40536b}.pd-light:hover{background:#edf3f8;color:#233d5b}.pd-green{background:#e7f9ee;color:#0b8352;border-color:#b9efd2}.pd-green:hover{background:#d9f3e6}.pd-red{background:#fff0f2;color:#bf394b;border-color:#ffd2d8}.pd-red:hover{background:#ffe5e9}
-.pd-badge{display:inline-flex;align-items:center;padding:7px 11px;border-radius:30px;background:#eaf2ff;color:#2563eb;font-size:11px;font-weight:750}.pd-badge.diterima{background:#e4f8ed;color:#087747}.pd-badge.ditolak{background:#feecef;color:#b52942}.pd-badge.diverifikasi{background:#e2f5f9;color:#117c90}
-.pd-alert{padding:12px 14px;border-radius:10px;margin-bottom:15px;font-size:12px;line-height:1.6}.pd-success{background:#ecfdf3;color:#086d43}.pd-error{background:#fff1f2;color:#aa3040}.pd-info{background:#eff6ff;color:#315f94}
-.pd-form{margin-top:17px;border-top:1px solid #e9eef5;padding-top:17px}.pd-form h2{font-size:15px;margin:0 0 14px}.pd-form label{display:block;margin:0 0 7px;font-size:12px;font-weight:700;color:#40536b}
-.pd-form select,.pd-form textarea{display:block;width:100%;margin:0 0 13px;border:1px solid #dbe5ef;border-radius:9px;padding:10px 12px;font-size:13px;font-family:inherit;color:#334155;background:#fff}.pd-form textarea{resize:vertical;min-height:100px;line-height:1.5}
-.pd-form select:focus,.pd-form textarea:focus{outline:none;border-color:#3480bd;box-shadow:0 0 0 3px rgba(29,95,168,.1)}
-.pd-preview-section[hidden]{display:none}.pd-preview{display:block;width:100%;height:480px;border:1px solid #e2e8f0;border-radius:10px;background:#f8fafc;margin-top:12px}
-.pd-hint{font-size:11px;color:#7488a1;line-height:1.6;margin:12px 0 0}.pd-actions form{margin:0}
-@media(max-width:980px){.pd-grid{grid-template-columns:1fr}}
-@media(max-width:600px){.pd-fields{grid-template-columns:1fr}.pd-top{padding:20px 17px}.pd-card{padding:18px 16px}.pd-top h1{font-size:21px}.pd-btn{max-width:100%}}
+    .pd-grid {
+        display: grid;
+        grid-template-columns:
+            minmax(0,1.5fr)
+            minmax(300px,1fr);
+        gap: 20px;
+        align-items: start;
+    }
+
+    .pd-identity {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        padding-bottom: 20px;
+        margin-bottom: 20px;
+        border-bottom: 1px solid var(--sa-border);
+    }
+
+    .pd-identity .sa-avatar {
+        width: 52px;
+        height: 52px;
+        font-size: 17px;
+        border-radius: 12px;
+    }
+
+    .pd-fields {
+        display: grid;
+        grid-template-columns: repeat(2,minmax(0,1fr));
+        gap: 20px 16px;
+    }
+
+    .pd-field {
+        min-width: 0;
+    }
+
+    .pd-field small {
+        display: block;
+        font-size: 12px;
+        color: var(--sa-muted);
+        margin-bottom: 6px;
+    }
+
+    .pd-field strong {
+        display: block;
+        color: var(--sa-text);
+        font-size: 13px;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+    }
+
+    .pd-separator {
+        border: 0;
+        border-top: 1px solid var(--sa-border);
+        margin: 20px 0;
+    }
+
+    .pd-note {
+        padding: 14px;
+        border: 1px solid var(--sa-border);
+        border-radius: 9px;
+        background: #f8fafc;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        font-size: 13px;
+        line-height: 1.7;
+    }
+
+    .pd-doc {
+        padding: 16px;
+        border: 1px solid var(--sa-border);
+        border-radius: 11px;
+        margin-bottom: 12px;
+        background: #fff;
+    }
+
+    .pd-doc-name {
+        font-weight: 700;
+        font-size: 13px;
+        color: var(--sa-heading);
+    }
+
+    .pd-doc-url {
+        min-height: 36px;
+        height: 36px;
+        padding: 8px 12px;
+        background: #f8fafc;
+        font-size: 11px;
+        margin-top: 13px;
+        text-overflow: ellipsis;
+    }
+
+    .pd-doc-actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 8px;
+        margin-top: 12px;
+    }
+
+    .pd-doc-actions .sa-btn {
+        min-width: 110px;
+    }
+
+    .pd-form {
+        padding-top: 20px;
+        border-top: 1px solid var(--sa-border);
+        margin-top: 20px;
+    }
+
+    .pd-form h3 {
+        font-size: 15px;
+        color: var(--sa-heading);
+        margin-bottom: 18px;
+    }
+
+    .pd-hint {
+        font-size: 11px;
+        color: var(--sa-muted);
+        line-height: 1.7;
+        margin-top: 7px;
+    }
+
+    .pd-toast {
+        position: fixed;
+        top: 24px;
+        right: 24px;
+        z-index: 10001;
+        max-width: calc(100vw - 30px);
+        padding: 14px 18px;
+        border-radius: 10px;
+        box-shadow: 0 10px 30px rgba(15,23,42,.12);
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .pd-toast[hidden] {
+        display: none !important;
+    }
+
+    @media(max-width:1100px) {
+        .pd-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media(max-width:650px) {
+        .pd-fields {
+            grid-template-columns: 1fr;
+        }
+
+        .pd-toast {
+            top: 15px;
+            right: 15px;
+        }
+    }
 </style>
 
-<div class="pd-page">
-    <header class="pd-top">
+<div class="sa-page">
+
+    {{-- HEADER --}}
+
+    <header class="sa-hero">
+
         <div>
-            <div class="pd-top-label"><i class="bi bi-building"></i> SIMASTA · BPS KOTA BATU</div>
             <h1>Detail Pengajuan Magang</h1>
-            <p>Periksa identitas, periode, dokumen persyaratan, serta keputusan pengajuan mahasiswa.</p>
+
+            <p>
+                Informasi mahasiswa, periode magang,
+                dokumen persyaratan, dan keputusan pengajuan.
+            </p>
         </div>
-        <a href="{{ route('admin.pengajuan.index') }}" class="pd-btn pd-light"><i class="bi bi-arrow-left"></i> Kembali ke Daftar</a>
+
+        <a href="{{ route('admin.pengajuan.index') }}"
+           class="sa-btn sa-btn-light">
+
+            <i class="bi bi-arrow-left"></i>
+            Kembali ke Daftar
+
+        </a>
+
     </header>
 
-    @if(session('success'))<div class="pd-alert pd-success" role="status">{{ session('success') }}</div>@endif
-    @if(session('error'))<div class="pd-alert pd-error" role="alert">{{ session('error') }}</div>@endif
-    @if($errors->any())
-        <div class="pd-alert pd-error" role="alert"><strong>Periksa kembali isian:</strong>
-            <ul style="margin:7px 0 0;padding-left:19px">@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>
+    {{-- NOTIFIKASI --}}
+
+    @if(session('success'))
+
+        <div class="sa-alert sa-alert-success" role="status">
+            <i class="bi bi-check-circle"></i>
+            {{ session('success') }}
         </div>
+
     @endif
 
-    <div class="pd-grid">
-        <main>
-            <section class="pd-card">
-                <h2><i class="bi bi-person-vcard"></i> Identitas Mahasiswa</h2>
-                <div class="pd-fields">
-                    <div class="pd-field"><small>Nama lengkap</small><strong>{{ $namaMahasiswa }}</strong></div>
-                    <div class="pd-field"><small>NIM</small><strong>{{ $mhs?->nim ?: '—' }}</strong></div>
-                    <div class="pd-field"><small>Email</small><strong>{{ $mhs?->email ?: ($pengajuan->user?->email ?? '—') }}</strong></div>
-                    <div class="pd-field"><small>Nomor HP / WhatsApp</small><strong>{{ $mhs?->no_wa ?: ($mhs?->no_telepon ?: '—') }}</strong></div>
-                    <div class="pd-field"><small>Perguruan tinggi</small><strong>{{ $mhs?->perguruan_tinggi ?: '—' }}</strong></div>
-                    <div class="pd-field"><small>Program studi</small><strong>{{ $mhs?->program_studi ?: '—' }}</strong></div>
-                    <div class="pd-field"><small>Angkatan</small><strong>{{ $mhs?->tahun_angkatan ?: '—' }}</strong></div>
-                    <div class="pd-field"><small>Semester</small><strong>{{ $mhs?->semester ?: '—' }}</strong></div>
-                    <div class="pd-field"><small>Dosen pembimbing kampus</small><strong>{{ $mhs?->dosen_pembimbing ?: '—' }}</strong></div>
-                </div>
-            </section>
+    @if(session('error'))
 
-            <section class="pd-card">
-                <h2><i class="bi bi-calendar3"></i> Informasi Pengajuan</h2>
-                <div class="pd-fields">
-                    <div class="pd-field"><small>Instansi tujuan</small><strong>{{ $pengajuan->instansi ?: 'BPS Kota Batu' }}</strong></div>
-                    <div class="pd-field"><small>Tanggal pengajuan</small><strong>{{ $formatTanggal($pengajuan->created_at) }}</strong></div>
-                    <div class="pd-field"><small>Mulai magang (rencana)</small><strong>{{ $formatTanggal($pengajuan->periode_mulai) }}</strong></div>
-                    <div class="pd-field"><small>Selesai magang (rencana)</small><strong>{{ $formatTanggal($pengajuan->periode_selesai) }}</strong></div>
-                    <div class="pd-field"><small>Durasi magang</small><strong>{{ $pengajuan->durasi_bulan ? $pengajuan->durasi_bulan.' bulan' : '— (data lama)' }}</strong></div>
-                    <div class="pd-field"><small>Jenis pendaftaran</small><strong>{{ ucfirst($pengajuan->jenis_pendaftaran ?: 'reguler') }}</strong></div>
-                    <div class="pd-field"><small>Status pelaksanaan</small><strong>{{ str_replace('_', ' ', ucfirst($pengajuan->status_pelaksanaan ?: 'belum_mulai')) }}</strong></div>
-                    <div class="pd-field"><small>Mulai aktual</small><strong>{{ $formatTanggal($pengajuan->tanggal_mulai_aktual) }}</strong></div>
-                    <div class="pd-field"><small>Selesai aktual</small><strong>{{ $formatTanggal($pengajuan->tanggal_selesai_aktual) }}</strong></div>
-                </div>
-                <hr class="pd-separator">
-                <span class="pd-label">Maksud dan tujuan magang</span>
-                <div class="pd-note">{{ $pengajuan->tujuan_magang ?: ($pengajuan->motivasi ?: '—') }}</div>
-                @if(filled($pengajuan->keterangan_tambahan))
-                    <div style="margin-top:15px"><span class="pd-label">Keterangan tambahan</span><div class="pd-note">{{ $pengajuan->keterangan_tambahan }}</div></div>
-                @endif
-            </section>
+        <div class="sa-alert sa-alert-error" role="alert">
+            {{ session('error') }}
+        </div>
 
-            <section class="pd-card">
-                <h2><i class="bi bi-folder2-open"></i> Dokumen Persyaratan</h2>
-                <div class="pd-alert pd-info" style="margin-bottom:13px">{{ $jumlahDokumen }} dari 3 dokumen tersedia. Semua dokumen dikumpulkan melalui tautan Google Drive / Google Docs.</div>
+    @endif
 
-                @foreach($dokumen as $d)
-                    <div class="pd-doc">
-                        <div class="pd-doc-main">
-                            <div class="pd-doc-symbol"><i class="bi bi-link-45deg"></i></div>
-                            <div>
-                                <b>{{ $d['label'] }}</b>
-                                <small>{{ filled($d['link']) ? 'Tautan Google Drive / Docs tersedia' : 'Tautan belum dikirim' }}</small>
-                            </div>
-                        </div>
-                        <div class="pd-actions">
-                            @if(filled($d['link']))
-                                <a href="{{ route('admin.pengajuan.dokumen', [$pengajuan, $d['jenis']]) }}" target="_blank" rel="noopener noreferrer" class="pd-btn pd-blue"><i class="bi bi-box-arrow-up-right"></i> Buka Google Drive</a>
-                            @else
-                                <span style="font-size:11px;color:#94a3b8">Belum tersedia</span>
-                            @endif
-                        </div>
-                    </div>
+    @if($errors->any())
+
+        <div class="sa-alert sa-alert-error" role="alert">
+
+            <strong>Periksa kembali data:</strong>
+
+            <ul style="padding-left:20px;margin-top:7px">
+
+                @foreach($errors->all() as $error)
+                    <li>{{ $error }}</li>
                 @endforeach
-                <p class="pd-hint"><i class="bi bi-info-circle"></i> Jika Google meminta izin akses, mahasiswa perlu membagikan dokumen kepada akun Google Admin BPS Kota Batu.</p>
-            </section>
-        </main>
+
+            </ul>
+
+        </div>
+
+    @endif
+
+    {{-- KONTEN UTAMA --}}
+
+    <div class="pd-grid">
+
+        {{-- KOLOM KIRI --}}
 
         <div>
-            <section class="pd-card">
-                <h2><i class="bi bi-clipboard-check"></i> Status & Keputusan</h2>
-                <span class="pd-badge {{ $pengajuan->status }}">{{ $statusLabels[$pengajuan->status] ?? ucfirst($pengajuan->status) }}</span>
+
+            {{-- IDENTITAS MAHASISWA --}}
+
+            <section class="sa-panel">
+
+                <div class="sa-panel-head">
+
+                    <h2>
+                        <i class="bi bi-person-vcard"></i>
+                        Identitas Mahasiswa
+                    </h2>
+
+                    @if($mhs)
+
+                        <a href="{{ route('admin.mahasiswa.show', $mhs) }}"
+                           class="sa-link">
+
+                            Lihat Profil
+                            <i class="bi bi-arrow-right"></i>
+
+                        </a>
+
+                    @endif
+
+                </div>
+
+                <div class="pd-identity">
+
+                    <div class="sa-avatar">
+                        {{ $inisial }}
+                    </div>
+
+                    <div>
+                        <div style="font-size:16px;font-weight:700;color:var(--sa-heading)">
+                            {{ $nama }}
+                        </div>
+
+                        <div class="sa-muted">
+                            {{ $mhs?->perguruan_tinggi ?: '—' }}
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="pd-fields">
+
+                    @foreach([
+                        'Nama Lengkap' => $nama,
+
+                        'NIM' =>
+                            $mhs?->nim ?: '—',
+
+                        'Email' =>
+                            $mhs?->email ?: ($pengajuan->user?->email ?? '—'),
+
+                        'Nomor HP / WhatsApp' =>
+                            $mhs?->no_wa ?: ($mhs?->no_telepon ?: '—'),
+
+                        'Perguruan Tinggi' =>
+                            $mhs?->perguruan_tinggi ?: '—',
+
+                        'Program Studi' =>
+                            $mhs?->program_studi ?: '—',
+
+                        'Semester' =>
+                            $mhs?->semester ?: '—',
+
+                        'Tahun Angkatan' =>
+                            $mhs?->tahun_angkatan ?: '—',
+
+                        'Dosen Pembimbing Kampus' =>
+                            $mhs?->dosen_pembimbing ?: '—',
+
+                    ] as $label => $value)
+
+                        <div class="pd-field">
+                            <small>{{ $label }}</small>
+                            <strong>{{ $value }}</strong>
+                        </div>
+
+                    @endforeach
+
+                </div>
+
+            </section>
+
+            {{-- INFORMASI PENGAJUAN --}}
+
+            <section class="sa-panel">
+
+                <div class="sa-panel-head">
+
+                    <h2>
+                        <i class="bi bi-calendar3"></i>
+                        Informasi Pengajuan
+                    </h2>
+
+                </div>
+
+                <div class="pd-fields">
+
+                    @foreach([
+                        'Instansi Tujuan' =>
+                            $pengajuan->instansi ?: 'BPS Kota Batu',
+
+                        'Tanggal Pengajuan' =>
+                            $tanggal($pengajuan->created_at),
+
+                        'Mulai Magang (Rencana)' =>
+                            $tanggal($pengajuan->periode_mulai),
+
+                        'Selesai Magang (Rencana)' =>
+                            $tanggal($pengajuan->periode_selesai),
+
+                        'Durasi Magang' =>
+                            $pengajuan->durasi_bulan
+                                ? $pengajuan->durasi_bulan.' bulan'
+                                : '—',
+
+                        'Jenis Pendaftaran' =>
+                            ucfirst($pengajuan->jenis_pendaftaran ?: 'reguler'),
+
+                        'Status Pelaksanaan' =>
+                            $pengajuan->status === 'diterima'
+                                ? ($pelaksanaanLabels[$pengajuan->status_pelaksanaan] ?? '—')
+                                : 'Belum diterima',
+
+                        'Mulai Aktual' =>
+                            $tanggal($pengajuan->tanggal_mulai_aktual),
+
+                        'Selesai Aktual' =>
+                            $tanggal($pengajuan->tanggal_selesai_aktual),
+
+                    ] as $label => $value)
+
+                        <div class="pd-field">
+                            <small>{{ $label }}</small>
+                            <strong>{{ $value }}</strong>
+                        </div>
+
+                    @endforeach
+
+                </div>
+
+                <hr class="pd-separator">
+
+                <div class="sa-label">
+                    Maksud dan Tujuan Magang
+                </div>
+
+                <div class="pd-note">{{ $pengajuan->tujuan_magang ?: ($pengajuan->motivasi ?: '—') }}</div>
+
+                @if(filled($pengajuan->keterangan_tambahan))
+
+                    <div style="margin-top:18px">
+
+                        <div class="sa-label">
+                            Keterangan Tambahan
+                        </div>
+
+                        <div class="pd-note">{{ $pengajuan->keterangan_tambahan }}</div>
+
+                    </div>
+
+                @endif
+
+            </section>
+
+            {{-- DOKUMEN PERSYARATAN --}}
+
+            <section class="sa-panel">
+
+                <div class="sa-panel-head">
+
+                    <div>
+
+                        <h2>
+                            <i class="bi bi-folder2-open"></i>
+                            Dokumen Persyaratan
+                        </h2>
+
+                        <p class="sa-panel-description">
+                            Periksa CV, surat pengantar, dan proposal magang.
+                        </p>
+
+                    </div>
+
+                    <span class="sa-badge
+                        {{ $lengkap
+                            ? 'sa-status-diterima'
+                            : 'sa-status-diproses' }}">
+
+                        {{ $jumlahDokumen }}/3 Dokumen
+
+                    </span>
+
+                </div>
+
+                <div class="sa-alert
+                    {{ $lengkap ? 'sa-alert-info' : 'sa-alert-error' }}">
+
+                    @if($lengkap)
+
+                        Seluruh dokumen tersedia.
+                        Pastikan dokumen dapat dibuka dan isinya sesuai.
+
+                    @else
+
+                        Dokumen belum lengkap.
+                        Verifikasi dan penerimaan belum dapat dilakukan.
+
+                    @endif
+
+                </div>
+
+                @foreach($dokumen as $d)
+
+                    <div class="pd-doc">
+
+                        <div class="sa-student">
+
+                            <div class="sa-avatar">
+
+                                <i class="bi {{ $d['icon'] }}"
+                                   style="font-size:19px"></i>
+
+                            </div>
+
+                            <div>
+
+                                <div class="pd-doc-name">
+                                    {{ $d['judul'] }}
+                                </div>
+
+                                <div class="sa-muted"
+                                     style="color:{{ $d['tersedia'] ? '#059669' : '#b45309' }}">
+
+                                    {{ $d['status'] }}
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <input type="text"
+                               class="sa-input pd-doc-url"
+                               value="{{ $d['informasi'] }}"
+                               aria-label="Informasi {{ $d['judul'] }}"
+                               readonly>
+
+                        <div class="pd-doc-actions">
+
+                            <button type="button"
+                                    class="sa-btn sa-btn-light sa-btn-small"
+
+                                    @if($d['drive'])
+                                        data-pd-copy="{{ $d['link'] }}"
+                                    @else
+                                        disabled
+                                        title="Tidak memiliki link Google Drive"
+                                    @endif>
+
+                                <i class="bi bi-copy"></i>
+                                Salin Link
+
+                            </button>
+
+                            @if($d['tersedia'])
+
+                                <a href="{{ route('admin.pengajuan.dokumen', [$pengajuan, $d['jenis']]) }}"
+                                   target="_blank"
+                                   rel="noopener noreferrer"
+                                   class="sa-btn sa-btn-primary sa-btn-small">
+
+                                    <i class="bi bi-box-arrow-up-right"></i>
+                                    Buka Dokumen
+
+                                </a>
+
+                            @else
+
+                                <button type="button"
+                                        class="sa-btn sa-btn-primary sa-btn-small"
+                                        disabled>
+
+                                    <i class="bi bi-box-arrow-up-right"></i>
+                                    Buka Dokumen
+
+                                </button>
+
+                            @endif
+
+                        </div>
+
+                    </div>
+
+                @endforeach
+
+                <p class="pd-hint">
+
+                    <i class="bi bi-info-circle"></i>
+
+                    Dokumen Google Drive harus dibagikan
+                    kepada akun Google Admin agar dapat diperiksa.
+                    Dokumen PDF lama tetap dapat dibuka melalui SIMASTA.
+
+                </p>
+
+            </section>
+
+        </div>
+
+        {{-- KOLOM KANAN --}}
+
+        <div>
+
+            {{-- STATUS DAN KEPUTUSAN --}}
+
+            <section class="sa-panel">
+
+                <div class="sa-panel-head">
+
+                    <h2>
+                        <i class="bi bi-clipboard-check"></i>
+                        Status & Keputusan
+                    </h2>
+
+                </div>
+
+                <span class="sa-badge sa-status-{{ $statusClass }}">
+
+                    {{ $statusLabels[$pengajuan->status] ?? 'Tidak diketahui' }}
+
+                </span>
+
                 @if(filled($pengajuan->catatan_admin))
-                    <div style="margin-top:15px"><span class="pd-label">Catatan Admin</span><div class="pd-note">{{ $pengajuan->catatan_admin }}</div></div>
+
+                    <div style="margin-top:18px">
+
+                        <div class="sa-label">
+                            Catatan Admin
+                        </div>
+
+                        <div class="pd-note">{{ $pengajuan->catatan_admin }}</div>
+
+                    </div>
+
                 @endif
 
                 @if($bisaDiproses)
-                    @if($pengajuan->status === 'diproses')
-                        <div class="pd-actions" style="margin-top:17px">
-                            <form method="POST" action="{{ route('admin.pengajuan.verifikasi', $pengajuan) }}">
-                                @csrf
-                                <button class="pd-btn pd-green" type="submit"><i class="bi bi-check2-circle"></i> Verifikasi Berkas</button>
-                            </form>
+
+                    @if(!$lengkap)
+
+                        <div class="sa-alert sa-alert-error"
+                             style="margin-top:18px">
+
+                            Dokumen harus lengkap sebelum
+                            diverifikasi atau diterima.
+
                         </div>
+
                     @endif
 
-                    <form method="POST" action="{{ route('admin.pengajuan.terima', $pengajuan) }}" class="pd-form" id="pd-form-terima">
+                    @if($pengajuan->status === 'diproses')
+
+                        <form method="POST"
+                              action="{{ route('admin.pengajuan.verifikasi', $pengajuan) }}"
+                              style="margin-top:20px">
+
+                            @csrf
+
+                            <button type="submit"
+                                    class="sa-btn sa-btn-success"
+                                    @disabled(!$lengkap)>
+
+                                <i class="bi bi-check2-circle"></i>
+                                Verifikasi Berkas
+
+                            </button>
+
+                        </form>
+
+                    @endif
+
+                    {{-- TERIMA PENGAJUAN --}}
+
+                    <form method="POST"
+                          action="{{ route('admin.pengajuan.terima', $pengajuan) }}"
+                          class="pd-form">
+
                         @csrf
-                        <h2>Terima & Tentukan Penempatan</h2>
-                        <label for="pd-divisi">Divisi Penempatan</label>
-                        <select id="pd-divisi" name="divisi_id" required>
-                            <option value="">Pilih divisi</option>
-                            @foreach($divisis as $dv)
-                                <option value="{{ $dv->id }}" data-jobdesk="{{ $dv->jobdesk }}" @selected(old('divisi_id') == $dv->id)>{{ $dv->nama }}</option>
-                            @endforeach
-                        </select>
-                        <label for="pd-pembimbing">Pembimbing</label>
-                        <select id="pd-pembimbing" name="pembimbing_id" required>
-                            <option value="">Pilih pembimbing</option>
-                            @foreach($pembimbings as $pb)
-                                <option value="{{ $pb->id }}" data-divisi="{{ $pb->divisi_id }}" @selected(old('pembimbing_id') == $pb->id)>{{ $pb->nama }}</option>
-                            @endforeach
-                        </select>
-                        <label for="pd-jobdesk">Jobdesk</label>
-                        <textarea id="pd-jobdesk" name="jobdesk" maxlength="2000" required placeholder="Jelaskan tugas mahasiswa selama magang">{{ old('jobdesk') }}</textarea>
-                        <button class="pd-btn pd-blue" type="submit"><i class="bi bi-check-circle"></i> Terima Pengajuan</button>
+
+                        <h3>Terima & Tentukan Penempatan</h3>
+
+                        @if($timKerjas->isEmpty() || $pembimbings->isEmpty())
+
+                            <div class="sa-alert sa-alert-error">
+
+                                Master tim kerja atau pembimbing
+                                belum tersedia.
+
+                            </div>
+
+                        @endif
+
+                        <div class="sa-field">
+
+                            <label class="sa-label"
+                                   for="pdTim">
+
+                                Tim Kerja
+                                <span class="sa-required">*</span>
+
+                            </label>
+
+                            <select name="tim_kerja_id"
+                                    id="pdTim"
+                                    class="sa-select"
+                                    required>
+
+                                <option value="">Pilih Tim Kerja</option>
+
+                                @foreach($timKerjas as $tim)
+
+                                    <option value="{{ $tim->id }}"
+                                            data-jobdesk="{{ $tim->jobdesk ?? '' }}"
+                                            @selected(
+                                                (string) old(
+                                                    'tim_kerja_id',
+                                                    $pengajuan->tim_kerja_id
+                                                ) === (string) $tim->id
+                                            )>
+
+                                        {{ $tim->nama }}
+
+                                    </option>
+
+                                @endforeach
+
+                            </select>
+
+                        </div>
+
+                        <div class="sa-field">
+
+                            <label class="sa-label"
+                                   for="pdPembimbing">
+
+                                Pembimbing Lapangan
+                                <span class="sa-required">*</span>
+
+                            </label>
+
+                            <select name="pembimbing_id"
+                                    id="pdPembimbing"
+                                    class="sa-select"
+                                    required>
+
+                                <option value="">Pilih Pembimbing</option>
+
+                                @foreach($pembimbings as $pb)
+
+                                    <option value="{{ $pb->id }}"
+                                            @selected(
+                                                (string) old(
+                                                    'pembimbing_id',
+                                                    $pengajuan->pembimbing_id
+                                                ) === (string) $pb->id
+                                            )>
+
+                                        {{ $pb->nama }}
+
+                                    </option>
+
+                                @endforeach
+
+                            </select>
+
+                            <p class="pd-hint">
+                                Pembimbing dapat dipilih lintas tim.
+                            </p>
+
+                        </div>
+
+                        <div class="sa-field">
+
+                            <label class="sa-label"
+                                   for="pdJobdesk">
+
+                                Jobdesk Magang
+                                <span class="sa-required">*</span>
+
+                            </label>
+
+                            <textarea name="jobdesk"
+                                      id="pdJobdesk"
+                                      class="sa-textarea"
+                                      maxlength="2000"
+                                      required>{{ old('jobdesk', $pengajuan->jobdesk ?: $pengajuan->timKerja?->jobdesk) }}</textarea>
+
+                            <p class="pd-hint">
+
+                                Jobdesk terisi otomatis berdasarkan
+                                tim kerja dan dapat diedit.
+
+                            </p>
+
+                        </div>
+
+                        <button type="submit"
+                                class="sa-btn sa-btn-primary"
+                                style="width:100%"
+                                @disabled(
+                                    !$lengkap
+                                    || $timKerjas->isEmpty()
+                                    || $pembimbings->isEmpty()
+                                )>
+
+                            <i class="bi bi-check-circle"></i>
+                            Terima Pengajuan
+
+                        </button>
+
                     </form>
 
-                    <form method="POST" action="{{ route('admin.pengajuan.tolak', $pengajuan) }}" class="pd-form" id="pd-form-tolak">
+                    {{-- TOLAK PENGAJUAN --}}
+
+                    <form method="POST"
+                          action="{{ route('admin.pengajuan.tolak', $pengajuan) }}"
+                          class="pd-form">
+
                         @csrf
-                        <h2>Tolak Pengajuan</h2>
-                        <label for="pd-catatan">Alasan Penolakan</label>
-                        <textarea id="pd-catatan" name="catatan_admin" minlength="5" maxlength="1000" required placeholder="Jelaskan alasan penolakan kepada mahasiswa">{{ old('catatan_admin') }}</textarea>
-                        <button type="submit" class="pd-btn pd-red"><i class="bi bi-x-circle"></i> Tolak Pengajuan</button>
+
+                        <h3>Tolak Pengajuan</h3>
+
+                        <div class="sa-field">
+
+                            <label class="sa-label"
+                                   for="pdCatatan">
+
+                                Alasan Penolakan
+                                <span class="sa-required">*</span>
+
+                            </label>
+
+                            <textarea name="catatan_admin"
+                                      id="pdCatatan"
+                                      class="sa-textarea"
+                                      minlength="5"
+                                      maxlength="1000"
+                                      required
+                                      placeholder="Tuliskan alasan penolakan...">{{ old('catatan_admin') }}</textarea>
+
+                            <p class="pd-hint">
+                                Alasan penolakan akan terlihat oleh mahasiswa.
+                            </p>
+
+                        </div>
+
+                        <button type="submit"
+                                class="sa-btn sa-btn-danger"
+                                style="width:100%">
+
+                            <i class="bi bi-x-circle"></i>
+                            Tolak Pengajuan
+
+                        </button>
+
                     </form>
+
+                @elseif($pengajuan->status === 'perlu_revisi')
+
+                    <div class="sa-alert sa-alert-info"
+                         style="margin-top:18px">
+
+                        Pengajuan berstatus perlu revisi.
+                        Belum dapat diberikan keputusan penerimaan.
+
+                    </div>
+
                 @endif
+
             </section>
 
+            {{-- INFORMASI PENEMPATAN --}}
+
             @if($pengajuan->status === 'diterima')
-                <section class="pd-card">
-                    <h2><i class="bi bi-diagram-3"></i> Informasi Penempatan</h2>
-                    <div class="pd-fields">
-                        <div class="pd-field"><small>Divisi / Bagian</small><strong>{{ $namaDivisi ?: '—' }}</strong></div>
-                        <div class="pd-field"><small>Tim Kerja</small><strong>{{ $namaTimKerja ?: 'Belum ditentukan' }}</strong></div>
-                        <div class="pd-field"><small>Pembimbing Lapangan</small><strong>{{ $namaPembimbing ?: '—' }}</strong></div>
+
+                <section class="sa-panel">
+
+                    <div class="sa-panel-head">
+
+                        <h2>
+                            <i class="bi bi-diagram-3"></i>
+                            Informasi Penempatan
+                        </h2>
+
                     </div>
+
+                    <div class="pd-fields">
+
+                        <div class="pd-field">
+
+                            <small>Tim Kerja</small>
+
+                            <strong>
+                                {{ $pengajuan->timKerja?->nama ?: 'Belum ditentukan' }}
+                            </strong>
+
+                        </div>
+
+                        <div class="pd-field">
+
+                            <small>Pembimbing Lapangan</small>
+
+                            <strong>
+                                {{ $pengajuan->pembimbingRef?->nama
+                                    ?: ($pengajuan->pembimbing ?: 'Belum ditentukan') }}
+                            </strong>
+
+                        </div>
+
+                        <div class="pd-field">
+
+                            <small>Status Pelaksanaan</small>
+
+                            <strong>
+                                {{ $pelaksanaanLabels[$pengajuan->status_pelaksanaan] ?? '—' }}
+                            </strong>
+
+                        </div>
+
+                    </div>
+
                     <hr class="pd-separator">
-                    <span class="pd-label">Jobdesk</span>
+
+                    <div class="sa-label">
+                        Jobdesk Magang
+                    </div>
+
                     <div class="pd-note">{{ $pengajuan->jobdesk ?: '—' }}</div>
+
+                    <div style="margin-top:18px">
+
+                        <a href="{{ route('admin.penempatan.index', ['q' => $nama]) }}"
+                           class="sa-btn sa-btn-primary">
+
+                            <i class="bi bi-geo-alt"></i>
+                            Lihat Penempatan
+
+                        </a>
+
+                    </div>
+
                 </section>
+
             @endif
+
         </div>
+
     </div>
+
+    {{-- NOTIFIKASI COPY --}}
+
+    <div id="pdToast"
+         class="pd-toast sa-alert sa-alert-success"
+         role="status"
+         aria-live="polite"
+         hidden>
+    </div>
+
 </div>
 
 <script>
 (function () {
-    const divisi = document.getElementById('pd-divisi');
-    const pembimbing = document.getElementById('pd-pembimbing');
-    const jobdesk = document.getElementById('pd-jobdesk');
-    if (divisi && pembimbing && jobdesk) {
-        function update(fillJobdesk) {
-            const selected = divisi.options[divisi.selectedIndex];
-            if (fillJobdesk) jobdesk.value = selected?.dataset.jobdesk || '';
-            [...pembimbing.options].forEach(opt => {
-                if (!opt.value) return;
-                opt.hidden = !!(divisi.value && opt.dataset.divisi && opt.dataset.divisi !== divisi.value);
-            });
-            if (pembimbing.selectedOptions[0]?.hidden) pembimbing.value = '';
-        }
-        divisi.addEventListener('change', () => update(true));
-        update(false);
+
+    'use strict';
+
+    const tim = document.getElementById('pdTim');
+    const jobdesk = document.getElementById('pdJobdesk');
+
+    if (tim && jobdesk) {
+
+        tim.addEventListener('change', () => {
+
+            jobdesk.value =
+                tim.selectedOptions[0]?.dataset.jobdesk
+                || '';
+
+        });
+
     }
+
+    let toastTimer = null;
+
+    function tampilkanToast(message, success = true) {
+
+        const toast = document.getElementById('pdToast');
+
+        if (!toast) return;
+
+        clearTimeout(toastTimer);
+
+        toast.textContent = message;
+
+        toast.classList.toggle(
+            'sa-alert-success',
+            success
+        );
+
+        toast.classList.toggle(
+            'sa-alert-error',
+            !success
+        );
+
+        toast.hidden = false;
+
+        toastTimer = setTimeout(() => {
+
+            toast.hidden = true;
+
+        }, 3000);
+    }
+
+    async function salinText(value) {
+
+        if (navigator.clipboard && window.isSecureContext) {
+
+            try {
+
+                await navigator.clipboard.writeText(value);
+
+                return true;
+
+            } catch (_) {}
+
+        }
+
+        const previousFocus = document.activeElement;
+
+        const input = document.createElement('textarea');
+
+        input.value = value;
+        input.setAttribute('readonly', '');
+        input.style.position = 'fixed';
+        input.style.left = '-9999px';
+
+        document.body.appendChild(input);
+
+        input.select();
+        input.setSelectionRange(0, value.length);
+
+        let berhasil = false;
+
+        try {
+
+            berhasil = document.execCommand('copy');
+
+        } catch (_) {
+
+            berhasil = false;
+
+        } finally {
+
+            input.remove();
+            previousFocus?.focus();
+
+        }
+
+        return berhasil;
+    }
+
+    document.querySelectorAll('[data-pd-copy]')
+        .forEach(button => {
+
+            button.addEventListener('click', async () => {
+
+                const value = button.dataset.pdCopy;
+
+                if (!value) return;
+
+                const berhasil = await salinText(value);
+
+                tampilkanToast(
+                    berhasil
+                        ? 'Link Google Drive berhasil disalin.'
+                        : 'Gagal menyalin. Silakan salin secara manual.',
+                    berhasil
+                );
+
+            });
+
+        });
+
 })();
 </script>
+
 @endsection

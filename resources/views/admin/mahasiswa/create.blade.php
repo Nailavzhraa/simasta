@@ -1,233 +1,622 @@
+
 @extends('layouts.admin')
 
 @section('title', 'Tambah Mahasiswa - SIMASTA')
 @section('page-title', 'Tambah Mahasiswa')
-@section('user-role', 'Admin')
-@section('user-avatar', 'A')
 
 @section('content')
 
 <style>
-    .em-wrap { max-width: 880px; }
 
-    .em-head { margin-bottom: 24px; }
-    .em-head h2 { margin: 0 0 6px; font-size: 1.35rem; line-height: 1.3; }
-    .em-head p  { margin: 0; color: #64748b; font-size: .95rem; }
+    /* =====================================================
+       FORM MAHASISWA - SIMASTA ADMIN
+    ===================================================== */
 
-    .em-alert {
-        margin-bottom: 24px;
-        padding: 14px 16px;
-        border: 1px solid #fecaca;
-        border-left: 4px solid #dc2626;
-        border-radius: 8px;
-        background: #fef2f2;
-        color: #991b1b;
-        font-size: .9rem;
-    }
-    .em-alert ul { margin: 8px 0 0; padding-left: 18px; }
-
-    .em-section { padding: 22px 0; border-top: 1px solid #e2e8f0; }
-    .em-section:first-of-type { border-top: 0; padding-top: 0; }
-    .em-section-title { margin: 0 0 2px; font-size: 1rem; font-weight: 600; color: #0f172a; }
-    .em-section-desc  { margin: 0 0 16px; font-size: .85rem; color: #64748b; }
-
-    .em-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 20px; }
-    .em-full { grid-column: 1 / -1; }
-
-    .em-field label {
-        display: block;
-        margin-bottom: 6px;
-        font-size: .875rem;
-        font-weight: 500;
-        color: #1e293b;
-    }
-    .em-field .req { color: #dc2626; margin-left: 2px; }
-
-    .em-field input,
-    .em-field textarea {
+    .mf-wrap {
         width: 100%;
-        box-sizing: border-box;
-        padding: 10px 12px;
-        border: 1px solid #cbd5e1;
-        border-radius: 8px;
-        background: #fff;
-        font: inherit;
-        font-size: .95rem;
-        color: #0f172a;
-        transition: border-color .15s, box-shadow .15s;
+        max-width: 100%;
     }
-    .em-field textarea { min-height: 96px; resize: vertical; line-height: 1.5; }
-    .em-field input::placeholder,
-    .em-field textarea::placeholder { color: #94a3b8; }
-    .em-field input:hover,
-    .em-field textarea:hover { border-color: #94a3b8; }
-    .em-field input:focus,
-    .em-field textarea:focus {
-        outline: none;
-        border-color: #2563eb;
-        box-shadow: 0 0 0 3px rgba(37, 99, 235, .18);
-    }
-    .em-field.has-error input,
-    .em-field.has-error textarea { border-color: #dc2626; }
-    .em-error { margin-top: 5px; font-size: .8rem; color: #dc2626; }
 
-    .em-actions {
+    .mf-panel {
+        padding: 26px;
+    }
+
+    /* =====================================================
+       BAGIAN FORM
+    ===================================================== */
+
+    .mf-section {
+        padding: 24px 0;
+        border-bottom: 1px solid var(--sa-border);
+    }
+
+    .mf-section:first-child {
+        padding-top: 0;
+    }
+
+    .mf-section:last-of-type {
+        border-bottom: 0;
+    }
+
+    .mf-section-head {
+        margin-bottom: 20px;
+    }
+
+    .mf-section-title {
         display: flex;
-        justify-content: flex-end;
-        gap: 10px;
-        margin-top: 8px;
-        padding-top: 20px;
-        border-top: 1px solid #e2e8f0;
-    }
-    .em-btn {
-        display: inline-flex;
         align-items: center;
-        justify-content: center;
-        height: 40px;
-        padding: 0 20px;
-        border: 1px solid transparent;
-        border-radius: 8px;
-        font: inherit;
-        font-size: .9rem;
-        font-weight: 500;
-        line-height: 1;
-        text-decoration: none;
-        white-space: nowrap;
-        cursor: pointer;
-        transition: background-color .15s, border-color .15s;
+        gap: 9px;
+
+        margin: 0 0 6px;
+
+        color: var(--sa-heading);
+
+        font-size: 17px;
+        font-weight: 700;
+        line-height: 1.4;
     }
-    .em-btn:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
 
-    .em-btn-primary { background: #2563eb; color: #fff; }
-    .em-btn-primary:hover { background: #1d4ed8; }
-
-    .em-btn-ghost { background: #fff; border-color: #cbd5e1; color: #334155; }
-    .em-btn-ghost:hover { background: #f1f5f9; border-color: #94a3b8; }
-
-    @media (max-width: 640px) {
-        .em-grid { grid-template-columns: 1fr; }
-        .em-actions { flex-direction: column-reverse; }
-        .em-btn { width: 100%; }
+    .mf-section-title i {
+        color: var(--sa-primary);
+        font-size: 17px;
     }
+
+    .mf-section-desc {
+        margin: 0;
+
+        color: var(--sa-muted);
+
+        font-size: 12px;
+        line-height: 1.6;
+    }
+
+    /* =====================================================
+       FORM SATU KOLOM
+    ===================================================== */
+
+    .mf-grid {
+        display: grid;
+
+        grid-template-columns: minmax(0, 1fr);
+
+        gap: 18px;
+    }
+
+    .mf-field {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .mf-field .sa-label {
+        margin-bottom: 8px;
+
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .mf-field .sa-input {
+        width: 100%;
+        min-height: 43px;
+
+        font-size: 13px;
+
+        padding: 11px 13px;
+
+        border-radius: 9px;
+    }
+
+    .mf-field .sa-input::placeholder {
+        color: #94a3b8;
+    }
+
+    /* =====================================================
+       VALIDASI INPUT
+    ===================================================== */
+
+    .mf-error {
+        color: var(--sa-danger);
+
+        font-size: 11px;
+        line-height: 1.5;
+
+        margin-top: 6px;
+    }
+
+    .mf-invalid {
+        border-color: var(--sa-danger);
+    }
+
+    .mf-invalid:focus {
+        border-color: var(--sa-danger);
+
+        box-shadow:
+            0 0 0 3px rgba(220, 38, 38, .08);
+    }
+
+    /* =====================================================
+       FOOTER FORM
+    ===================================================== */
+
+    .mf-footer {
+        display: flex;
+
+        align-items: center;
+        justify-content: space-between;
+
+        flex-wrap: wrap;
+
+        gap: 15px;
+
+        margin-top: 10px;
+
+        padding-top: 20px;
+
+        border-top: 1px solid var(--sa-border);
+    }
+
+    .mf-footer-note {
+        color: var(--sa-muted);
+
+        font-size: 11px;
+        line-height: 1.6;
+    }
+
+    .mf-actions {
+        display: flex;
+
+        align-items: center;
+        justify-content: flex-end;
+
+        gap: 10px;
+
+        flex-wrap: wrap;
+    }
+
+    .mf-actions .sa-btn {
+        min-height: 40px;
+    }
+
+    /* =====================================================
+       RESPONSIVE
+    ===================================================== */
+
+    @media (max-width: 650px) {
+
+        .mf-panel {
+            padding: 18px;
+        }
+
+        .mf-section {
+            padding: 20px 0;
+        }
+
+        .mf-section-title {
+            font-size: 16px;
+        }
+
+        .mf-grid {
+            gap: 15px;
+        }
+
+        .mf-footer {
+            align-items: stretch;
+            flex-direction: column;
+        }
+
+        .mf-actions {
+            width: 100%;
+        }
+
+        .mf-actions .sa-btn {
+            flex: 1;
+        }
+    }
+
 </style>
 
-<div class="card em-wrap">
+@php
 
-    <div class="em-head">
-        <h2>Tambah mahasiswa</h2>
-        <p>Tambahkan data mahasiswa yang akan terdaftar di SIMASTA.</p>
-    </div>
+    /*
+    |--------------------------------------------------------------------------
+    | STRUKTUR FORM MAHASISWA
+    |--------------------------------------------------------------------------
+    */
 
-    @if ($errors->any())
-        <div class="em-alert alert-danger" role="alert">
-            <strong>Data belum dapat disimpan.</strong>
-            <ul>
-                @foreach ($errors->all() as $error)
-                    <li>{{ $error }}</li>
+    $sections = [
+
+        /*
+        |--------------------------------------------------------------------------
+        | IDENTITAS MAHASISWA
+        |--------------------------------------------------------------------------
+        */
+
+        [
+            'title' => 'Identitas Mahasiswa',
+
+            'description' =>
+                'Nama lengkap dan nomor induk mahasiswa.',
+
+            'icon' => 'person-vcard',
+
+            'fields' => [
+
+                [
+                    'name' => 'nama',
+                    'label' => 'Nama Lengkap',
+                    'type' => 'text',
+                    'max' => 255,
+                    'required' => true,
+                    'placeholder' => 'Masukkan nama lengkap',
+                ],
+
+                [
+                    'name' => 'nim',
+                    'label' => 'NIM',
+                    'type' => 'text',
+                    'max' => 50,
+                    'required' => true,
+                    'placeholder' => 'Masukkan NIM',
+                ],
+
+            ],
+        ],
+
+        /*
+        |--------------------------------------------------------------------------
+        | INFORMASI KONTAK
+        |--------------------------------------------------------------------------
+        */
+
+        [
+            'title' => 'Informasi Kontak',
+
+            'description' =>
+                'Kontak mahasiswa yang dapat dihubungi.',
+
+            'icon' => 'telephone',
+
+            'fields' => [
+
+                [
+                    'name' => 'email',
+                    'label' => 'Email',
+                    'type' => 'email',
+                    'max' => 255,
+                    'required' => true,
+                    'placeholder' => 'nama@email.com',
+                ],
+
+                [
+                    'name' => 'no_telepon',
+                    'label' => 'Nomor Telepon',
+                    'type' => 'tel',
+                    'max' => 20,
+                    'required' => false,
+                    'placeholder' => 'Contoh: 081234567890',
+                ],
+
+            ],
+        ],
+
+        /*
+        |--------------------------------------------------------------------------
+        | INFORMASI AKADEMIK
+        |--------------------------------------------------------------------------
+        */
+
+        [
+            'title' => 'Informasi Akademik',
+
+            'description' =>
+                'Perguruan tinggi, program studi, dan angkatan.',
+
+            'icon' => 'mortarboard',
+
+            'fields' => [
+
+                [
+                    'name' => 'perguruan_tinggi',
+                    'label' => 'Perguruan Tinggi',
+                    'type' => 'text',
+                    'max' => 255,
+                    'required' => true,
+                    'placeholder' => 'Masukkan nama perguruan tinggi',
+                ],
+
+                [
+                    'name' => 'program_studi',
+                    'label' => 'Program Studi',
+                    'type' => 'text',
+                    'max' => 255,
+                    'required' => true,
+                    'placeholder' => 'Masukkan program studi',
+                ],
+
+                [
+                    'name' => 'semester',
+                    'label' => 'Semester',
+                    'type' => 'text',
+                    'max' => 20,
+                    'required' => false,
+                    'placeholder' => 'Contoh: 5',
+                    'inputmode' => 'numeric',
+                ],
+
+                [
+                    'name' => 'tahun_angkatan',
+                    'label' => 'Tahun Angkatan',
+                    'type' => 'text',
+                    'max' => 20,
+                    'required' => false,
+                    'placeholder' => 'Contoh: 2024',
+                    'inputmode' => 'numeric',
+                ],
+
+            ],
+        ],
+
+    ];
+
+@endphp
+
+<div class="sa-page">
+
+    {{-- =================================================
+         HEADER HALAMAN
+    ================================================= --}}
+
+    <header class="sa-hero">
+
+        <div>
+
+            <h1>Tambah Mahasiswa</h1>
+
+            <p>
+                Tambahkan data administrasi mahasiswa
+                ke SIMASTA.
+            </p>
+
+        </div>
+
+        <a href="{{ route('admin.mahasiswa.index') }}"
+           class="sa-btn sa-btn-light">
+
+            <i class="bi bi-arrow-left"></i>
+
+            Kembali
+
+        </a>
+
+    </header>
+
+    <div class="mf-wrap">
+
+        {{-- =================================================
+             INFORMASI FORM
+        ================================================= --}}
+
+        <div class="sa-alert sa-alert-info">
+
+            <i class="bi bi-info-circle"></i>
+
+            Form ini hanya menambahkan data administrasi
+            mahasiswa, tanpa membuat akun login atau
+            pengajuan magang otomatis.
+
+        </div>
+
+        {{-- =================================================
+             VALIDASI ERROR
+        ================================================= --}}
+
+        @if($errors->any())
+
+            <div class="sa-alert sa-alert-error"
+                 role="alert">
+
+                <strong>
+                    Data belum dapat disimpan.
+                </strong>
+
+                <ul style="
+                    padding-left:20px;
+                    margin-top:8px;
+                ">
+
+                    @foreach($errors->all() as $error)
+
+                        <li>{{ $error }}</li>
+
+                    @endforeach
+
+                </ul>
+
+            </div>
+
+        @endif
+
+        {{-- =================================================
+             FORM TAMBAH MAHASISWA
+        ================================================= --}}
+
+        <form method="POST"
+
+              action="{{ route('admin.mahasiswa.store') }}">
+
+            @csrf
+
+            {{-- SATU CARD UTAMA --}}
+
+            <section class="sa-panel mf-panel">
+
+                @foreach($sections as $section)
+
+                    {{-- SUBBAGIAN FORM --}}
+
+                    <div class="mf-section">
+
+                        <div class="mf-section-head">
+
+                            <h2 class="mf-section-title">
+
+                                <i class="bi bi-{{ $section['icon'] }}"></i>
+
+                                {{ $section['title'] }}
+
+                            </h2>
+
+                            <p class="mf-section-desc">
+
+                                {{ $section['description'] }}
+
+                            </p>
+
+                        </div>
+
+                        {{-- INPUT SATU KOLOM --}}
+
+                        <div class="mf-grid">
+
+                            @foreach($section['fields'] as $field)
+
+                                @php
+
+                                    $name = $field['name'];
+
+                                    $invalid = $errors->has($name);
+
+                                @endphp
+
+                                <div class="mf-field">
+
+                                    {{-- LABEL INPUT --}}
+
+                                    <label class="sa-label"
+
+                                           for="{{ $name }}">
+
+                                        {{ $field['label'] }}
+
+                                        @if($field['required'])
+
+                                            <span class="sa-required">
+                                                *
+                                            </span>
+
+                                        @endif
+
+                                    </label>
+
+                                    {{-- INPUT --}}
+
+                                    <input
+
+                                        type="{{ $field['type'] }}"
+
+                                        id="{{ $name }}"
+
+                                        name="{{ $name }}"
+
+                                        class="sa-input
+                                            {{ $invalid
+                                                ? 'mf-invalid'
+                                                : '' }}"
+
+                                        value="{{ old($name) }}"
+
+                                        placeholder="{{ $field['placeholder'] }}"
+
+                                        maxlength="{{ $field['max'] }}"
+
+                                        @if(isset($field['inputmode']))
+
+                                            inputmode="{{ $field['inputmode'] }}"
+
+                                        @endif
+
+                                        @if($invalid)
+
+                                            aria-invalid="true"
+
+                                            aria-describedby="error-{{ $name }}"
+
+                                        @endif
+
+                                        @required($field['required'])>
+
+                                    {{-- PESAN ERROR INPUT --}}
+
+                                    @error($name)
+
+                                        <div class="mf-error"
+
+                                             id="error-{{ $name }}">
+
+                                            {{ $message }}
+
+                                        </div>
+
+                                    @enderror
+
+                                </div>
+
+                            @endforeach
+
+                        </div>
+
+                    </div>
+
                 @endforeach
-            </ul>
-        </div>
-    @endif
 
-    <form action="{{ route('admin.mahasiswa.store') }}" method="POST">
-        @csrf
+                {{-- =================================================
+                     FOOTER FORM
+                ================================================= --}}
 
-        {{-- IDENTITAS --}}
-        <div class="em-section">
-            <h3 class="em-section-title">Identitas</h3>
-            <p class="em-section-desc">Nama lengkap dan nomor induk mahasiswa.</p>
+                <div class="mf-footer">
 
-            <div class="em-grid">
-                <div class="em-field em-full @error('nama') has-error @enderror">
-                    <label for="nama">Nama mahasiswa <span class="req">*</span></label>
-                    <input type="text" id="nama" name="nama"
-                        value="{{ old('nama') }}"
-                        placeholder="Masukkan nama mahasiswa" required>
-                    @error('nama') <div class="em-error">{{ $message }}</div> @enderror
+                    <p class="mf-footer-note">
+
+                        Kolom bertanda
+
+                        <span class="sa-required">*</span>
+
+                        wajib diisi.
+
+                    </p>
+
+                    <div class="mf-actions">
+
+                        {{-- TOMBOL BATAL --}}
+
+                        <a href="{{ route('admin.mahasiswa.index') }}"
+
+                           class="sa-btn sa-btn-light">
+
+                            Batal
+
+                        </a>
+
+                        {{-- TOMBOL SIMPAN --}}
+
+                        <button type="submit"
+
+                                class="sa-btn sa-btn-primary">
+
+                            <i class="bi bi-save"></i>
+
+                            Simpan Mahasiswa
+
+                        </button>
+
+                    </div>
+
                 </div>
 
-                <div class="em-field @error('nim') has-error @enderror">
-                    <label for="nim">NIM <span class="req">*</span></label>
-                    <input type="text" id="nim" name="nim" inputmode="numeric"
-                        value="{{ old('nim') }}"
-                        placeholder="Masukkan NIM" required>
-                    @error('nim') <div class="em-error">{{ $message }}</div> @enderror
-                </div>
-            </div>
-        </div>
+            </section>
 
-        {{-- KONTAK --}}
-        <div class="em-section">
-            <h3 class="em-section-title">Kontak</h3>
-            <p class="em-section-desc">Email dan nomor telepon yang bisa dihubungi.</p>
+        </form>
 
-            <div class="em-grid">
-                <div class="em-field @error('email') has-error @enderror">
-                    <label for="email">Email <span class="req">*</span></label>
-                    <input type="email" id="email" name="email"
-                        value="{{ old('email') }}"
-                        placeholder="nama@email.com" required>
-                    @error('email') <div class="em-error">{{ $message }}</div> @enderror
-                </div>
-
-                <div class="em-field @error('no_telepon') has-error @enderror">
-                    <label for="no_telepon">No. telepon</label>
-                    <input type="tel" id="no_telepon" name="no_telepon"
-                        value="{{ old('no_telepon') }}"
-                        placeholder="Contoh: 081234567890">
-                    @error('no_telepon') <div class="em-error">{{ $message }}</div> @enderror
-                </div>
-            </div>
-        </div>
-
-        {{-- AKADEMIK --}}
-        <div class="em-section">
-            <h3 class="em-section-title">Data akademik</h3>
-            <p class="em-section-desc">Asal kampus, program studi, dan angkatan.</p>
-
-            <div class="em-grid">
-                <div class="em-field @error('perguruan_tinggi') has-error @enderror">
-                    <label for="perguruan_tinggi">Perguruan tinggi <span class="req">*</span></label>
-                    <input type="text" id="perguruan_tinggi" name="perguruan_tinggi"
-                        value="{{ old('perguruan_tinggi') }}"
-                        placeholder="Masukkan nama perguruan tinggi" required>
-                    @error('perguruan_tinggi') <div class="em-error">{{ $message }}</div> @enderror
-                </div>
-
-                <div class="em-field @error('program_studi') has-error @enderror">
-                    <label for="program_studi">Program studi <span class="req">*</span></label>
-                    <input type="text" id="program_studi" name="program_studi"
-                        value="{{ old('program_studi') }}"
-                        placeholder="Masukkan program studi" required>
-                    @error('program_studi') <div class="em-error">{{ $message }}</div> @enderror
-                </div>
-
-                <div class="em-field @error('semester') has-error @enderror">
-                    <label for="semester">Semester</label>
-                    <input type="text" id="semester" name="semester" inputmode="numeric"
-                        value="{{ old('semester') }}"
-                        placeholder="Contoh: 5">
-                    @error('semester') <div class="em-error">{{ $message }}</div> @enderror
-                </div>
-
-                <div class="em-field @error('tahun_angkatan') has-error @enderror">
-                    <label for="tahun_angkatan">Tahun angkatan</label>
-                    <input type="text" id="tahun_angkatan" name="tahun_angkatan" inputmode="numeric"
-                        value="{{ old('tahun_angkatan') }}"
-                        placeholder="Contoh: 2024">
-                    @error('tahun_angkatan') <div class="em-error">{{ $message }}</div> @enderror
-                </div>
-            </div>
-        </div>
-
-
-        {{-- TOMBOL --}}
-        <div class="em-actions">
-            <a href="{{ route('admin.mahasiswa.index') }}" class="em-btn em-btn-ghost">Batal</a>
-            <button type="submit" class="em-btn em-btn-primary">Simpan mahasiswa</button>
-        </div>
-
-    </form>
+    </div>
 
 </div>
 

@@ -6,155 +6,443 @@ use App\Http\Controllers\Controller;
 use App\Models\Divisi;
 use App\Models\TimKerja;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class DivisiController extends Controller
 {
+    /**
+     * Halaman utama Tim Kerja.
+     */
     public function index()
     {
-        return view('admin.divisi.index', [
-            'divisis' => Divisi::withCount([
+        $timKerjas = TimKerja::query()
+            ->with([
+                'referensiTerbaru',
+
+                'divisi' => fn ($query) => $query
+                    ->withCount([
+                        'timKerjas',
+                        'pembimbings',
+                        'pengajuans',
+                    ]),
+
+                'pembimbings' => fn ($query) => $query
+                    ->orderBy('nama'),
+
+                'pengajuans' => fn ($query) => $query
+                    ->where('status', 'diterima')
+                    ->with([
+                        'user.mahasiswa',
+                        'pembimbingRef',
+                    ])
+                    ->latest('created_at')
+                    ->orderByDesc('id'),
+            ])
+            ->withCount([
+                'referensiTimKerjas',
                 'pembimbings',
-                'timKerjas',
-            ])->orderBy('nama')->get(),
+                'pengajuans',
 
-            'timKerjas' => TimKerja::with('divisi')
-                ->orderBy('nama')
-                ->get(),
+                'pengajuans as pengajuan_diterima_count' =>
+                    fn ($query) => $query
+                        ->where('status', 'diterima'),
+
+                'pengajuans as magang_aktif_count' =>
+                    fn ($query) => $query
+                        ->where('status', 'diterima')
+                        ->where('status_pelaksanaan', 'berlangsung'),
+
+                'pengajuans as magang_selesai_count' =>
+                    fn ($query) => $query
+                        ->where('status', 'diterima')
+                        ->where('status_pelaksanaan', 'selesai'),
+
+                'pengajuans as magang_belum_mulai_count' =>
+                    fn ($query) => $query
+                        ->where('status', 'diterima')
+                        ->where('status_pelaksanaan', 'belum_mulai'),
+            ])
+            ->orderBy('nama')
+            ->get();
+
+        /*
+        |--------------------------------------------------------------------------
+        | URUTAN TIM KERJA RESMI BPS
+        |--------------------------------------------------------------------------
+        */
+
+        $urutan = [
+            'UMUM' => 1,
+            'PRODUKSI' => 2,
+            'DISTRIBUSI' => 3,
+            'SOSIAL' => 4,
+            'NERWILIS' => 5,
+            'PLS' => 6,
+            'PSS_EPSS' => 7,
+        ];
+
+        $timKerjas = $timKerjas
+            ->sortBy(fn ($tim) =>
+                $urutan[$tim->referensiTerbaru?->kode_tim]
+                ?? 999
+            )
+            ->values();
+
+        /*
+        |--------------------------------------------------------------------------
+        | STATISTIK DAN PERLINDUNGAN TIM KERJA
+        |--------------------------------------------------------------------------
+        */
+
+        foreach ($timKerjas as $tim) {
+
+            // Hitung mahasiswa unik dalam setiap Tim Kerja.
+            $tim->jumlah_mahasiswa = $tim->pengajuans
+                ->pluck('user_id')
+                ->filter()
+                ->unique()
+                ->count();
+
+            // Tim resmi dan tim yang memiliki relasi
+            // tidak diperbolehkan untuk dihapus.
+            $tim->boleh_dihapus =
+                (int) $tim->referensi_tim_kerjas_count === 0
+                && (int) $tim->pembimbings_count === 0
+                && (int) $tim->pengajuans_count === 0
+                && $tim->divisi !== null
+                && (int) $tim->divisi->pembimbings_count === 0
+                && (int) $tim->divisi->pengajuans_count === 0
+                && (int) $tim->divisi->tim_kerjas_count === 1;
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | STATISTIK HALAMAN
+        |--------------------------------------------------------------------------
+        */
+
+        $statistik = [
+
+            'tim_kerja' => $timKerjas->count(),
+
+            'ketua' => $timKerjas
+                ->filter(fn ($tim) =>
+                    filled($tim->referensiTerbaru?->ketua_nama)
+                )
+                ->count(),
+
+            'pembimbing' => $timKerjas
+                ->sum('pembimbings_count'),
+
+            'mahasiswa' => $timKerjas
+                ->flatMap(fn ($tim) =>
+                    $tim->pengajuans->pluck('user_id')
+                )
+                ->filter()
+                ->unique()
+                ->count(),
+
+            'pengajuan' => $timKerjas
+                ->sum('pengajuan_diterima_count'),
+
+            'belum_mulai' => $timKerjas
+                ->sum('magang_belum_mulai_count'),
+
+            'aktif' => $timKerjas
+                ->sum('magang_aktif_count'),
+
+            'selesai' => $timKerjas
+                ->sum('magang_selesai_count'),
+
+        ];
+
+        return view('admin.divisi.index', [
+            'timKerjas' => $timKerjas,
+            'statistik' => $statistik,
         ]);
     }
 
-    public function simpanDivisi(Request $request)
-    {
-        $data = $request->validate([
-            'nama' => [
-                'required', 'string', 'max:150',
-                Rule::unique('divisis', 'nama'),
-            ],
-            'jobdesk' => 'nullable|string|max:2000',
-        ], [
-            'nama.required' => 'Nama divisi wajib diisi.',
-            'nama.unique' => 'Nama divisi sudah ada.',
-        ]);
+    /**
+     * Validasi data Tim Kerja.
+     */
+    private function validasi(
+        Request $request,
+        ?TimKerja $timKerja = null
+    ): array {
 
-        Divisi::create($data);
+        if (is_string($request->input('nama'))) {
 
-        return redirect()->route('admin.divisi.index', [
-            'tab' => 'divisi',
-        ])->with('success', 'Divisi berhasil ditambahkan.');
-    }
+            $request->merge([
+                'nama' => trim($request->input('nama')),
+            ]);
+        }
 
-    public function updateDivisi(Request $request, Divisi $divisi)
-    {
-        $data = $request->validate([
+        $uniqueTim = Rule::unique(
+            'tim_kerjas',
+            'nama'
+        );
+
+        $uniqueDivisi = Rule::unique(
+            'divisis',
+            'nama'
+        );
+
+        if ($timKerja) {
+
+            $uniqueTim->ignore($timKerja->id);
+
+            $uniqueDivisi->ignore(
+                $timKerja->divisi_id
+            );
+        }
+
+        return $request->validate([
+
             'nama' => [
                 'required',
                 'string',
                 'max:150',
-                Rule::unique('divisis', 'nama')->ignore($divisi->id),
+                $uniqueTim,
+                $uniqueDivisi,
             ],
-            'jobdesk' => 'nullable|string|max:2000',
+
+            'jobdesk' => [
+                'nullable',
+                'string',
+                'max:2000',
+            ],
+
+            'deskripsi' => [
+                'nullable',
+                'string',
+                'max:2000',
+            ],
+
         ], [
-            'nama.required' => 'Nama divisi wajib diisi.',
-            'nama.unique' => 'Nama divisi sudah ada.',
+
+            'nama.required' =>
+                'Nama Tim Kerja wajib diisi.',
+
+            'nama.unique' =>
+                'Nama Tim Kerja sudah terdaftar.',
+
+            'nama.max' =>
+                'Nama Tim Kerja maksimal 150 karakter.',
+
+            'jobdesk.max' =>
+                'Tugas dan fungsi tim maksimal 2000 karakter.',
+
+            'deskripsi.max' =>
+                'Template jobdesk mahasiswa maksimal 2000 karakter.',
+
         ]);
-
-        $divisi->update($data);
-
-        return redirect()->route('admin.divisi.index', [
-            'tab' => 'divisi',
-        ])->with('success', 'Divisi berhasil diperbarui.');
     }
 
-    public function hapusDivisi(Divisi $divisi)
-    {
-        if ($divisi->pembimbings()->exists()) {
-            return back()->with(
-                'error',
-                'Divisi tidak dapat dihapus karena masih memiliki pembimbing.'
-            );
-        }
-
-        if ($divisi->timKerjas()->exists()) {
-            return back()->with(
-                'error',
-                'Divisi tidak dapat dihapus karena masih memiliki tim kerja.'
-            );
-        }
-
-        if ($divisi->pengajuans()->exists()) {
-            return back()->with(
-                'error',
-                'Divisi tidak dapat dihapus karena masih digunakan dalam pengajuan magang.'
-            );
-        }
-
-        $divisi->delete();
-
-        return redirect()->route('admin.divisi.index', [
-            'tab' => 'divisi',
-        ])->with('success', 'Divisi berhasil dihapus.');
-    }
-
+    /**
+     * Tambah Tim Kerja baru.
+     */
     public function simpanTimKerja(Request $request)
     {
-        $data = $request->validate([
-            'divisi_id' => 'required|exists:divisis,id',
-            'nama' => [
-                'required',
-                'string',
-                'max:150',
-                Rule::unique('tim_kerjas', 'nama')
-                    ->where('divisi_id', $request->input('divisi_id')),
-            ],
-            'deskripsi' => 'nullable|string|max:2000',
-        ], [
-            'divisi_id.required' => 'Pilih divisi terlebih dahulu.',
-            'divisi_id.exists' => 'Divisi tidak ditemukan.',
-            'nama.required' => 'Nama tim kerja wajib diisi.',
-            'nama.unique' => 'Tim kerja sudah ada pada divisi tersebut.',
-        ]);
+        $data = $this->validasi($request);
 
-        TimKerja::create($data);
+        DB::transaction(function () use ($data) {
 
-        return redirect()->route('admin.divisi.index', [
-            'tab' => 'tim',
-        ])->with('success', 'Tim kerja berhasil ditambahkan.');
+            // Kompatibilitas sistem lama.
+            $divisi = Divisi::create([
+
+                'nama' => $data['nama'],
+
+                'jobdesk' =>
+                    $data['jobdesk'] ?? null,
+
+            ]);
+
+            TimKerja::create([
+
+                'divisi_id' => $divisi->id,
+
+                'nama' => $data['nama'],
+
+                'jobdesk' =>
+                    $data['jobdesk'] ?? null,
+
+                'deskripsi' =>
+                    $data['deskripsi'] ?? null,
+
+            ]);
+
+        });
+
+        return redirect()
+            ->route('admin.tim-kerja.index')
+            ->with(
+                'success',
+                'Tim Kerja berhasil ditambahkan.'
+            );
     }
 
-    public function updateTimKerja(Request $request, TimKerja $timKerja)
-    {
-        $data = $request->validate([
-            'divisi_id' => 'required|exists:divisis,id',
-            'nama' => [
-                'required',
-                'string',
-                'max:150',
-                Rule::unique('tim_kerjas', 'nama')
-                    ->where('divisi_id', $request->input('divisi_id'))
-                    ->ignore($timKerja->id),
-            ],
-            'deskripsi' => 'nullable|string|max:2000',
-        ], [
-            'divisi_id.required' => 'Pilih divisi terlebih dahulu.',
-            'divisi_id.exists' => 'Divisi tidak ditemukan.',
-            'nama.required' => 'Nama tim kerja wajib diisi.',
-            'nama.unique' => 'Tim kerja sudah ada pada divisi tersebut.',
-        ]);
+    /**
+     * Perbarui Tim Kerja.
+     */
+    public function updateTimKerja(
+        Request $request,
+        TimKerja $timKerja
+    ) {
 
-        $timKerja->update($data);
+        $data = $this->validasi(
+            $request,
+            $timKerja
+        );
 
-        return redirect()->route('admin.divisi.index', [
-            'tab' => 'tim',
-        ])->with('success', 'Tim kerja berhasil diperbarui.');
+        DB::transaction(function () use (
+            $data,
+            $timKerja
+        ) {
+
+            $tim = TimKerja::query()
+                ->lockForUpdate()
+                ->findOrFail($timKerja->id);
+
+            $divisi = Divisi::query()
+                ->lockForUpdate()
+                ->findOrFail($tim->divisi_id);
+
+            /*
+            |--------------------------------------------------------------------------
+            | LINDUNGI NAMA TIM RESMI
+            |--------------------------------------------------------------------------
+            */
+
+            if (
+                $tim->referensiTimKerjas()->exists()
+                && $tim->nama !== $data['nama']
+            ) {
+
+                throw ValidationException::withMessages([
+
+                    'nama' =>
+                        'Nama Tim Kerja yang memiliki referensi '
+                        .'SK tidak dapat diubah melalui formulir ini.',
+
+                ]);
+            }
+
+            /*
+            |--------------------------------------------------------------------------
+            | PERIKSA RELASI DIVISI LAMA
+            |--------------------------------------------------------------------------
+            */
+
+            if ($divisi->timKerjas()->count() !== 1) {
+
+                throw ValidationException::withMessages([
+
+                    'nama' =>
+                        'Relasi Tim Kerja belum sesuai. '
+                        .'Hubungi administrator sistem.',
+
+                ]);
+            }
+
+            /*
+            |--------------------------------------------------------------------------
+            | PERBARUI DATA
+            |--------------------------------------------------------------------------
+            */
+
+            $tim->update([
+
+                'nama' => $data['nama'],
+
+                'jobdesk' =>
+                    $data['jobdesk'] ?? null,
+
+                'deskripsi' =>
+                    $data['deskripsi'] ?? null,
+
+            ]);
+
+            // Sinkronisasi data dengan struktur lama.
+            $divisi->update([
+
+                'nama' => $data['nama'],
+
+                'jobdesk' =>
+                    $data['jobdesk'] ?? null,
+
+            ]);
+
+        });
+
+        return redirect()
+            ->route('admin.tim-kerja.index')
+            ->with(
+                'success',
+                'Tim Kerja berhasil diperbarui.'
+            );
     }
 
+    /**
+     * Hapus Tim Kerja yang tidak memiliki relasi.
+     */
     public function hapusTimKerja(TimKerja $timKerja)
     {
-        $timKerja->delete();
+        $berhasil = DB::transaction(
+            function () use ($timKerja) {
 
-        return redirect()->route('admin.divisi.index', [
-            'tab' => 'tim',
-        ])->with('success', 'Tim kerja berhasil dihapus.');
+                $tim = TimKerja::query()
+                    ->lockForUpdate()
+                    ->findOrFail($timKerja->id);
+
+                $divisi = Divisi::query()
+                    ->lockForUpdate()
+                    ->findOrFail($tim->divisi_id);
+
+                /*
+                |--------------------------------------------------------------------------
+                | PERLINDUNGAN REFERENSI DAN RIWAYAT
+                |--------------------------------------------------------------------------
+                */
+
+                if (
+                    $tim->referensiTimKerjas()->exists()
+                    || $tim->pembimbings()->exists()
+                    || $tim->pengajuans()->exists()
+                    || $divisi->pembimbings()->exists()
+                    || $divisi->pengajuans()->exists()
+                    || $divisi->timKerjas()->count() !== 1
+                ) {
+
+                    return false;
+                }
+
+                $tim->delete();
+
+                $divisi->delete();
+
+                return true;
+            }
+        );
+
+        if (!$berhasil) {
+
+            return redirect()
+                ->route('admin.tim-kerja.index')
+                ->with(
+                    'error',
+                    'Tim Kerja tidak dapat dihapus karena '
+                    .'memiliki referensi SK atau masih digunakan '
+                    .'oleh data lain.'
+                );
+        }
+
+        return redirect()
+            ->route('admin.tim-kerja.index')
+            ->with(
+                'success',
+                'Tim Kerja berhasil dihapus.'
+            );
     }
 }

@@ -166,7 +166,7 @@ class OtpController extends Controller
         return redirect()->route('otp.show')
             ->with(
                 'success',
-                'Kode OTP baru berhasil dibuat. Gunakan kode terbaru.'
+                'Kode OTP baru telah dikirim ke email Anda. Gunakan kode terbaru.'
             );
     }
 }

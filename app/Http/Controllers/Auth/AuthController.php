@@ -127,14 +127,22 @@ class AuthController extends Controller
 
         session(['otp_user_id' => $user->id]);
 
-        OtpService::send($user);
+        try {
+            OtpService::send($user);
+        } catch (\Throwable $e) {
+            report($e);
+
+            return redirect()->route('otp.show')->withErrors([
+                'code' => 'Akun sudah dibuat, tetapi email verifikasi belum berhasil dikirim. Silakan gunakan Kirim Ulang Kode beberapa saat lagi.',
+            ]);
+        }
 
         return redirect()
             ->route('otp.show')
             ->with(
                 'success',
-                'Kode OTP verifikasi telah dibuat. '
-                . 'Silakan periksa email atau log pengujian.'
+                'Kode OTP verifikasi telah dikirim. '
+                . 'Silakan periksa kotak masuk atau folder spam email Anda.'
             );
     }
 
@@ -183,14 +191,22 @@ class AuthController extends Controller
 
             session(['otp_user_id' => $user->id]);
 
-            OtpService::send($user);
+            try {
+                OtpService::send($user);
+            } catch (\Throwable $e) {
+                report($e);
+
+                return redirect()->route('otp.show')->withErrors([
+                    'code' => 'Email verifikasi belum berhasil dikirim. Silakan gunakan Kirim Ulang Kode beberapa saat lagi.',
+                ]);
+            }
 
             return redirect()
                 ->route('otp.show')
                 ->with(
                     'success',
                     'Email belum diverifikasi. '
-                    . 'Kode OTP baru telah dibuat.'
+                    . 'Kode OTP baru telah dikirim ke email Anda.'
                 );
         }
 

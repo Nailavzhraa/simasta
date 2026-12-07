@@ -3,163 +3,333 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Divisi;
 use App\Models\Pembimbing;
 use App\Models\Pengajuan;
+use App\Models\TimKerja;
 use App\Notifications\StatusPengajuanNotification;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 
 class PengajuanController extends Controller
 {
-    /**
-     * Menampilkan daftar pengajuan magang.
-     */
+    private const STATUS_LABELS = [
+        'diproses' => 'Menunggu Verifikasi',
+        'diverifikasi' => 'Diverifikasi',
+        'perlu_revisi' => 'Perlu Revisi',
+        'diterima' => 'Diterima',
+        'ditolak' => 'Ditolak',
+    ];
+
+    private const DOKUMEN = [
+        'cv' => [
+            'judul' => 'Curriculum Vitae (CV)',
+            'link' => 'link_cv',
+            'file' => 'file_cv',
+            'icon' => 'bi-person-vcard',
+        ],
+
+        'surat' => [
+            'judul' => 'Surat Pengantar Magang',
+            'link' => 'link_surat',
+            'file' => 'file_surat',
+            'icon' => 'bi-file-earmark-text',
+        ],
+
+        'proposal' => [
+            'judul' => 'Proposal Magang',
+            'link' => 'link_proposal',
+            'file' => 'file_proposal',
+            'icon' => 'bi-file-earmark-check',
+        ],
+    ];
+
+    /*
+    |--------------------------------------------------------------------------
+    | DAFTAR PENGAJUAN
+    |--------------------------------------------------------------------------
+    */
+
     public function index(Request $request)
     {
+        $filter = $request->validate([
+            'q' => 'nullable|string|max:150',
+            'status' => 'nullable|in:diproses,diverifikasi,perlu_revisi,diterima,ditolak',
+        ]);
+
         $query = Pengajuan::query()
-            ->with('user.mahasiswa')
-            ->latest();
+            ->with([
+                'user.mahasiswa',
+                'timKerja',
+                'pembimbingRef',
+            ])
+            ->latest('created_at')
+            ->orderByDesc('id');
 
         if ($request->filled('status')) {
-            $query->where(
-                'status',
-                $request->input('status')
-            );
+            $query->where('status', $filter['status']);
         }
 
         if ($request->filled('q')) {
-            $q = trim((string) $request->input('q'));
+            $q = trim($filter['q']);
 
             $query->where(function ($builder) use ($q) {
+
                 $builder->whereHas('user', function ($user) use ($q) {
-                    $user->where(
-                        'name',
-                        'like',
-                        "%{$q}%"
-                    )
-                    ->orWhere(
-                        'email',
-                        'like',
-                        "%{$q}%"
-                    )
-                    ->orWhereHas(
-                        'mahasiswa',
-                        function ($mhs) use ($q) {
-                            $mhs->where(
-                                'nim',
-                                'like',
-                                "%{$q}%"
-                            )
-                            ->orWhere(
-                                'perguruan_tinggi',
-                                'like',
-                                "%{$q}%"
-                            );
-                        }
-                    );
+
+                    $user->where('name', 'like', "%{$q}%")
+                        ->orWhere('email', 'like', "%{$q}%")
+                        ->orWhereHas('mahasiswa', function ($mhs) use ($q) {
+
+                            $mhs->where('nama', 'like', "%{$q}%")
+                                ->orWhere('nim', 'like', "%{$q}%")
+                                ->orWhere('perguruan_tinggi', 'like', "%{$q}%")
+                                ->orWhere('program_studi', 'like', "%{$q}%");
+
+                        });
+
                 });
+
             });
         }
 
+        $daftar = $query
+            ->paginate(10)
+            ->withQueryString();
+
+        $jumlahStatus = Pengajuan::query()
+            ->selectRaw('status, COUNT(*) as jumlah')
+            ->groupBy('status')
+            ->pluck('jumlah', 'status');
+
+        $hitung = [
+            'semua' => (int) $jumlahStatus->sum(),
+            'diproses' => (int) $jumlahStatus->get('diproses', 0),
+            'diverifikasi' => (int) $jumlahStatus->get('diverifikasi', 0),
+            'perlu_revisi' => (int) $jumlahStatus->get('perlu_revisi', 0),
+            'diterima' => (int) $jumlahStatus->get('diterima', 0),
+            'ditolak' => (int) $jumlahStatus->get('ditolak', 0),
+        ];
+
+        $dokumenMap = $daftar->getCollection()
+            ->mapWithKeys(fn ($p) => [
+                $p->id => $this->getDokumen($p),
+            ]);
+
         return view('admin.pengajuan.index', [
-            'daftar' => $query
-                ->paginate(10)
-                ->withQueryString(),
-
-            'hitung' => [
-                'semua' => Pengajuan::count(),
-
-                'diproses' => Pengajuan::where(
-                    'status',
-                    'diproses'
-                )->count(),
-
-                'diverifikasi' => Pengajuan::where(
-                    'status',
-                    'diverifikasi'
-                )->count(),
-
-                'perlu_revisi' => Pengajuan::where(
-                    'status',
-                    'perlu_revisi'
-                )->count(),
-
-                'diterima' => Pengajuan::where(
-                    'status',
-                    'diterima'
-                )->count(),
-
-                'ditolak' => Pengajuan::where(
-                    'status',
-                    'ditolak'
-                )->count(),
-            ],
-
-            'divisis' => Divisi::orderBy('nama')->get(),
-
+            'daftar' => $daftar,
+            'hitung' => $hitung,
+            'dokumenMap' => $dokumenMap,
+            'statusLabels' => self::STATUS_LABELS,
+            'timKerjas' => TimKerja::orderBy('nama')->get(),
             'pembimbings' => Pembimbing::orderBy('nama')->get(),
         ]);
     }
 
-    /**
-     * Menampilkan detail pengajuan.
-     */
+    /*
+    |--------------------------------------------------------------------------
+    | DETAIL PENGAJUAN
+    |--------------------------------------------------------------------------
+    */
+
     public function show(Pengajuan $pengajuan)
     {
         $pengajuan->load([
             'user.mahasiswa',
-            'divisi',
             'timKerja',
             'pembimbingRef',
         ]);
 
         return view('admin.pengajuan.show', [
             'pengajuan' => $pengajuan,
-
-            'divisis' => Divisi::orderBy('nama')->get(),
-
+            'dokumen' => $this->getDokumen($pengajuan),
+            'statusLabels' => self::STATUS_LABELS,
+            'timKerjas' => TimKerja::orderBy('nama')->get(),
             'pembimbings' => Pembimbing::orderBy('nama')->get(),
         ]);
     }
 
-    /**
-     * Membuka dokumen pengajuan.
-     *
-     * Dokumen baru menggunakan Google Drive.
-     * Dokumen lama tetap menggunakan PDF lokal.
-     */
+    /*
+    |--------------------------------------------------------------------------
+    | VALIDASI GOOGLE DRIVE
+    |--------------------------------------------------------------------------
+    */
+
+    private function isValidGoogleDocumentUrl(string $url): bool
+    {
+        $url = trim($url);
+
+        if (
+            $url === ''
+            || strlen($url) > 2048
+            || !filter_var($url, FILTER_VALIDATE_URL)
+        ) {
+            return false;
+        }
+
+        $parts = parse_url($url);
+
+        return is_array($parts)
+            && strtolower($parts['scheme'] ?? '') === 'https'
+            && in_array(
+                strtolower($parts['host'] ?? ''),
+                [
+                    'drive.google.com',
+                    'docs.google.com',
+                ],
+                true
+            )
+            && !isset($parts['user'])
+            && !isset($parts['pass'])
+            && !isset($parts['port']);
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | VALIDASI PATH PDF LAMA
+    |--------------------------------------------------------------------------
+    */
+
+    private function isValidArchivePath(
+        Pengajuan $pengajuan,
+        $path
+    ): bool {
+        if (!is_string($path) || $path === '') {
+            return false;
+        }
+
+        $prefix = 'dokumen-magang/'
+            . $pengajuan->user_id
+            . '/';
+
+        if (
+            !str_starts_with($path, $prefix)
+            || strlen($path) <= strlen($prefix)
+            || str_contains($path, '\\')
+            || str_contains($path, "\0")
+        ) {
+            return false;
+        }
+
+        return !in_array(
+            '..',
+            explode('/', $path),
+            true
+        );
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | SUMBER DATA DOKUMEN
+    |--------------------------------------------------------------------------
+    */
+
+    private function getDokumen(Pengajuan $pengajuan): Collection
+    {
+        return collect(self::DOKUMEN)
+            ->map(function ($item, $jenis) use ($pengajuan) {
+
+                $link = trim(
+                    (string) ($pengajuan->{$item['link']} ?? '')
+                );
+
+                $path = $pengajuan->{$item['file']};
+
+                $drive = $this->isValidGoogleDocumentUrl($link);
+
+                $pdf = false;
+
+                if (
+                    $link === ''
+                    && $this->isValidArchivePath($pengajuan, $path)
+                ) {
+                    try {
+                        $pdf = Storage::disk('local')
+                            ->exists($path);
+                    } catch (\Throwable $e) {
+                        report($e);
+                    }
+                }
+
+                return [
+                    'jenis' => $jenis,
+                    'judul' => $item['judul'],
+                    'label' => $item['judul'],
+                    'icon' => $item['icon'],
+
+                    'link' => $drive ? $link : null,
+
+                    'drive' => $drive,
+                    'pdf' => $pdf,
+                    'tersedia' => $drive || $pdf,
+
+                    'status' => match (true) {
+                        $drive => 'Link Google Drive tersedia',
+                        $pdf => 'Dokumen arsip PDF tersedia',
+                        $link !== '' => 'Tautan Google Drive tidak valid',
+                        default => 'Dokumen belum tersedia',
+                    },
+
+                    'informasi' => match (true) {
+                        $drive => $link,
+                        $pdf => 'Dokumen tersimpan di arsip SIMASTA',
+                        $link !== '' => 'Tautan dokumen tidak valid',
+                        default => 'Belum ada link Google Drive',
+                    },
+                ];
+
+            })
+            ->values();
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | WAJIB LENGKAP SEBELUM VERIFIKASI DAN PENERIMAAN
+    |--------------------------------------------------------------------------
+    */
+
+    private function pastikanDokumenLengkap(
+        Pengajuan $pengajuan
+    ): void {
+        $belumLengkap = $this->getDokumen($pengajuan)
+            ->where('tersedia', false)
+            ->pluck('judul');
+
+        if ($belumLengkap->isNotEmpty()) {
+
+            throw ValidationException::withMessages([
+                'dokumen' => 'Pengajuan belum dapat diproses. '
+                    . 'Dokumen belum lengkap atau tidak valid: '
+                    . $belumLengkap->implode(', ')
+                    . '.',
+            ]);
+
+        }
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | BUKA DOKUMEN
+    |--------------------------------------------------------------------------
+    */
+
     public function dokumen(
         Request $request,
         Pengajuan $pengajuan,
         string $jenis
     ) {
-        $kolom = [
-            'cv' => [
-                'link' => 'link_cv',
-                'file' => 'file_cv',
-            ],
-            'surat' => [
-                'link' => 'link_surat',
-                'file' => 'file_surat',
-            ],
-            'proposal' => [
-                'link' => 'link_proposal',
-                'file' => 'file_proposal',
-            ],
-        ][$jenis] ?? null;
+        $kolom = self::DOKUMEN[$jenis] ?? null;
 
         abort_unless($kolom !== null, 404);
 
-        /*
-         * Prioritas: link Google Drive.
-         */
         $link = trim(
             (string) ($pengajuan->{$kolom['link']} ?? '')
         );
 
         if ($link !== '') {
+
             abort_unless(
                 $this->isValidGoogleDocumentUrl($link),
                 403,
@@ -169,9 +339,6 @@ class PengajuanController extends Controller
             return redirect()->away($link);
         }
 
-        /*
-         * Fallback: dokumen PDF lama.
-         */
         $path = $pengajuan->{$kolom['file']};
 
         abort_unless(
@@ -180,32 +347,10 @@ class PengajuanController extends Controller
             'Dokumen belum tersedia.'
         );
 
-        $prefix = 'dokumen-magang/'
-            . $pengajuan->user_id
-            . '/';
-
         abort_unless(
-            str_starts_with($path, $prefix),
+            $this->isValidArchivePath($pengajuan, $path),
             403,
             'Lokasi dokumen tidak diizinkan.'
-        );
-
-        $relativePath = substr(
-            $path,
-            strlen($prefix)
-        );
-
-        abort_unless(
-            $relativePath !== ''
-            && !str_contains($relativePath, '\\')
-            && !in_array(
-                '..',
-                explode('/', $relativePath),
-                true
-            )
-            && !str_contains($relativePath, "\0"),
-            403,
-            'Path dokumen tidak valid.'
         );
 
         $disk = Storage::disk('local');
@@ -221,158 +366,103 @@ class PengajuanController extends Controller
             . $pengajuan->id
             . '.pdf';
 
+        $headers = [
+            'Content-Type' => 'application/pdf',
+            'X-Content-Type-Options' => 'nosniff',
+            'Cache-Control' => 'private, no-store',
+        ];
+
         if ($request->boolean('download')) {
             return $disk->download(
                 $path,
                 $filename,
-                [
-                    'Content-Type' => 'application/pdf',
-                ]
+                $headers
             );
         }
 
         return response()->file(
             $disk->path($path),
-            [
-                'Content-Type' => 'application/pdf',
-
+            array_merge($headers, [
                 'Content-Disposition' =>
-                    'inline; filename="'
-                    . $filename
-                    . '"',
-
-                'X-Content-Type-Options' => 'nosniff',
-
-                'Cache-Control' => 'private, no-store',
-            ]
+                    'inline; filename="' . $filename . '"',
+            ])
         );
     }
 
-    /**
-     * Memeriksa keamanan URL Google Drive.
-     */
-    private function isValidGoogleDocumentUrl(
-        string $url
-    ): bool {
-        if (
-            strlen($url) > 2048
-            || !filter_var(
-                $url,
-                FILTER_VALIDATE_URL
-            )
-        ) {
-            return false;
-        }
+    /*
+    |--------------------------------------------------------------------------
+    | VERIFIKASI PENGAJUAN
+    |--------------------------------------------------------------------------
+    */
 
-        $parts = parse_url($url);
-
-        if ($parts === false) {
-            return false;
-        }
-
-        $scheme = strtolower(
-            $parts['scheme'] ?? ''
-        );
-
-        $host = strtolower(
-            $parts['host'] ?? ''
-        );
-
-        return $scheme === 'https'
-            && in_array(
-                $host,
-                [
-                    'drive.google.com',
-                    'docs.google.com',
-                ],
-                true
-            )
-            && !isset($parts['user'])
-            && !isset($parts['pass'])
-            && !isset($parts['port']);
-    }
-
-    /**
-     * Verifikasi dokumen mahasiswa.
-     *
-     * Status berubah:
-     * diproses -> diverifikasi.
-     */
     public function verifikasi(Pengajuan $pengajuan)
     {
-        $berhasil = DB::transaction(
-            function () use ($pengajuan) {
-                $data = Pengajuan::query()
-                    ->whereKey($pengajuan->id)
-                    ->lockForUpdate()
-                    ->firstOrFail();
+        DB::transaction(function () use ($pengajuan) {
 
-                if ($data->status !== 'diproses') {
-                    return false;
-                }
+            $data = Pengajuan::query()
+                ->lockForUpdate()
+                ->findOrFail($pengajuan->id);
 
-                $data->update([
-                    'status' => 'diverifikasi',
+            if ($data->status !== 'diproses') {
+
+                throw ValidationException::withMessages([
+                    'status' => 'Pengajuan tidak dapat diverifikasi '
+                        . 'karena statusnya sudah berubah.',
                 ]);
 
-                $data->loadMissing([
-                    'divisi',
-                    'pembimbingRef',
-                ]);
+            }
 
-                /*
-                 * Kirim satu notifikasi ke
-                 * mahasiswa pemilik pengajuan.
-                 */
-                $mahasiswa = $data->user;
+            $this->pastikanDokumenLengkap($data);
 
-                if ($mahasiswa) {
-                    $mahasiswa->notify(
-                        new StatusPengajuanNotification(
-                            $data,
-                            'diverifikasi'
-                        )
-                    );
-                }
+            $data->update([
+                'status' => 'diverifikasi',
+            ]);
 
-                return true;
-            },
-            3
-        );
+            $data->loadMissing([
+                'divisi',
+                'timKerja',
+                'pembimbingRef',
+            ]);
 
-        if (!$berhasil) {
-            return back()->with(
-                'error',
-                'Pengajuan ini tidak dapat diverifikasi '
-                . 'karena statusnya sudah berubah.'
-            );
-        }
+            if ($data->user) {
+
+                $data->user->notify(
+                    new StatusPengajuanNotification(
+                        $data,
+                        'diverifikasi'
+                    )
+                );
+
+            }
+
+        }, 3);
 
         return back()->with(
             'success',
-            'Berkas mahasiswa berhasil diverifikasi. '
-            . 'Notifikasi telah disimpan untuk mahasiswa.'
+            'Berkas mahasiswa berhasil diverifikasi.'
         );
     }
 
-    /**
-     * Menerima pengajuan dan menentukan penempatan.
-     *
-     * Status berubah:
-     * diproses/diverifikasi -> diterima.
-     */
+    /*
+    |--------------------------------------------------------------------------
+    | TERIMA PENGAJUAN
+    |--------------------------------------------------------------------------
+    */
+
     public function terima(
         Request $request,
         Pengajuan $pengajuan
     ) {
         $data = $request->validate([
-            'divisi_id' => [
+            'tim_kerja_id' => [
                 'required',
-                'exists:divisis,id',
+                'integer',
+                'exists:tim_kerjas,id',
             ],
 
             'pembimbing_id' => [
                 'required',
+                'integer',
                 'exists:pembimbings,id',
             ],
 
@@ -382,119 +472,122 @@ class PengajuanController extends Controller
                 'max:2000',
             ],
         ], [
-            'divisi_id.required' =>
-                'Divisi penempatan wajib dipilih.',
+            'tim_kerja_id.required' =>
+                'Tim kerja penempatan wajib dipilih.',
+
+            'tim_kerja_id.integer' =>
+                'Pilihan tim kerja tidak valid.',
+
+            'tim_kerja_id.exists' =>
+                'Tim kerja tidak ditemukan.',
 
             'pembimbing_id.required' =>
-                'Pembimbing wajib dipilih.',
+                'Pembimbing lapangan wajib dipilih.',
+
+            'pembimbing_id.integer' =>
+                'Pilihan pembimbing tidak valid.',
+
+            'pembimbing_id.exists' =>
+                'Pembimbing tidak ditemukan.',
 
             'jobdesk.required' =>
-                'Jobdesk wajib diisi.',
+                'Jobdesk mahasiswa wajib diisi.',
+
+            'jobdesk.string' =>
+                'Jobdesk harus berupa teks.',
+
+            'jobdesk.max' =>
+                'Jobdesk maksimal 2000 karakter.',
         ]);
 
-        $divisi = Divisi::findOrFail(
-            $data['divisi_id']
-        );
+        DB::transaction(function () use ($pengajuan, $data) {
 
-        $pembimbing = Pembimbing::findOrFail(
-            $data['pembimbing_id']
-        );
+            $p = Pengajuan::query()
+                ->lockForUpdate()
+                ->findOrFail($pengajuan->id);
 
-        /*
-         * Pembimbing harus sesuai divisi.
-         */
-        if (
-            $pembimbing->divisi_id
-            && (int) $pembimbing->divisi_id
-                !== (int) $divisi->id
-        ) {
-            return back()->with(
-                'error',
-                'Pembimbing tidak berada di divisi '
-                . 'yang dipilih.'
-            );
-        }
-
-        $berhasil = DB::transaction(
-            function () use (
-                $pengajuan,
-                $data,
-                $divisi,
-                $pembimbing
+            if (
+                !in_array(
+                    $p->status,
+                    ['diproses', 'diverifikasi'],
+                    true
+                )
             ) {
-                /*
-                 * Kunci pengajuan untuk mencegah
-                 * persetujuan ganda.
-                 */
-                $pengajuanTerkunci = Pengajuan::query()
-                    ->whereKey($pengajuan->id)
-                    ->lockForUpdate()
-                    ->firstOrFail();
 
-                if (
-                    !in_array(
-                        $pengajuanTerkunci->status,
-                        [
-                            'diproses',
-                            'diverifikasi',
-                        ],
-                        true
+                throw ValidationException::withMessages([
+                    'status' => 'Pengajuan sudah diputuskan '
+                        . 'atau statusnya telah berubah.',
+                ]);
+
+            }
+
+            $this->pastikanDokumenLengkap($p);
+
+            $pembimbing = Pembimbing::query()
+                ->lockForUpdate()
+                ->find($data['pembimbing_id']);
+
+            $timKerja = TimKerja::query()
+                ->lockForUpdate()
+                ->find($data['tim_kerja_id']);
+
+            if (!$timKerja) {
+
+                throw ValidationException::withMessages([
+                    'tim_kerja_id' =>
+                        'Tim kerja sudah tidak tersedia.',
+                ]);
+
+            }
+
+            if (!$pembimbing) {
+
+                throw ValidationException::withMessages([
+                    'pembimbing_id' =>
+                        'Pembimbing sudah tidak tersedia.',
+                ]);
+
+            }
+
+            // Pembimbing diperbolehkan lintas tim.
+            // Keanggotaan asli pembimbing tidak diubah.
+
+            $p->update([
+                'tim_kerja_id' => $timKerja->id,
+                'pembimbing_id' => $pembimbing->id,
+                'jobdesk' => trim($data['jobdesk']),
+
+                // Kompatibilitas modul lama.
+                'divisi_id' => $timKerja->divisi_id,
+                'bidang' => $timKerja->nama,
+                'pembimbing' => $pembimbing->nama,
+
+                'status' => 'diterima',
+                'catatan_admin' => null,
+
+                'status_pelaksanaan' => 'belum_mulai',
+                'tanggal_mulai_aktual' => null,
+                'tanggal_selesai_aktual' => null,
+            ]);
+
+            $p->load([
+                'divisi',
+                'timKerja',
+                'pembimbingRef',
+            ]);
+
+            if ($p->user) {
+
+                $p->user->notify(
+                    new StatusPengajuanNotification(
+                        $p,
+                        'diterima'
                     )
-                ) {
-                    return false;
-                }
+                );
 
-                /*
-                 * Simpan hasil approval Admin.
-                 */
-                $pengajuanTerkunci->update([
-                    'divisi_id' => $divisi->id,
+            }
 
-                    'pembimbing_id' => $pembimbing->id,
-
-                    'jobdesk' => $data['jobdesk'],
-
-                    'bidang' => $divisi->nama,
-
-                    'pembimbing' => $pembimbing->nama,
-
-                    'status' => 'diterima',
-
-                    'catatan_admin' => null,
-                ]);
-
-                $pengajuanTerkunci->load([
-                    'divisi',
-                    'pembimbingRef',
-                ]);
-
-                /*
-                 * Kirim notifikasi penerimaan.
-                 */
-                $mahasiswa = $pengajuanTerkunci->user;
-
-                if ($mahasiswa) {
-                    $mahasiswa->notify(
-                        new StatusPengajuanNotification(
-                            $pengajuanTerkunci,
-                            'diterima'
-                        )
-                    );
-                }
-
-                return true;
-            },
-            3
-        );
-
-        if (!$berhasil) {
-            return back()->with(
-                'error',
-                'Pengajuan ini tidak bisa diterima '
-                . 'karena sudah diputuskan atau '
-                . 'statusnya telah berubah.'
-            );
-        }
+        }, 3);
 
         $nama = $pengajuan->user?->name
             ?? 'Mahasiswa';
@@ -503,17 +596,17 @@ class PengajuanController extends Controller
             ->route('admin.pengajuan.index')
             ->with(
                 'success',
-                "Pengajuan {$nama} berhasil diterima. "
-                . 'Notifikasi telah disimpan untuk mahasiswa.'
+                "Pengajuan {$nama} berhasil diterima "
+                . 'dan data penempatan telah disimpan.'
             );
     }
 
-    /**
-     * Menolak pengajuan disertai alasan.
-     *
-     * Status berubah:
-     * diproses/diverifikasi -> ditolak.
-     */
+    /*
+    |--------------------------------------------------------------------------
+    | TOLAK PENGAJUAN
+    |--------------------------------------------------------------------------
+    */
+
     public function tolak(
         Request $request,
         Pengajuan $pengajuan
@@ -529,74 +622,54 @@ class PengajuanController extends Controller
             'catatan_admin.required' =>
                 'Alasan penolakan wajib diisi.',
 
+            'catatan_admin.string' =>
+                'Alasan penolakan harus berupa teks.',
+
             'catatan_admin.min' =>
                 'Alasan penolakan minimal 5 karakter.',
+
+            'catatan_admin.max' =>
+                'Alasan penolakan maksimal 1000 karakter.',
         ]);
 
-        $berhasil = DB::transaction(
-            function () use (
-                $pengajuan,
-                $data
+        DB::transaction(function () use ($pengajuan, $data) {
+
+            $p = Pengajuan::query()
+                ->lockForUpdate()
+                ->findOrFail($pengajuan->id);
+
+            if (
+                !in_array(
+                    $p->status,
+                    ['diproses', 'diverifikasi'],
+                    true
+                )
             ) {
-                /*
-                 * Kunci baris pengajuan agar
-                 * keputusan tidak diproses ganda.
-                 */
-                $pengajuanTerkunci = Pengajuan::query()
-                    ->whereKey($pengajuan->id)
-                    ->lockForUpdate()
-                    ->firstOrFail();
 
-                if (
-                    !in_array(
-                        $pengajuanTerkunci->status,
-                        [
-                            'diproses',
-                            'diverifikasi',
-                        ],
-                        true
-                    )
-                ) {
-                    return false;
-                }
-
-                /*
-                 * Simpan keputusan dan alasan.
-                 */
-                $pengajuanTerkunci->update([
-                    'status' => 'ditolak',
-
-                    'catatan_admin' =>
-                        $data['catatan_admin'],
+                throw ValidationException::withMessages([
+                    'status' => 'Pengajuan tidak dapat ditolak '
+                        . 'karena statusnya sudah berubah.',
                 ]);
 
-                /*
-                 * Kirim notifikasi penolakan.
-                 */
-                $mahasiswa = $pengajuanTerkunci->user;
+            }
 
-                if ($mahasiswa) {
-                    $mahasiswa->notify(
-                        new StatusPengajuanNotification(
-                            $pengajuanTerkunci,
-                            'ditolak'
-                        )
-                    );
-                }
+            $p->update([
+                'status' => 'ditolak',
+                'catatan_admin' => trim($data['catatan_admin']),
+            ]);
 
-                return true;
-            },
-            3
-        );
+            if ($p->user) {
 
-        if (!$berhasil) {
-            return back()->with(
-                'error',
-                'Pengajuan ini tidak bisa ditolak '
-                . 'karena sudah diputuskan atau '
-                . 'statusnya telah berubah.'
-            );
-        }
+                $p->user->notify(
+                    new StatusPengajuanNotification(
+                        $p,
+                        'ditolak'
+                    )
+                );
+
+            }
+
+        }, 3);
 
         $nama = $pengajuan->user?->name
             ?? 'Mahasiswa';
@@ -605,8 +678,7 @@ class PengajuanController extends Controller
             ->route('admin.pengajuan.index')
             ->with(
                 'success',
-                "Pengajuan {$nama} berhasil ditolak. "
-                . 'Notifikasi telah disimpan untuk mahasiswa.'
+                "Pengajuan {$nama} berhasil ditolak."
             );
     }
 }

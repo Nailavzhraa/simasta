@@ -1,275 +1,79 @@
 
 @extends('layouts.admin')
 
-@section('title', 'Data Pembimbing - SIMASTA')
-@section('page-title', 'Data Pembimbing')
-@section('user-role', 'Admin')
-@section('user-avatar', 'A')
+@section('title', 'Kelola Data Pembimbing - SIMASTA')
+@section('page-title', 'Kelola Data Pembimbing')
 
 @section('content')
 
 @php
-    $stat = $statistik ?? [
-        'total' => $pembimbings->total(),
-        'aktif' => 0,
-        'divisi' => 0,
-        'mahasiswa' => 0,
+
+    $cards = [
+        ['Total Pembimbing', 'total', 'people', 'blue'],
+        ['Sedang Membimbing', 'aktif', 'person-check', 'green'],
+        ['Tim Kerja Terhubung', 'tim_kerja', 'diagram-3', 'orange'],
+        ['Mahasiswa Bimbingan', 'mahasiswa', 'mortarboard', 'purple'],
     ];
 
-    $daftarDivisi = $divisis
-        ?? \App\Models\Divisi::orderBy('nama')->get();
+    $statusLabels = [
+        'belum_mulai' => 'Belum Mulai',
+        'berlangsung' => 'Aktif Magang',
+        'selesai' => 'Selesai Magang',
+    ];
+
+    $statusAktif = request('status', 'semua') ?: 'semua';
+
+    $tanggal = fn ($value) => $value
+        ? \Illuminate\Support\Carbon::parse($value)
+            ->locale('id')
+            ->translatedFormat('d M Y')
+        : '—';
+
+    $inisial = fn ($nama) => collect(
+        preg_split('/\s+/', trim($nama ?: 'P'))
+    )
+        ->filter()
+        ->take(2)
+        ->map(fn ($kata) =>
+            mb_strtoupper(mb_substr($kata, 0, 1))
+        )
+        ->implode('');
+
 @endphp
 
 <style>
-    .pb-page {
-        font-family: Arial, sans-serif;
-        color: #1e293b;
-    }
 
-    .pb-page * {
-        box-sizing: border-box;
-    }
+    /* =========================================
+       DAFTAR PEMBIMBING
+    ========================================= */
 
-    .pb-hero {
-        position: relative;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 20px;
-        padding: 28px;
+    .pb-filter {
         margin-bottom: 20px;
-        background: linear-gradient(
-            115deg,
-            #ffffff 0%,
-            #eef6ff 65%,
-            #eaf8f0 100%
-        );
-        border: 1px solid #dce8f4;
-        border-radius: 16px;
     }
 
-    .pb-eyebrow {
-        color: #1d5fa8;
-        font-size: 11px;
-        font-weight: 700;
-        letter-spacing: .8px;
-        margin-bottom: 10px;
+    .pb-search {
+        flex: 1;
+        min-width: 210px;
     }
 
-    .pb-hero h1 {
-        color: #163f71;
-        font-size: 26px;
-        font-weight: 700;
-        margin: 0 0 9px;
+    .pb-filter .sa-select {
+        width: auto;
+        min-width: 150px;
+        max-width: 280px;
     }
 
-    .pb-hero p {
-        max-width: 600px;
-        margin: 0;
-        color: #64748b;
-        font-size: 13px;
-        line-height: 1.7;
-    }
-
-    .pb-button {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 8px;
-        padding: 10px 16px;
-        border: 1px solid transparent;
-        border-radius: 9px;
-        font-family: inherit;
-        font-size: 12px;
-        font-weight: 700;
-        text-decoration: none;
-        white-space: nowrap;
-        cursor: pointer;
-        transition: .2s ease;
-    }
-
-    .pb-button svg {
-        width: 16px;
-        height: 16px;
-        flex-shrink: 0;
-    }
-
-    .pb-button-primary {
-        background: #2563eb;
-        color: #ffffff;
-    }
-
-    .pb-button-primary:hover {
-        background: #1d4ed8;
-        color: #ffffff;
-    }
-
-    .pb-button-light {
-        background: #ffffff;
-        color: #475569;
-        border-color: #e2e8f0;
-    }
-
-    .pb-button-light:hover {
-        background: #f8fafc;
-    }
-
-    .pb-button-edit {
-        color: #2563eb;
-        background: #eff6ff;
-        border-color: #dbeafe;
-    }
-
-    .pb-button-edit:hover {
-        background: #dbeafe;
-    }
-
-    .pb-button-delete {
-        color: #dc2626;
-        background: #fef2f2;
-        border-color: #fecaca;
-    }
-
-    .pb-button-delete:hover {
-        background: #fee2e2;
-    }
-
-    .pb-alert {
-        padding: 14px 17px;
-        border-radius: 10px;
-        margin-bottom: 18px;
-        font-size: 13px;
-        line-height: 1.6;
-    }
-
-    .pb-alert-success {
-        background: #ecfdf5;
-        border: 1px solid #a7f3d0;
-        color: #047857;
-    }
-
-    .pb-alert-error {
-        background: #fef2f2;
-        border: 1px solid #fecaca;
-        color: #b91c1c;
-    }
-
-    /* STATISTIK */
-
-    .pb-stats {
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 15px;
-        margin-bottom: 22px;
-    }
-
-    .pb-stat-card {
+    .pb-tabs {
         display: flex;
-        align-items: center;
-        gap: 15px;
-        padding: 21px 18px;
-        min-width: 0;
-        background: #ffffff;
-        border: 1px solid #e2e8f0;
-        border-radius: 14px;
-        transition: .2s ease;
-    }
-
-    .pb-stat-card:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 8px 20px rgba(15,23,42,.06);
-    }
-
-    .pb-stat-icon {
-        width: 46px;
-        height: 46px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        flex-shrink: 0;
-        border-radius: 12px;
-    }
-
-    .pb-stat-icon svg {
-        width: 23px;
-        height: 23px;
-        stroke-width: 1.8;
-    }
-
-    .pb-stat-blue {
-        background: #e8f0ff;
-        color: #2563eb;
-    }
-
-    .pb-stat-green {
-        background: #dff8eb;
-        color: #059669;
-    }
-
-    .pb-stat-orange {
-        background: #fff1e1;
-        color: #ea580c;
-    }
-
-    .pb-stat-purple {
-        background: #f0eaff;
-        color: #7c3aed;
-    }
-
-    .pb-stat-label {
-        font-size: 12px;
-        color: #64748b;
-        margin-bottom: 6px;
-    }
-
-    .pb-stat-number {
-        color: #1e293b;
-        font-size: 26px;
-        font-weight: 700;
-        line-height: 1;
-    }
-
-    /* PANEL DAFTAR */
-
-    .pb-panel {
-        background: #ffffff;
-        border: 1px solid #e2e8f0;
-        border-radius: 15px;
-        overflow: hidden;
-    }
-
-    .pb-panel-head {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 15px;
         flex-wrap: wrap;
-        padding: 24px 24px 18px;
+        gap: 8px;
+        margin-bottom: 18px;
     }
 
-    .pb-panel-title {
-        display: flex;
-        align-items: center;
-        gap: 11px;
-    }
-
-    .pb-panel-title > svg {
-        width: 20px;
-        height: 20px;
-        color: #2563eb;
-    }
-
-    .pb-panel-head h2 {
-        color: #163f71;
-        font-size: 17px;
-        margin: 0 0 6px;
-    }
-
-    .pb-panel-head p {
-        color: #94a3b8;
-        font-size: 12px;
-        margin: 0;
+    .pb-tab-active,
+    .pb-tab-active:hover {
+        background: #2563eb;
+        border-color: #2563eb;
+        color: #fff;
     }
 
     .pb-count {
@@ -279,607 +83,1362 @@
         color: #2563eb;
         font-size: 11px;
         font-weight: 700;
-    }
-
-    /* FILTER */
-
-    .pb-filter {
-        display: flex;
-        gap: 10px;
-        flex-wrap: wrap;
-        align-items: center;
-        padding: 0 24px 20px;
-    }
-
-    .pb-search {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        flex: 1;
-        min-width: 200px;
-        height: 41px;
-        padding: 0 13px;
-        border: 1px solid #dbe3ee;
-        border-radius: 9px;
-        background: #f8fafc;
-    }
-
-    .pb-search svg {
-        width: 17px;
-        height: 17px;
-        color: #94a3b8;
-        flex-shrink: 0;
-    }
-
-    .pb-search input {
-        width: 100%;
-        min-width: 0;
-        border: none;
-        outline: none;
-        background: transparent;
-        font-family: inherit;
-        font-size: 12px;
-        color: #334155;
-    }
-
-    .pb-filter select {
-        height: 41px;
-        min-width: 175px;
-        padding: 0 13px;
-        border: 1px solid #dbe3ee;
-        border-radius: 9px;
-        background: #f8fafc;
-        color: #334155;
-        font-family: inherit;
-        font-size: 12px;
-        outline: none;
-    }
-
-    .pb-search:focus-within,
-    .pb-filter select:focus {
-        border-color: #3b82f6;
-        background: #ffffff;
-    }
-
-    /* TABLE */
-
-    .pb-table-wrap {
-        width: 100%;
-        overflow-x: auto;
+        white-space: nowrap;
     }
 
     .pb-table {
-        width: 100%;
-        min-width: 800px;
-        border-collapse: collapse;
+        min-width: 900px;
     }
 
-    .pb-table th {
-        padding: 15px 21px;
-        background: #f8fafc;
-        border-top: 1px solid #e2e8f0;
-        border-bottom: 1px solid #e2e8f0;
-        color: #64748b;
-        font-size: 11px;
-        font-weight: 700;
-        text-align: left;
-        text-transform: uppercase;
-        letter-spacing: .5px;
+    .pb-table .sa-student {
+        min-width: 190px;
     }
 
-    .pb-table td {
-        padding: 18px 21px;
-        color: #475569;
-        font-size: 12px;
-        border-bottom: 1px solid #f1f5f9;
-        vertical-align: middle;
+    .pb-table .sa-table-title {
+        overflow-wrap: anywhere;
     }
 
-    .pb-table tbody tr:hover {
-        background: #f8fbff;
+    .pb-nip {
+        white-space: nowrap;
     }
 
-    .pb-table tbody tr:last-child td {
-        border-bottom: none;
-    }
-
-    .pb-person {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-    }
-
-    .pb-avatar {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 41px;
-        height: 41px;
-        flex-shrink: 0;
-        border-radius: 11px;
-        color: #1d5fa8;
-        background: #e8f0ff;
-        font-size: 13px;
-        font-weight: 700;
-    }
-
-    .pb-name {
-        margin-bottom: 5px;
-        color: #1e293b;
-        font-size: 13px;
-        font-weight: 700;
-    }
-
-    .pb-sub {
-        font-size: 11px;
-        color: #94a3b8;
-    }
-
-    .pb-divisi {
+    .pb-team {
         display: inline-block;
-        padding: 6px 10px;
-        border-radius: 7px;
-        background: #ecfdf5;
+        color: #334155;
+        font-size: 12px;
+        line-height: 1.6;
+    }
+
+    .pb-active {
         color: #047857;
         font-size: 11px;
-        font-weight: 600;
+        margin-top: 5px;
     }
 
-    .pb-divisi-empty {
-        background: #f1f5f9;
+    .pb-inactive {
         color: #64748b;
+        font-size: 11px;
+        margin-top: 5px;
     }
+
+    .pb-student-count {
+        color: #163f71;
+        font-weight: 700;
+        font-size: 15px;
+    }
+
+    /* =========================================
+       TOMBOL AKSI
+    ========================================= */
 
     .pb-actions {
         display: flex;
         align-items: center;
-        justify-content: flex-end;
         gap: 7px;
+        flex-wrap: nowrap;
     }
 
     .pb-actions form {
+        display: inline-flex;
         margin: 0;
     }
 
-    .pb-empty {
-        padding: 45px 20px !important;
-        text-align: center;
-        color: #94a3b8;
+    .pb-action {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+
+        width: 36px;
+        height: 36px;
+
+        min-width: 36px;
+
+        border-radius: 8px;
+        border: 1px solid transparent;
+
+        padding: 0;
+
+        font-size: 14px;
+
+        cursor: pointer;
+        text-decoration: none;
+
+        transition: .2s ease;
     }
 
-    .pb-empty strong {
-        display: block;
-        margin-bottom: 6px;
-        color: #334155;
-        font-size: 14px;
+    .pb-action-view {
+        color: #2563eb;
+        background: #eff6ff;
+        border-color: #dbeafe;
+    }
+
+    .pb-action-edit {
+        color: #475569;
+        background: #f8fafc;
+        border-color: #e2e8f0;
+    }
+
+    .pb-action-delete {
+        color: #dc2626;
+        background: #fef2f2;
+        border-color: #fecaca;
+    }
+
+    .pb-action:hover:not(:disabled) {
+        filter: brightness(.95);
+    }
+
+    .pb-action:disabled {
+        opacity: .45;
+        cursor: not-allowed;
+    }
+
+    /* =========================================
+       PAGINATION
+    ========================================= */
+
+    .pb-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+
+        gap: 12px;
+
+        margin-top: 16px;
+        padding-top: 18px;
+
+        border-top: 1px solid #e2e8f0;
+
+        color: #64748b;
+        font-size: 12px;
     }
 
     .pb-pagination {
-        padding: 18px 24px;
-        border-top: 1px solid #f1f5f9;
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 6px;
     }
 
-    @media(max-width: 1100px) {
-        .pb-stats {
-            grid-template-columns: repeat(2, minmax(0,1fr));
-        }
+    .pb-page-number {
+        display: grid;
+        place-items: center;
+
+        min-width: 34px;
+        min-height: 34px;
+
+        padding: 6px 10px;
+
+        background: #fff;
+        color: #475569;
+
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+
+        font-size: 12px;
+        text-decoration: none;
     }
+
+    .pb-page-number.active {
+        color: #fff;
+        background: #2563eb;
+        border-color: #2563eb;
+    }
+
+    /* =========================================
+       MODAL DETAIL
+    ========================================= */
+
+    .pb-dialog {
+        width: calc(100% - 32px);
+        max-width: 960px;
+        max-height: calc(100vh - 32px);
+
+        margin: auto;
+        padding: 0;
+
+        border: 0;
+        border-radius: 16px;
+
+        background: #fff;
+        color: #334155;
+
+        overflow-y: auto;
+
+        box-shadow:
+            0 22px 65px rgba(15,23,42,.25);
+    }
+
+    .pb-dialog::backdrop {
+        background: rgba(15,23,42,.55);
+    }
+
+    body.pb-dialog-open {
+        overflow: hidden;
+    }
+
+    .pb-dialog-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+
+        gap: 15px;
+
+        padding: 22px 24px;
+
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .pb-dialog-head h2 {
+        color: #163f71;
+        font-size: 19px;
+        margin: 0 0 6px;
+    }
+
+    .pb-dialog-head p {
+        margin: 0;
+        color: #64748b;
+        font-size: 12px;
+    }
+
+    .pb-close {
+        width: 34px;
+        height: 34px;
+        flex-shrink: 0;
+
+        border: 0;
+        border-radius: 8px;
+
+        background: #f1f5f9;
+        color: #64748b;
+
+        font-size: 19px;
+        cursor: pointer;
+    }
+
+    .pb-dialog-body {
+        display: grid;
+        gap: 22px;
+        padding: 24px;
+    }
+
+    .pb-dialog-footer {
+        display: flex;
+        justify-content: flex-end;
+
+        padding: 18px 24px;
+
+        border-top: 1px solid #e2e8f0;
+    }
+
+    /* =========================================
+       PROFIL PEMBIMBING
+    ========================================= */
+
+    .pb-profile {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .pb-profile .sa-avatar {
+        width: 58px;
+        height: 58px;
+        font-size: 20px;
+    }
+
+    .pb-profile-info {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .pb-profile-name {
+        font-size: 17px;
+        font-weight: 700;
+        color: #163f71;
+        margin-bottom: 5px;
+        overflow-wrap: anywhere;
+    }
+
+    .pb-profile-team {
+        color: #64748b;
+        font-size: 12px;
+        line-height: 1.7;
+    }
+
+    .pb-mini-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .pb-mini {
+        padding: 16px 10px;
+
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+
+        text-align: center;
+    }
+
+    .pb-mini strong {
+        display: block;
+        color: #163f71;
+        font-size: 23px;
+        margin-bottom: 5px;
+    }
+
+    .pb-mini small {
+        color: #64748b;
+        font-size: 11px;
+        line-height: 1.6;
+    }
+
+    .pb-section-title {
+        color: #163f71;
+        font-size: 15px;
+        font-weight: 700;
+        margin-bottom: 10px;
+    }
+
+    .pb-section-note {
+        color: #64748b;
+        font-size: 11px;
+        line-height: 1.7;
+        margin-bottom: 15px;
+    }
+
+    .pb-history-table {
+        min-width: 720px;
+    }
+
+    .pb-period {
+        white-space: nowrap;
+        line-height: 1.7;
+    }
+
+    /* =========================================
+       RESPONSIVE
+    ========================================= */
 
     @media(max-width: 650px) {
-        .pb-hero {
-            padding: 20px;
-        }
 
-        .pb-hero h1 {
-            font-size: 22px;
-        }
-
-        .pb-stats {
-            grid-template-columns: 1fr;
-        }
-
-        .pb-filter {
-            flex-direction: column;
-            align-items: stretch;
-        }
-
-        .pb-filter select,
-        .pb-filter .pb-button {
+        .pb-search,
+        .pb-filter .sa-select {
             width: 100%;
+            min-width: 0;
+            max-width: none;
+            flex: none;
+        }
+
+        .pb-mini-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .pb-dialog-head,
+        .pb-dialog-body {
+            padding: 18px;
+        }
+
+        .pb-dialog-footer {
+            padding: 15px 18px;
+        }
+
+        .pb-footer {
+            justify-content: center;
         }
     }
+
+    @media(prefers-reduced-motion: reduce) {
+
+        .pb-action {
+            transition: none;
+        }
+    }
+
 </style>
 
-<div class="pb-page">
+<div class="sa-page">
 
-    <!-- HEADER -->
-    <div class="pb-hero">
+    {{-- HEADER --}}
+
+    <header class="sa-hero">
 
         <div>
 
-            <h1>Data Pembimbing</h1>
+            <h1>Kelola Data Pembimbing</h1>
 
             <p>
-                Kelola pembimbing lapangan, atur divisi,
-                dan pantau penugasan mahasiswa magang
-                di BPS Kota Batu.
+                Kelola pembimbing lapangan dan pantau
+                riwayat bimbingan mahasiswa magang
+                BPS Kota Batu.
             </p>
+
         </div>
 
-        <a
-            href="{{ route('admin.pembimbing.create') }}"
-            class="pb-button pb-button-primary"
-        >
-            <svg xmlns="http://www.w3.org/2000/svg"
-                 viewBox="0 0 24 24"
-                 fill="none"
-                 stroke="currentColor"
-                 stroke-width="2"
-                 stroke-linecap="round"
-                 stroke-linejoin="round">
-                <path d="M12 5v14M5 12h14"/>
-            </svg>
+        <a href="{{ route('admin.pembimbing.create') }}"
+           class="sa-btn sa-btn-primary">
+
+            <i class="bi bi-plus-lg"></i>
+
             Tambah Pembimbing
-        </a>
-    </div>
 
-    <!-- NOTIFIKASI -->
+        </a>
+
+    </header>
+
+    {{-- NOTIFIKASI --}}
+
     @if(session('success'))
-        <div class="pb-alert pb-alert-success">
+
+        <div class="sa-alert sa-alert-success"
+             role="status">
+
+            <i class="bi bi-check-circle"></i>
+
             {{ session('success') }}
+
         </div>
+
     @endif
 
     @if(session('error'))
-        <div class="pb-alert pb-alert-error">
+
+        <div class="sa-alert sa-alert-error"
+             role="alert">
+
+            <i class="bi bi-exclamation-circle"></i>
+
             {{ session('error') }}
+
         </div>
+
     @endif
 
     @if($errors->any())
-        <div class="pb-alert pb-alert-error">
-            {{ $errors->first() }}
+
+        <div class="sa-alert sa-alert-error"
+             role="alert">
+
+            <strong>Periksa kembali data:</strong>
+
+            <ul style="margin:8px 0 0;padding-left:20px">
+
+                @foreach($errors->all() as $error)
+
+                    <li>{{ $error }}</li>
+
+                @endforeach
+
+            </ul>
+
         </div>
+
     @endif
 
-    <!-- STATISTIK -->
-    <div class="pb-stats">
+    {{-- CARD STATISTIK --}}
 
-        <!-- TOTAL -->
-        <div class="pb-stat-card">
-            <div class="pb-stat-icon pb-stat-blue">
-                <svg xmlns="http://www.w3.org/2000/svg"
-                     viewBox="0 0 24 24"
-                     fill="none"
-                     stroke="currentColor"
-                     stroke-linecap="round"
-                     stroke-linejoin="round">
-                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
-                    <circle cx="9" cy="7" r="4"/>
-                    <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
-                </svg>
+    <div class="sa-stats">
+
+        @foreach($cards as [$label, $key, $icon, $color])
+
+            <div class="sa-stat">
+
+                <div class="sa-stat-icon sa-icon-{{ $color }}">
+
+                    <i class="bi bi-{{ $icon }}"></i>
+
+                </div>
+
+                <div class="sa-stat-content">
+
+                    <div class="sa-stat-label">
+
+                        {{ $label }}
+
+                    </div>
+
+                    <div class="sa-stat-value">
+
+                        {{ $statistik[$key] ?? 0 }}
+
+                    </div>
+
+                </div>
+
             </div>
 
-            <div>
-                <div class="pb-stat-label">
-                    Total Pembimbing
-                </div>
-                <div class="pb-stat-number">
-                    {{ $stat['total'] ?? 0 }}
-                </div>
-            </div>
-        </div>
-
-        <!-- AKTIF -->
-        <div class="pb-stat-card">
-            <div class="pb-stat-icon pb-stat-green">
-                <svg xmlns="http://www.w3.org/2000/svg"
-                     viewBox="0 0 24 24"
-                     fill="none"
-                     stroke="currentColor"
-                     stroke-linecap="round"
-                     stroke-linejoin="round">
-                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
-                    <circle cx="9" cy="7" r="4"/>
-                    <path d="m16 11 2 2 4-4"/>
-                </svg>
-            </div>
-
-            <div>
-                <div class="pb-stat-label">
-                    Pembimbing Aktif
-                </div>
-                <div class="pb-stat-number">
-                    {{ $stat['aktif'] ?? 0 }}
-                </div>
-            </div>
-        </div>
-
-        <!-- DIVISI -->
-        <div class="pb-stat-card">
-            <div class="pb-stat-icon pb-stat-orange">
-                <svg xmlns="http://www.w3.org/2000/svg"
-                     viewBox="0 0 24 24"
-                     fill="none"
-                     stroke="currentColor"
-                     stroke-linecap="round"
-                     stroke-linejoin="round">
-                    <rect x="3" y="3" width="18" height="18" rx="2"/>
-                    <path d="M9 21V9h6v12M7 6h.01M17 6h.01"/>
-                </svg>
-            </div>
-
-            <div>
-                <div class="pb-stat-label">
-                    Divisi Terisi
-                </div>
-                <div class="pb-stat-number">
-                    {{ $stat['divisi'] ?? 0 }}
-                </div>
-            </div>
-        </div>
-
-        <!-- MAHASISWA -->
-        <div class="pb-stat-card">
-            <div class="pb-stat-icon pb-stat-purple">
-                <svg xmlns="http://www.w3.org/2000/svg"
-                     viewBox="0 0 24 24"
-                     fill="none"
-                     stroke="currentColor"
-                     stroke-linecap="round"
-                     stroke-linejoin="round">
-                    <path d="m2 10 10-6 10 6-10 6-10-6Z"/>
-                    <path d="M6 12.5V17c3.8 3 8.2 3 12 0v-4.5M22 10v6"/>
-                </svg>
-            </div>
-
-            <div>
-                <div class="pb-stat-label">
-                    Mahasiswa Dibimbing
-                </div>
-                <div class="pb-stat-number">
-                    {{ $stat['mahasiswa'] ?? 0 }}
-                </div>
-            </div>
-        </div>
+        @endforeach
 
     </div>
 
-    <!-- DAFTAR -->
-    <div class="pb-panel">
+    {{-- PANEL DAFTAR --}}
 
-        <div class="pb-panel-head">
-            <div class="pb-panel-title">
+    <section class="sa-panel">
 
-                <svg xmlns="http://www.w3.org/2000/svg"
-                     viewBox="0 0 24 24"
-                     fill="none"
-                     stroke="currentColor"
-                     stroke-width="2"
-                     stroke-linecap="round"
-                     stroke-linejoin="round">
-                    <rect x="3" y="4" width="18" height="16" rx="2"/>
-                    <path d="M7 9h10M7 13h10M7 17h6"/>
-                </svg>
+        <div class="sa-panel-head">
 
-                <div>
-                    <h2>Daftar Pembimbing Lapangan</h2>
-                    <p>
-                        Data pegawai pembimbing
-                        dan divisi penempatan magang.
-                    </p>
-                </div>
+            <div>
+
+                <h2>
+
+                    <i class="bi bi-person-lines-fill"></i>
+
+                    Daftar Pembimbing Lapangan
+
+                </h2>
+
+                <p class="sa-panel-description">
+
+                    Informasi pembimbing dan mahasiswa bimbingan.
+
+                </p>
+
             </div>
 
             <span class="pb-count">
-                {{ $pembimbings->total() }} pembimbing ditemukan
+
+                {{ $pembimbings->total() }} pembimbing
+
             </span>
+
         </div>
 
-        <!-- FILTER -->
-        <form
-            action="{{ route('admin.pembimbing.index') }}"
-            method="GET"
-            class="pb-filter"
-        >
-            <div class="pb-search">
-                <svg xmlns="http://www.w3.org/2000/svg"
-                     viewBox="0 0 24 24"
-                     fill="none"
-                     stroke="currentColor"
-                     stroke-width="2"
-                     stroke-linecap="round"
-                     stroke-linejoin="round">
-                    <circle cx="11" cy="11" r="8"/>
-                    <path d="m21 21-4.35-4.35"/>
-                </svg>
+        {{-- TAB STATUS --}}
 
-                <input
-                    type="search"
-                    name="q"
-                    value="{{ request('q') }}"
-                    placeholder="Cari nama, NIP, atau divisi..."
-                >
+        <div class="pb-tabs">
+
+            @foreach([
+                'semua' => ['Semua', 'total'],
+                'aktif' => ['Sedang Membimbing', 'aktif'],
+                'tidak_aktif' => ['Tidak Sedang Membimbing', 'tidak_aktif'],
+            ] as $key => [$label, $statKey])
+
+                <a href="{{ route('admin.pembimbing.index', [
+                    'status' => $key,
+                    'q' => request('q'),
+                    'tim_kerja_id' => request('tim_kerja_id'),
+                ]) }}"
+
+                   class="sa-btn sa-btn-light sa-btn-small
+                   {{ $statusAktif === $key
+                       ? 'pb-tab-active'
+                       : '' }}"
+
+                   @if($statusAktif === $key)
+                       aria-current="page"
+                   @endif>
+
+                    {{ $label }}
+
+                    ({{ $statistik[$statKey] ?? 0 }})
+
+                </a>
+
+            @endforeach
+
+        </div>
+
+        {{-- PENCARIAN DAN FILTER --}}
+
+        <form action="{{ route('admin.pembimbing.index') }}"
+              method="GET"
+              class="sa-filter pb-filter">
+
+            <div class="pb-search">
+
+                <input type="search"
+                       name="q"
+                       class="sa-input"
+                       maxlength="150"
+                       value="{{ request('q') }}"
+                       placeholder="Cari nama, NIP, atau tim kerja..."
+                       aria-label="Cari pembimbing">
+
             </div>
 
-            <select name="divisi_id">
-                <option value="">Semua Divisi</option>
+            <select name="tim_kerja_id"
+                    class="sa-select"
+                    aria-label="Filter Tim Kerja">
 
-                @foreach($daftarDivisi as $divisi)
-                    <option
-                        value="{{ $divisi->id }}"
+                <option value="">
+
+                    Semua Tim Kerja
+
+                </option>
+
+                @foreach($timKerjas as $tim)
+
+                    <option value="{{ $tim->id }}"
                         @selected(
-                            (string) request('divisi_id')
-                            === (string) $divisi->id
-                        )
-                    >
-                        {{ $divisi->nama }}
+                            (string) request('tim_kerja_id')
+                            === (string) $tim->id
+                        )>
+
+                        {{ $tim->nama }}
+
                     </option>
+
                 @endforeach
 
-                <option
-                    value="tanpa_divisi"
-                    @selected(request('divisi_id') === 'tanpa_divisi')
-                >
-                    Tanpa Divisi
+                <option value="tanpa_tim"
+                    @selected(request('tim_kerja_id') === 'tanpa_tim')>
+
+                    Tanpa Tim Kerja Tetap
+
                 </option>
+
             </select>
 
-            <button
-                type="submit"
-                class="pb-button pb-button-primary"
-            >
-                Cari Data
+            <select name="status"
+                    class="sa-select"
+                    aria-label="Filter status bimbingan">
+
+                <option value="semua"
+                    @selected($statusAktif === 'semua')>
+
+                    Semua Status
+
+                </option>
+
+                <option value="aktif"
+                    @selected($statusAktif === 'aktif')>
+
+                    Sedang Membimbing
+
+                </option>
+
+                <option value="tidak_aktif"
+                    @selected($statusAktif === 'tidak_aktif')>
+
+                    Tidak Sedang Membimbing
+
+                </option>
+
+            </select>
+
+            <button type="submit"
+                    class="sa-btn sa-btn-primary">
+
+                <i class="bi bi-search"></i>
+
+                Cari
+
             </button>
 
-            <a
-                href="{{ route('admin.pembimbing.index') }}"
-                class="pb-button pb-button-light"
-            >
+            <a href="{{ route('admin.pembimbing.index') }}"
+               class="sa-btn sa-btn-light">
+
+                <i class="bi bi-arrow-clockwise"></i>
+
                 Reset
+
             </a>
+
         </form>
 
-        <!-- TABLE -->
-        <div class="pb-table-wrap">
-            <table class="pb-table">
+        {{-- TABEL PEMBIMBING --}}
+
+        <div class="sa-table-wrap">
+
+            <table class="sa-table pb-table">
 
                 <thead>
+
                     <tr>
+
+                        <th>No.</th>
+
                         <th>Pembimbing</th>
+
                         <th>NIP</th>
-                        <th>Divisi / Bagian</th>
-                        <th style="text-align:right">Aksi</th>
+
+                        <th>Tim Kerja</th>
+
+                        <th>Mahasiswa Bimbingan</th>
+
+                        <th>Aksi</th>
+
                     </tr>
+
                 </thead>
 
                 <tbody>
+
                     @forelse($pembimbings as $pb)
 
-                        @php
-                            $inisial = collect(
-                                preg_split('/\s+/', trim($pb->nama))
-                            )
-                                ->filter()
-                                ->take(2)
-                                ->map(fn ($kata) =>
-                                    mb_strtoupper(
-                                        mb_substr($kata, 0, 1)
-                                    )
-                                )
-                                ->implode('');
-                        @endphp
-
                         <tr>
-                            <td>
-                                <div class="pb-person">
 
-                                    <div class="pb-avatar">
-                                        {{ $inisial }}
+                            <td>
+
+                                {{ $pembimbings->firstItem()
+                                    + $loop->index }}
+
+                            </td>
+
+                            <td>
+
+                                <div class="sa-student">
+
+                                    <div class="sa-avatar">
+
+                                        {{ $inisial($pb->nama) }}
+
                                     </div>
 
                                     <div>
-                                        <div class="pb-name">
+
+                                        <div class="sa-table-title">
+
                                             {{ $pb->nama }}
+
                                         </div>
 
-                                        <div class="pb-sub">
-                                            Pembimbing Lapangan
+                                        <div class="{{ $pb->sedang_membimbing
+                                            ? 'pb-active'
+                                            : 'pb-inactive' }}">
+
+                                            <i class="bi bi-circle-fill"
+                                               style="font-size:6px"></i>
+
+                                            {{ $pb->sedang_membimbing
+                                                ? 'Sedang membimbing'
+                                                : 'Tidak sedang membimbing' }}
+
                                         </div>
+
                                     </div>
 
                                 </div>
+
+                            </td>
+
+                            <td class="pb-nip">
+
+                                {{ $pb->nip ?: '—' }}
+
                             </td>
 
                             <td>
-                                {{ $pb->nip ?: '-' }}
-                            </td>
 
-                            <td>
-                                <span
-                                    class="pb-divisi {{ !$pb->divisi ? 'pb-divisi-empty' : '' }}"
-                                >
-                                    {{ $pb->divisi?->nama ?? 'Semua divisi' }}
+                                <span class="pb-team">
+
+                                    {{ $pb->timKerja?->nama
+                                        ?? 'Tanpa Tim Kerja Tetap' }}
+
                                 </span>
+
                             </td>
 
                             <td>
+
+                                <span class="pb-student-count">
+
+                                    {{ $pb->jumlah_mahasiswa }}
+
+                                </span>
+
+                                <div class="sa-muted"
+                                     style="margin-top:5px">
+
+                                    {{ $pb->aktif_count }}
+                                    penempatan aktif
+
+                                </div>
+
+                            </td>
+
+                            <td>
+
                                 <div class="pb-actions">
 
-                                    <a
-                                        href="{{ route('admin.pembimbing.edit', $pb) }}"
-                                        class="pb-button pb-button-edit"
-                                    >
-                                        <svg xmlns="http://www.w3.org/2000/svg"
-                                             viewBox="0 0 24 24"
-                                             fill="none"
-                                             stroke="currentColor"
-                                             stroke-width="2"
-                                             stroke-linecap="round"
-                                             stroke-linejoin="round">
-                                            <path d="M12 20h9"/>
-                                            <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L9 17l-4 1 1-4Z"/>
-                                        </svg>
-                                        Edit
+                                    {{-- DETAIL --}}
+
+                                    <button type="button"
+                                            class="pb-action pb-action-view"
+                                            data-pb-open="pb-detail-{{ $pb->id }}"
+                                            title="Detail Pembimbing"
+                                            aria-label="Detail {{ $pb->nama }}">
+
+                                        <i class="bi bi-eye"></i>
+
+                                    </button>
+
+                                    {{-- EDIT --}}
+
+                                    <a href="{{ route('admin.pembimbing.edit', $pb) }}"
+                                       class="pb-action pb-action-edit"
+                                       title="Edit Pembimbing"
+                                       aria-label="Edit {{ $pb->nama }}">
+
+                                        <i class="bi bi-pencil-square"></i>
+
                                     </a>
 
-                                    <form
-                                        method="POST"
-                                        action="{{ route('admin.pembimbing.hapus', $pb) }}"
-                                        onsubmit="return confirm('Yakin ingin menghapus pembimbing ini?');"
-                                    >
+                                    {{-- HAPUS --}}
+
+                                    <form method="POST"
+                                          action="{{ route('admin.pembimbing.hapus', $pb) }}"
+                                          onsubmit="return confirm('Yakin ingin menghapus pembimbing ini?')">
+
                                         @csrf
                                         @method('DELETE')
 
-                                        <button
-                                            type="submit"
-                                            class="pb-button pb-button-delete"
-                                        >
-                                            <svg xmlns="http://www.w3.org/2000/svg"
-                                                 viewBox="0 0 24 24"
-                                                 fill="none"
-                                                 stroke="currentColor"
-                                                 stroke-width="2"
-                                                 stroke-linecap="round"
-                                                 stroke-linejoin="round">
-                                                <path d="M3 6h18M8 6V4h8v2"/>
-                                                <path d="M5 6l1 14h12l1-14M10 10v7M14 10v7"/>
-                                            </svg>
-                                            Hapus
-                                        </button>
+                                        <span title="{{ $pb->boleh_dihapus
+                                            ? 'Hapus Pembimbing'
+                                            : 'Pembimbing memiliki riwayat penempatan mahasiswa' }}">
+
+                                            <button type="submit"
+                                                    class="pb-action pb-action-delete"
+                                                    aria-label="Hapus {{ $pb->nama }}"
+                                                    @disabled(!$pb->boleh_dihapus)>
+
+                                                <i class="bi bi-trash"></i>
+
+                                            </button>
+
+                                        </span>
+
                                     </form>
 
                                 </div>
+
                             </td>
+
                         </tr>
 
                     @empty
 
                         <tr>
-                            <td colspan="4" class="pb-empty">
-                                <strong>
-                                    Belum ada data pembimbing
-                                </strong>
 
-                                Tambahkan pembimbing baru
-                                atau ubah filter pencarian.
+                            <td colspan="6">
+
+                                <div class="sa-empty">
+
+                                    <i class="bi bi-people"></i>
+
+                                    <strong>
+
+                                        Tidak ada pembimbing ditemukan.
+
+                                    </strong>
+
+                                    <p>
+
+                                        Tambahkan pembimbing baru
+                                        atau ubah filter pencarian.
+
+                                    </p>
+
+                                </div>
+
                             </td>
+
                         </tr>
 
                     @endforelse
+
                 </tbody>
 
             </table>
+
         </div>
 
-        @if($pembimbings->hasPages())
-            <div class="pb-pagination">
-                {{ $pembimbings->links() }}
-            </div>
-        @endif
+        {{-- PAGINATION --}}
 
-    </div>
+        <div class="pb-footer">
+
+            <span>
+
+                Menampilkan
+
+                {{ $pembimbings->firstItem() ?? 0 }}
+
+                -
+
+                {{ $pembimbings->lastItem() ?? 0 }}
+
+                dari {{ $pembimbings->total() }} pembimbing.
+
+            </span>
+
+            @if($pembimbings->hasPages())
+
+                <nav class="pb-pagination"
+                     aria-label="Halaman pembimbing">
+
+                    @unless($pembimbings->onFirstPage())
+
+                        <a href="{{ $pembimbings->previousPageUrl() }}"
+                           class="pb-page-number"
+                           aria-label="Halaman sebelumnya">
+
+                            <i class="bi bi-chevron-left"></i>
+
+                        </a>
+
+                    @endunless
+
+                    @for(
+                        $page = max(1, $pembimbings->currentPage() - 2);
+
+                        $page <= min(
+                            $pembimbings->lastPage(),
+                            $pembimbings->currentPage() + 2
+                        );
+
+                        $page++
+                    )
+
+                        <a href="{{ $pembimbings->url($page) }}"
+                           class="pb-page-number
+                           {{ $page === $pembimbings->currentPage()
+                               ? 'active'
+                               : '' }}"
+
+                           @if($page === $pembimbings->currentPage())
+                               aria-current="page"
+                           @endif>
+
+                            {{ $page }}
+
+                        </a>
+
+                    @endfor
+
+                    @if($pembimbings->hasMorePages())
+
+                        <a href="{{ $pembimbings->nextPageUrl() }}"
+                           class="pb-page-number"
+                           aria-label="Halaman berikutnya">
+
+                            <i class="bi bi-chevron-right"></i>
+
+                        </a>
+
+                    @endif
+
+                </nav>
+
+            @endif
+
+        </div>
+
+    </section>
 
 </div>
+
+{{-- =========================================
+     MODAL DETAIL PEMBIMBING
+========================================= --}}
+
+@foreach($pembimbings as $pb)
+
+    <dialog id="pb-detail-{{ $pb->id }}"
+            class="pb-dialog"
+            aria-labelledby="pb-title-{{ $pb->id }}">
+
+        <div class="pb-dialog-head">
+
+            <div>
+
+                <h2 id="pb-title-{{ $pb->id }}">
+
+                    Detail Pembimbing
+
+                </h2>
+
+                <p>
+
+                    Informasi pembimbing dan riwayat magang.
+
+                </p>
+
+            </div>
+
+            <button type="button"
+                    class="pb-close"
+                    data-pb-close
+                    aria-label="Tutup detail">
+
+                &times;
+
+            </button>
+
+        </div>
+
+        <div class="pb-dialog-body">
+
+            {{-- PROFIL --}}
+
+            <div class="pb-profile">
+
+                <div class="sa-avatar">
+
+                    {{ $inisial($pb->nama) }}
+
+                </div>
+
+                <div class="pb-profile-info">
+
+                    <div class="pb-profile-name">
+
+                        {{ $pb->nama }}
+
+                    </div>
+
+                    <div class="pb-profile-team">
+
+                        NIP: {{ $pb->nip ?: '—' }}
+
+                    </div>
+
+                    <div class="pb-profile-team">
+
+                        {{ $pb->timKerja?->nama
+                            ?? 'Tanpa Tim Kerja Tetap' }}
+
+                    </div>
+
+                </div>
+
+                <span class="sa-badge sa-status-{{ $pb->sedang_membimbing
+                    ? 'berlangsung'
+                    : 'default' }}">
+
+                    {{ $pb->sedang_membimbing
+                        ? 'Sedang Membimbing'
+                        : 'Tidak Sedang Membimbing' }}
+
+                </span>
+
+            </div>
+
+            {{-- STATISTIK --}}
+
+            <section>
+
+                <div class="pb-section-title">
+
+                    Statistik Bimbingan
+
+                </div>
+
+                <div class="pb-mini-grid">
+
+                    @foreach([
+                        ['Mahasiswa', $pb->jumlah_mahasiswa],
+                        ['Belum Mulai', $pb->belum_mulai_count],
+                        ['Aktif Magang', $pb->aktif_count],
+                        ['Selesai Magang', $pb->selesai_count],
+                    ] as [$label, $jumlah])
+
+                        <div class="pb-mini">
+
+                            <strong>
+
+                                {{ $jumlah }}
+
+                            </strong>
+
+                            <small>
+
+                                {{ $label }}
+
+                            </small>
+
+                        </div>
+
+                    @endforeach
+
+                </div>
+
+                <p class="pb-section-note"
+                   style="margin-top:10px;margin-bottom:0">
+
+                    Total mahasiswa dihitung berdasarkan akun unik.
+                    Status pelaksanaan dihitung berdasarkan
+                    riwayat penempatan.
+
+                </p>
+
+            </section>
+
+            {{-- RIWAYAT MAHASISWA --}}
+
+            <section>
+
+                <div class="pb-section-title">
+
+                    <i class="bi bi-mortarboard"></i>
+
+                    Riwayat Bimbingan Mahasiswa
+
+                </div>
+
+                @if($pb->pengajuans->isNotEmpty())
+
+                    <div class="sa-table-wrap">
+
+                        <table class="sa-table pb-history-table">
+
+                            <thead>
+
+                                <tr>
+
+                                    <th>No.</th>
+
+                                    <th>Mahasiswa</th>
+
+                                    <th>Tim Penempatan</th>
+
+                                    <th>Periode Magang</th>
+
+                                    <th>Status</th>
+
+                                    <th>Aksi</th>
+
+                                </tr>
+
+                            </thead>
+
+                            <tbody>
+
+                                @foreach($pb->pengajuans as $p)
+
+                                    @php
+
+                                        $profil = $p->user?->mahasiswa;
+
+                                        $nama = $profil?->nama
+                                            ?: ($p->user?->name
+                                            ?: 'Mahasiswa');
+
+                                        $status = $p->status_pelaksanaan;
+
+                                        $statusClass = isset(
+                                            $statusLabels[$status]
+                                        ) ? $status : 'default';
+
+                                    @endphp
+
+                                    <tr>
+
+                                        <td>
+
+                                            {{ $loop->iteration }}
+
+                                        </td>
+
+                                        <td>
+
+                                            <div class="sa-table-title">
+
+                                                {{ $nama }}
+
+                                            </div>
+
+                                            <div class="sa-muted">
+
+                                                {{ $profil?->perguruan_tinggi
+                                                    ?: '—' }}
+
+                                            </div>
+
+                                        </td>
+
+                                        <td>
+
+                                            {{ $p->timKerja?->nama
+                                                ?: ($p->bidang ?: '—') }}
+
+                                        </td>
+
+                                        <td class="pb-period">
+
+                                            {{ $tanggal(
+                                                $p->tanggal_mulai_aktual
+                                                ?: $p->periode_mulai
+                                            ) }}
+
+                                            <div class="sa-muted">
+
+                                                s/d
+
+                                                {{ $tanggal(
+                                                    $p->tanggal_selesai_aktual
+                                                    ?: $p->periode_selesai
+                                                ) }}
+
+                                            </div>
+
+                                        </td>
+
+                                        <td>
+
+                                            <span class="sa-badge sa-status-{{ $statusClass }}">
+
+                                                {{ $statusLabels[$status]
+                                                    ?? 'Belum diketahui' }}
+
+                                            </span>
+
+                                        </td>
+
+                                        <td>
+
+                                            @if($profil)
+
+                                                <a href="{{ route('admin.mahasiswa.show', $profil) }}"
+                                                   class="sa-btn sa-btn-soft sa-btn-small">
+
+                                                    <i class="bi bi-eye"></i>
+
+                                                    Detail
+
+                                                </a>
+
+                                            @else
+
+                                                <a href="{{ route('admin.pengajuan.show', $p) }}"
+                                                   class="sa-btn sa-btn-soft sa-btn-small">
+
+                                                    Pengajuan
+
+                                                </a>
+
+                                            @endif
+
+                                        </td>
+
+                                    </tr>
+
+                                @endforeach
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                @else
+
+                    <div class="sa-empty">
+
+                        <i class="bi bi-mortarboard"></i>
+
+                        <strong>
+
+                            Belum Ada Mahasiswa Bimbingan
+
+                        </strong>
+
+                        <p>
+
+                            Mahasiswa akan muncul setelah pembimbing
+                            ditentukan pada penempatan magang
+                            yang diterima.
+
+                        </p>
+
+                    </div>
+
+                @endif
+
+            </section>
+
+        </div>
+
+        <div class="pb-dialog-footer">
+
+            <button type="button"
+                    class="sa-btn sa-btn-light"
+                    data-pb-close>
+
+                Tutup
+
+            </button>
+
+        </div>
+
+    </dialog>
+
+@endforeach
+
+<script>
+
+(function () {
+
+    let activeDialog = null;
+
+    let lastTrigger = null;
+
+    document.querySelectorAll('[data-pb-open]')
+        .forEach(button => {
+
+            button.addEventListener('click', () => {
+
+                const dialog = document.getElementById(
+                    button.dataset.pbOpen
+                );
+
+                if (!dialog || dialog.open) return;
+
+                if (activeDialog && activeDialog.open) {
+                    activeDialog.close();
+                }
+
+                activeDialog = dialog;
+
+                lastTrigger = button;
+
+                dialog.showModal();
+
+                document.body.classList.add(
+                    'pb-dialog-open'
+                );
+
+            });
+
+        });
+
+    document.querySelectorAll('[data-pb-close]')
+        .forEach(button => {
+
+            button.addEventListener('click', () => {
+
+                button.closest('dialog')?.close();
+
+            });
+
+        });
+
+    document.querySelectorAll('.pb-dialog')
+        .forEach(dialog => {
+
+            dialog.addEventListener('close', () => {
+
+                if (activeDialog !== dialog) return;
+
+                document.body.classList.remove(
+                    'pb-dialog-open'
+                );
+
+                activeDialog = null;
+
+                lastTrigger?.focus();
+
+                lastTrigger = null;
+
+            });
+
+        });
+
+})();
+
+</script>
 
 @endsection

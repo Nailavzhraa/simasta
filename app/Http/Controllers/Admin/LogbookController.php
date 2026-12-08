@@ -336,13 +336,13 @@ class LogbookController extends Controller
     }
 
     /**
-     * Setujui kembali logbook yang sebelumnya ditolak.
+     * Terima (kembali) logbook yang sebelumnya ditolak.
      */
     public function setujui(Logbook $logbook)
     {
         $this->ubahStatus($logbook, Logbook::DISETUJUI, null);
 
-        return back()->with('success', 'Logbook ' . $logbook->rentang_label . ' disetujui.');
+        return back()->with('success', 'Logbook ' . $logbook->rentang_label . ' diterima.');
     }
 
     /**

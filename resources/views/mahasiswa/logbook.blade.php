@@ -14,7 +14,8 @@
     [$batasAwal, $batasAkhir] = \App\Http\Controllers\Mahasiswa\LogbookController::periode($pengajuan);
     $hariIni = now()->toDateString();
     $maksTanggal = $batasAkhir && $batasAkhir < $hariIni ? $batasAkhir : $hariIni;
-    $namaHari = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
+    $namaHari = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+    $barKalender = \App\Http\Controllers\Mahasiswa\LogbookController::barMingguan($kalender);
     $namaDivisi = $pengajuan->nama_penempatan ?: ($pengajuan->bidang ?: 'Belum ditentukan');
     $namaPembimbing = $pengajuan->pembimbingRef?->nama ?: ($pengajuan->pembimbing ?: 'Belum ditentukan');
     $belumMulai = $pengajuan->status_pelaksanaan === 'belum_mulai';
@@ -47,47 +48,61 @@
 .lkc-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:17px}.lkc-stat{background:#fff;border:1px solid var(--lkc-line);padding:16px;border-radius:13px;display:flex;align-items:center;gap:12px}.lkc-stat i{font-size:20px;color:#2369b4;background:#ebf3ff;padding:11px;border-radius:11px}.lkc-stat.green i{color:#0e9866;background:#e7f8ef}.lkc-stat.red i{color:#c0392b;background:#ffeceb}.lkc-stat.orange i{color:#c77a19;background:#fff4e3}.lkc-stat span{font-size:11px;color:var(--lkc-muted);display:block}.lkc-stat strong{font-size:24px;color:var(--lkc-navy)}
 .lkc-panel{border:1px solid var(--lkc-line);border-radius:14px;background:#fff;margin-bottom:17px;overflow:hidden}.lkc-head{padding:17px 20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;border-bottom:1px solid #e9eff5}.lkc-head h2{font-size:16px;color:var(--lkc-navy);margin:0 0 5px}.lkc-head p{font-size:11px;color:var(--lkc-muted);margin:0;line-height:1.5}
 .lkc-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.lkc-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px 13px;border-radius:9px;border:1px solid transparent;background:var(--lkc-blue);color:#fff;text-decoration:none;font-size:12px;font-weight:700;cursor:pointer}.lkc-btn:hover{background:#1a4d88;color:#fff}.lkc-btn.light{background:#f8fafc;color:#375572;border-color:#dee7f0}.lkc-btn.light:hover{background:#edf3fa;color:#375572}.lkc-btn.green{background:#14895c}.lkc-btn.green:hover{background:#0f6e49}.lkc-btn:disabled{opacity:.5;cursor:not-allowed}
-.lkc-month{display:flex;align-items:center;gap:11px}.lkc-month strong{font-size:14px;color:var(--lkc-navy);min-width:115px;text-align:center}.lkc-nav{border:1px solid #dce5ee;background:#fff;color:#3f6080;width:32px;height:32px;border-radius:9px;display:grid;place-items:center;text-decoration:none}.lkc-nav:hover{background:#eef5ff}
-
-/* Kalender */
-.lkc-calendar-scroll{overflow-x:auto}.lkc-calendar{min-width:760px}
-.lkc-weekdays,.lkc-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
-.lkc-weekdays span{text-align:center;background:#f7faff;font-size:11px;font-weight:750;color:#647b94;padding:12px 0;border-bottom:1px solid #e8edf4}
-.lkc-weekdays span.weekend{color:#c0392b;background:#fff4f4}
-.lkc-day{display:flex;flex-direction:column;align-items:stretch;gap:6px;text-align:left;width:100%;min-height:124px;padding:9px;border:0;border-right:1px solid #e8edf4;border-bottom:1px solid #e8edf4;background:#fff;color:#35516d;position:relative;cursor:pointer}
-.lkc-day:nth-child(7n){border-right:0}
+/* Kalender (gaya bar kegiatan) */
+.lkc-month{display:flex;align-items:center;gap:8px}
+.lkc-month strong{font-size:13.5px;color:#fff;background:var(--lkc-blue);border-radius:999px;padding:7px 16px;min-width:130px;text-align:center;box-shadow:0 3px 10px rgba(36,95,166,.25)}
+.lkc-nav{border:0;background:var(--lkc-blue);color:#fff;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;text-decoration:none;font-size:12px}
+.lkc-nav:hover{background:#1a4d88;color:#fff}
+.lkc-calendar-scroll{overflow-x:auto}.lkc-calendar{min-width:820px}
+.lkc-weekdays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.lkc-weekdays span{text-align:center;background:#f7faff;font-size:12px;font-weight:800;color:#3e5873;padding:9px 0;border-bottom:1px solid #e3e9f1;border-right:1px solid #eef2f7}
+.lkc-weekdays span:last-child{border-right:0}
+.lkc-weekdays span.weekend{color:#d0312d}
+.lkc-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:38px repeat(var(--jalur,1),28px) minmax(30px,1fr);min-height:132px;border-bottom:1px solid #e3e9f1}
+.lkc-day{grid-row:1/-1;display:flex;flex-direction:column;align-items:stretch;text-align:left;width:100%;padding:7px 8px;border:0;border-right:1px solid #eef2f7;background:#fff;color:#35516d;position:relative;cursor:pointer;font:inherit}
+.lkc-day:nth-child(7){border-right:0}
 .lkc-day:hover{background:#f3f8ff}
-.lkc-day.weekend{background:#fff5f5}.lkc-day.weekend:hover{background:#ffecec}
-.lkc-day.outside-period{background:repeating-linear-gradient(135deg,#fbfcfe 0 8px,#f5f7fb 8px 16px)}
-.lkc-day.other{background:#fafbfe;color:#b6c2cf;cursor:default}.lkc-day.other.weekend{background:#fdf8f8}
-.lkc-day.other>*{opacity:.55}
+.lkc-day.weekend{background:#fff7f7}.lkc-day.weekend:hover{background:#ffeeee}
+.lkc-day.outside-period{background:repeating-linear-gradient(135deg,#fcfdff 0 8px,#f6f8fb 8px 16px)}
+.lkc-day.other{background:#eceff3;cursor:default}.lkc-day.other:hover{background:#eceff3}
 .lkc-day:focus-visible{outline:2px solid #2e77c4;outline-offset:-2px}
-.lkc-dayhead{display:flex;align-items:center;justify-content:space-between;gap:6px}
-.lkc-daynum{font-size:12px;font-weight:750;width:27px;height:27px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;border:2px solid transparent;flex:0 0 auto}
-.lkc-day.weekend .lkc-daynum{color:#c0392b}
+.lkc-dayhead{display:flex;align-items:center;justify-content:center;position:relative;min-height:26px}
+.lkc-daynum{font-size:13px;font-weight:700;width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;border:2px solid transparent;color:#3e5873}
+.lkc-day.weekend .lkc-daynum{color:#d0312d}
+.lkc-day.other .lkc-daynum{color:#a3afbd}
 .lkc-daynum.p-hadir{background:#e2f6eb;border-color:#40b77f;color:#0b6d45}
 .lkc-daynum.p-izin{background:#fff1dc;border-color:#f0a43a;color:#a85d06}
 .lkc-daynum.p-sakit{background:#e4efff;border-color:#4d8fe0;color:#1d5aa3}
 .lkc-daynum.p-tidak_hadir{background:#ffe5e3;border-color:#e5584b;color:#b3261e}
 .lkc-daynum.p-belum_absen{border:2px dashed #9fb2c7;color:#4d6580}
-.lkc-day.today .lkc-daynum{box-shadow:0 0 0 3px #fff,0 0 0 5px #2e77c4}
-.lkc-ptag{font-size:9.5px;font-weight:700;border-radius:20px;padding:2px 7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lkc-day.today .lkc-daynum{box-shadow:0 0 0 2px #fff,0 0 0 4px #2e77c4}
+.lkc-ptag{position:absolute;right:0;top:3px;font-size:9px;font-weight:700;border-radius:20px;padding:2px 6px;white-space:nowrap;max-width:46%;overflow:hidden;text-overflow:ellipsis}
 .lkc-ptag.p-hadir{color:#0b6d45;background:#ecf9f2}.lkc-ptag.p-izin{color:#a85d06;background:#fff5e6}.lkc-ptag.p-sakit{color:#1d5aa3;background:#ecf3ff}.lkc-ptag.p-tidak_hadir{color:#b3261e;background:#fff0ef}.lkc-ptag.p-belum_absen{color:#4d6580;background:#f1f5f9}
-.lkc-entry{display:block;border-radius:8px;padding:6px 7px;font-size:10.5px;line-height:1.4;border-left:3px solid;overflow:hidden}
-.lkc-entry .txt{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
-.lkc-entry .meta{display:block;font-size:9.5px;font-weight:750;margin-bottom:2px;opacity:.85}
-.lkc-entry.biru{background:#e8f1fd;border-color:#2f6fb8;color:#1f4f86}
-.lkc-entry.hijau{background:#e7f7ee;border-color:#2e9e63;color:#1c6b43}
-.lkc-entry.oranye{background:#fff2e2;border-color:#ea8a1f;color:#8f530b}
-.lkc-entry.ditolak{background:#fff0ef;border-color:#d9443a;color:#a1281f}
-.lkc-entry.lanjut{border-top-left-radius:2px;border-bottom-left-radius:2px}
-.lkc-addhint{font-size:10px;color:#3d7cc0;font-weight:700;margin-top:auto}
-.lkc-lockhint{font-size:10px;color:#93a3b5;margin-top:auto;display:flex;gap:4px;align-items:center}
+.lkc-addhint{font-size:10px;color:#3d7cc0;font-weight:700;margin-top:auto;text-align:center;opacity:0;transition:opacity .15s}
+.lkc-day:hover .lkc-addhint,.lkc-day:focus-visible .lkc-addhint,.lkc-day.today .lkc-addhint{opacity:1}
+.lkc-lockhint{font-size:10px;color:#93a3b5;margin-top:auto;display:flex;gap:4px;align-items:center;justify-content:center}
+.lkc-bar{z-index:1;align-self:center;display:flex;align-items:center;gap:6px;height:24px;margin:0 4px;padding:0 9px;border:0;border-radius:6px;color:#fff;font:inherit;font-size:12px;font-weight:700;text-align:left;white-space:nowrap;overflow:hidden;cursor:pointer;box-shadow:0 1px 2px rgba(16,40,70,.18);min-width:0}
+.lkc-bar span{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.lkc-bar:hover{filter:brightness(1.06);box-shadow:0 3px 8px rgba(16,40,70,.22)}
+.lkc-bar:focus-visible{outline:2px solid #173e6c;outline-offset:1px}
+.lkc-bar.lanjut-kiri{margin-left:0;border-top-left-radius:0;border-bottom-left-radius:0}
+.lkc-bar.lanjut-kanan{margin-right:0;border-top-right-radius:0;border-bottom-right-radius:0}
+.lkc-bar.mati{cursor:default;opacity:.55}
+.lkc-dot{flex:0 0 auto;width:9px;height:9px;border-radius:50%;background:#9ff0bf;box-shadow:0 0 0 2px rgba(255,255,255,.35)}
+.lkc-bar.ditolak .lkc-dot{background:#fff}
+.lkc-bar.biru,.lkc-swatch.biru{background:#2f7be0}
+.lkc-bar.hijau,.lkc-swatch.hijau{background:#1fa95b}
+.lkc-bar.oranye,.lkc-swatch.oranye{background:#ef8a0c}
+.lkc-bar.tosca,.lkc-swatch.tosca{background:#13a9bd}
+.lkc-bar.ungu,.lkc-swatch.ungu{background:#9a3fd4}
+.lkc-bar.ditolak,.lkc-swatch.ditolak{background:repeating-linear-gradient(135deg,#e5484d 0 8px,#d63a40 8px 16px)}
+.lkc-bar.ditolak span{text-decoration:line-through;text-decoration-thickness:1px}
 .lkc-legend{padding:13px 17px;display:flex;gap:10px 18px;flex-wrap:wrap;font-size:11px;color:#698199;border-top:1px solid #eef2f7;align-items:center}
 .lkc-legend b{color:#4a6580;font-size:10.5px;text-transform:uppercase;letter-spacing:.05em}
 .lkc-legend .lkc-daynum{width:16px;height:16px;font-size:0;margin-right:5px;vertical-align:middle}
-.lkc-swatch{display:inline-block;width:14px;height:11px;border-radius:3px;border-left:3px solid;margin-right:5px;vertical-align:middle}
-.lkc-swatch.biru{background:#e8f1fd;border-color:#2f6fb8}.lkc-swatch.hijau{background:#e7f7ee;border-color:#2e9e63}.lkc-swatch.oranye{background:#fff2e2;border-color:#ea8a1f}.lkc-swatch.ditolak{background:#fff0ef;border-color:#d9443a}.lkc-swatch.weekend{background:#fff5f5;border:1px solid #f3c9c9}
+.lkc-swatch{display:inline-block;width:16px;height:10px;border-radius:3px;margin-right:3px;vertical-align:middle}
+.lkc-swatch.weekend{background:#fff7f7;border:1px solid #f3c9c9}
+.lkc-legend .lkc-dot{display:inline-block;vertical-align:middle;margin-right:5px;box-shadow:0 0 0 2px #1fa95b}
 
 .lkc-info{margin-bottom:15px;padding:12px 16px;background:#f4f9fe;border:1px solid #e4eef8;border-radius:10px;display:flex;gap:12px 20px;flex-wrap:wrap;font-size:11px;color:#607891}.lkc-info b{color:#345779}
 .lkc-alert{padding:12px 14px;margin-bottom:14px;background:#f0f7ff;border:1px solid #d4e8fa;border-radius:10px;font-size:12px;color:#315f86;display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}.lkc-alert ul{margin:6px 0 0;padding-left:18px}.lkc-alert.success{background:#effaf3;border-color:#c6ebd5;color:#166f48}.lkc-alert.error{background:#fff2f2;border-color:#ffd0d0;color:#a83840}.lkc-alert.warn{background:#fff8ec;border-color:#f8dcaa;color:#8a5507}.lkc-alert a{color:inherit;font-weight:800}
@@ -177,7 +192,7 @@ body.lkc-modal-open{overflow:hidden}
 
     <section class="lkc-panel" aria-label="Kalender logbook">
         <div class="lkc-head">
-            <div><h2>Kalender Kegiatan</h2><p>Lingkaran tanggal menunjukkan status presensi; kotak berwarna berisi deskripsi kegiatan.</p></div>
+            <div><h2>Kalender Kegiatan</h2><p>Bar berwarna berisi kegiatan (memanjang jika beberapa hari). Lingkaran tanggal menunjukkan status presensi.</p></div>
             <div class="lkc-toolbar">
                 <div class="lkc-month">
                     <a class="lkc-nav" href="{{ route('mahasiswa.logbook', ['bulan' => $awalBulan->copy()->subMonth()->format('Y-m')]) }}" aria-label="Bulan sebelumnya"><i class="bi bi-chevron-left"></i></a>
@@ -189,10 +204,11 @@ body.lkc-modal-open{overflow:hidden}
         </div>
         <div class="lkc-calendar-scroll">
             <div class="lkc-calendar">
-                <div class="lkc-weekdays">@foreach($namaHari as $i => $hari)<span class="{{ $i >= 5 ? 'weekend' : '' }}">{{ $hari }}</span>@endforeach</div>
-                @foreach($kalender as $minggu)
-                    <div class="lkc-week">
-                        @foreach($minggu as $hari)
+                <div class="lkc-weekdays">@foreach($namaHari as $i => $hari)<span class="{{ in_array($i, [0, 6], true) ? 'weekend' : '' }}">{{ $hari }}</span>@endforeach</div>
+                @foreach($kalender as $m => $minggu)
+                    @php $barMinggu = $barKalender[$m] ?? ['bar' => [], 'jalur' => 0]; @endphp
+                    <div class="lkc-week" style="--jalur: {{ max(1, $barMinggu['jalur']) }}">
+                        @foreach($minggu as $kolom => $hari)
                             @php
                                 $kode = $hari['presensi']['kode'];
                                 $tandai = in_array($kode, ['hadir', 'izin', 'sakit', 'tidak_hadir', 'belum_absen'], true) ? 'p-' . $kode : '';
@@ -205,40 +221,37 @@ body.lkc-modal-open{overflow:hidden}
                                 ])->filter()->implode(' ');
                                 $aria = $hari['label'] . ', ' . $hari['presensi']['label']
                                     . ($lb ? ', logbook ' . $lb['status'] : ($hari['bisa_isi'] ? ', bisa diisi' : ''));
+                                $tag = $hari['di_bulan'] ? 'button' : 'div';
                             @endphp
-                            @if($hari['di_bulan'])
-                                <button type="button" class="lkc-day {{ $kelas }}" data-date="{{ $hari['tanggal'] }}" aria-label="{{ $aria }}" title="{{ $hari['presensi']['label'] }}">
-                            @else
-                                <div class="lkc-day {{ $kelas }}" aria-hidden="true">
-                            @endif
+                            <{{ $tag }} @if($hari['di_bulan']) type="button" data-date="{{ $hari['tanggal'] }}" aria-label="{{ $aria }}" title="{{ $hari['presensi']['label'] }}" @else aria-hidden="true" @endif
+                                class="lkc-day {{ $kelas }}" style="grid-column: {{ $kolom + 1 }}">
                                 <span class="lkc-dayhead">
-                                    <span class="lkc-daynum {{ $tandai }}">{{ $hari['angka'] }}</span>
+                                    <span class="lkc-daynum {{ $hari['di_bulan'] ? $tandai : '' }}">{{ str_pad($hari['angka'], 2, '0', STR_PAD_LEFT) }}</span>
                                     @if($hari['di_bulan'] && $tandai)
-                                        <span class="lkc-ptag {{ $tandai }}">
-                                            {{ match($kode) { 'hadir' => $hari['presensi']['jam_masuk'] ?: 'Hadir', 'izin' => 'Izin', 'sakit' => 'Sakit', 'tidak_hadir' => 'Tidak masuk', default => 'Belum absen' } }}
-                                        </span>
+                                        <span class="lkc-ptag {{ $tandai }}">{{ match($kode) { 'hadir' => $hari['presensi']['jam_masuk'] ?: 'Hadir', 'izin' => 'Izin', 'sakit' => 'Sakit', 'tidak_hadir' => 'Absen', default => 'Belum absen' } }}</span>
                                     @endif
                                 </span>
-                                @if($lb && $hari['di_bulan'])
-                                    <span class="lkc-entry {{ $lb['warna'] }} {{ $lb['hari_ke'] > 1 ? 'lanjut' : '' }}">
-                                        @if($lb['jumlah_hari'] > 1 || $lb['status'] === 'ditolak')
-                                            <span class="meta">
-                                                @if($lb['status'] === 'ditolak')<i class="bi bi-x-octagon"></i> Ditolak @endif
-                                                @if($lb['jumlah_hari'] > 1)Hari {{ $lb['hari_ke'] }}/{{ $lb['jumlah_hari'] }}@endif
-                                            </span>
-                                        @endif
-                                        <span class="txt">{{ $lb['kegiatan'] }}</span>
-                                    </span>
-                                @elseif($hari['di_bulan'] && $hari['bisa_isi'])
+                                @if($hari['di_bulan'] && !$lb && $hari['bisa_isi'])
                                     <span class="lkc-addhint">+ Isi kegiatan</span>
-                                @elseif($hari['di_bulan'] && $kode === 'belum_absen' && $wajibAbsen)
+                                @elseif($hari['di_bulan'] && !$lb && $kode === 'belum_absen' && $wajibAbsen)
                                     <span class="lkc-lockhint"><i class="bi bi-lock"></i> Absen dulu</span>
                                 @endif
-                            @if($hari['di_bulan'])
-                                </button>
-                            @else
-                                </div>
-                            @endif
+                            </{{ $tag }}>
+                        @endforeach
+
+                        @foreach($barMinggu['bar'] as $bar)
+                            @php
+                                $lb = $bar['logbook'];
+                                $bisaKlik = isset($dataHari[$bar['tanggal']]);
+                                $judul = \Illuminate\Support\Str::of($lb['kegiatan'])->before("\n")->squish();
+                                $kelasBar = $lb['warna'] . (!$bar['awal'] ? ' lanjut-kiri' : '') . (!$bar['akhir'] ? ' lanjut-kanan' : '') . (!$bisaKlik ? ' mati' : '');
+                            @endphp
+                            <{{ $bisaKlik ? 'button' : 'div' }} @if($bisaKlik) type="button" data-date="{{ $bar['tanggal'] }}" @endif
+                                class="lkc-bar {{ $kelasBar }}"
+                                style="grid-column: {{ $bar['kolom'] }} / span {{ $bar['lebar'] }}; grid-row: {{ $bar['jalur'] + 1 }}"
+                                title="{{ $lb['rentang'] }} · {{ $lb['status'] === 'ditolak' ? 'Ditolak Admin' : 'Disetujui' }} — {{ \Illuminate\Support\Str::limit($lb['kegiatan'], 160) }}">
+                                <i class="lkc-dot" aria-hidden="true"></i><span>{{ $judul }}</span>
+                            </{{ $bisaKlik ? 'button' : 'div' }}>
                         @endforeach
                     </div>
                 @endforeach
@@ -252,7 +265,8 @@ body.lkc-modal-open{overflow:hidden}
             <span><i class="lkc-daynum p-tidak_hadir"></i>Tidak masuk</span>
             <span><i class="lkc-daynum p-belum_absen"></i>Belum absen</span>
             <b style="margin-left:8px">Logbook</b>
-            <span><i class="lkc-swatch biru"></i><i class="lkc-swatch hijau"></i><i class="lkc-swatch oranye"></i>Kegiatan</span>
+            <span><i class="lkc-swatch biru"></i><i class="lkc-swatch hijau"></i><i class="lkc-swatch oranye"></i><i class="lkc-swatch tosca"></i><i class="lkc-swatch ungu"></i> Kegiatan (bar memanjang = beberapa hari)</span>
+            <span><i class="lkc-dot"></i>Disetujui</span>
             <span><i class="lkc-swatch ditolak"></i>Ditolak Admin</span>
             <span><i class="lkc-swatch weekend"></i>Sabtu / Minggu</span>
         </div>
@@ -447,7 +461,7 @@ body.lkc-modal-open{overflow:hidden}
         else showLocked(date, d);
     };
 
-    document.querySelectorAll('.lkc-day[data-date]').forEach(btn => btn.addEventListener('click', () => { lastTrigger = btn; show(btn.dataset.date); }));
+    document.querySelectorAll('.lkc-day[data-date], .lkc-bar[data-date]').forEach(btn => btn.addEventListener('click', () => { lastTrigger = btn; show(btn.dataset.date); }));
 
     $('lkcTambah')?.addEventListener('click', () => {
         lastTrigger = $('lkcTambah');

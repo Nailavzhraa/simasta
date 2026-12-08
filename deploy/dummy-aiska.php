@@ -14,6 +14,7 @@
  * Opsional: DUMMY_EMAIL, DUMMY_NAMA.
  */
 
+use App\Models\Logbook;
 use App\Models\Pembimbing;
 use App\Models\Pengajuan;
 use App\Models\TimKerja;
@@ -82,7 +83,8 @@ SVG);
         ? (Pembimbing::query()->where('tim_kerja_id', $timKerja->id)->orderBy('id')->first() ?? Pembimbing::query()->orderBy('id')->first())
         : Pembimbing::query()->orderBy('id')->first();
 
-    $mulai = today()->startOfMonth();
+    // Mulai bulan lalu agar ada riwayat beberapa minggu untuk contoh logbook.
+    $mulai = today()->startOfMonth()->subMonth();
 
     // Pengajuan TERAKHIR menentukan akses (SIMASTA & Presensi), jadi perbarui yang terakhir.
     $pengajuan = Pengajuan::query()->where('user_id', $user->id)->latest('id')->first() ?? new Pengajuan(['user_id' => $user->id]);
@@ -91,7 +93,7 @@ SVG);
         'instansi' => 'Universitas Brawijaya',
         'bidang_diminati' => 'Pengolahan Data',
         'periode_mulai' => $mulai,
-        'periode_selesai' => $mulai->copy()->addMonths(3)->subDay(),
+        'periode_selesai' => $mulai->copy()->addMonths(4)->subDay(),
         'durasi_bulan' => 3,
         'jenis_pendaftaran' => 'reguler',
         'link_cv' => 'https://drive.google.com/file/d/dummy-cv-aiska/view',
@@ -108,10 +110,57 @@ SVG);
         'tanggal_mulai_aktual' => $mulai,
     ])->save();
 
-    return [$user->fresh(), $pengajuan, $timKerja, $pembimbing];
+    // Contoh logbook pada hari kerja terakhir sebelum hari ini (tidak menimpa isian yang sudah ada).
+    $hariKerja = [];
+    for ($t = today()->subDay(); count($hariKerja) < 6 && $t->gte($mulai); $t->subDay()) {
+        if (!$t->isWeekend()) {
+            $hariKerja[] = $t->copy();
+        }
+    }
+    $hariKerja = array_reverse($hariKerja);
+    $contoh = [];
+
+    if (count($hariKerja) === 6) {
+        $contoh = [
+            [$hariKerja[0], null, 'Rapat koordinasi persiapan Sensus Ekonomi 2026 dan pembagian tugas tim pengolahan',
+                'Notulen rapat dan daftar pembagian tugas tim', Logbook::DISETUJUI, null],
+            [$hariKerja[1], $hariKerja[3], 'Melakukan perbaikan data Sensus Ekonomi 2026 wilayah Kecamatan Batu dan menyusun tabel rekapitulasi',
+                'File Excel data terkoreksi dan tabel rekap per desa', Logbook::DISETUJUI, null],
+            [$hariKerja[4], null, 'Monitoring press rilis BRS Inflasi Kota Batu bulan lalu',
+                'Ringkasan rilis BRS untuk unggahan media sosial', Logbook::DITOLAK,
+                'Tautan bukti belum menunjukkan hasil monitoring. Mohon lengkapi lalu isi ulang.'],
+            [$hariKerja[5], null, 'Menyusun draf publikasi Kecamatan Dalam Angka 2026 bagian kependudukan',
+                'Draf publikasi (Word) bab kependudukan', Logbook::DISETUJUI, null],
+        ];
+    }
+
+    $dibuat = 0;
+    foreach ($contoh as $i => [$tgl, $selesai, $kegiatan, $capaian, $status, $catatan]) {
+        $akhir = ($selesai ?? $tgl)->toDateString();
+        $bentrok = Logbook::query()->where('user_id', $user->id)->where('pengajuan_id', $pengajuan->id)
+            ->dalamRentang($tgl->toDateString(), $akhir)->exists();
+        if ($bentrok) {
+            continue;
+        }
+        Logbook::create([
+            'user_id' => $user->id,
+            'pengajuan_id' => $pengajuan->id,
+            'tanggal' => $tgl->toDateString(),
+            'tanggal_selesai' => $selesai?->toDateString(),
+            'kegiatan' => $kegiatan,
+            'capaian' => $capaian,
+            'link_bukti' => 'https://drive.google.com/file/d/contoh-logbook-aiska-' . ($i + 1) . '/view',
+            'status' => $status,
+            'catatan_admin' => $catatan,
+            'ditinjau_at' => $catatan ? now() : null,
+        ]);
+        $dibuat++;
+    }
+
+    return [$user->fresh(), $pengajuan, $timKerja, $pembimbing, $dibuat];
 });
 
-[$user, $pengajuan, $timKerja, $pembimbing] = $hasil;
+[$user, $pengajuan, $timKerja, $pembimbing, $dibuat] = $hasil;
 
 echo "Akun uji siap:\n";
 echo "  Email      : {$user->email}\n";
@@ -120,3 +169,4 @@ echo "  Akun id    : {$user->id}\n";
 echo "  Pengajuan  : #{$pengajuan->id} status={$pengajuan->status}, pelaksanaan={$pengajuan->status_pelaksanaan}\n";
 echo '  Tim kerja  : ' . ($timKerja?->nama ?? '(belum ada data tim kerja)') . "\n";
 echo '  Pembimbing : ' . ($pembimbing?->nama ?? '(belum ada data pembimbing)') . "\n";
+echo "  Logbook    : {$dibuat} contoh baru ditambahkan\n";

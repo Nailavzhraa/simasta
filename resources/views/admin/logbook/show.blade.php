@@ -77,6 +77,7 @@
     .ld-actions { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
     .ld-btn-approve { background:#16a34a; } .ld-btn-approve:hover { background:#15803d; }
     .ld-btn-reject { background:#dc2626; } .ld-btn-reject:hover { background:#b91c1c; }
+    .ld-btn:disabled { opacity:.55; cursor:default; }
     .ld-btn-delete { background:#fff; border-color:#fecaca; color:#b91c1c!important; } .ld-btn-delete:hover { background:#fef2f2; }
     .ld-reject textarea { border-color:#fecaca; }
     .ld-fields { display:grid; grid-template-columns:1fr 1fr; gap:13px 18px; }
@@ -149,7 +150,7 @@
 
     <section class="ld-panel">
         <div class="ld-panel-top">
-            <div><h2>Riwayat Kegiatan Harian</h2><p class="ld-panel-sub">Logbook otomatis disetujui. Tolak kegiatan yang tidak sesuai beserta alasannya, atau hapus jika palsu.</p></div>
+            <div><h2>Riwayat Kegiatan Harian</h2><p class="ld-panel-sub">Logbook otomatis diterima saat dikirim. Admin dapat menerima atau menolak setiap kegiatan (dengan alasan), atau menghapus jika palsu.</p></div>
             <form class="ld-filter" method="GET" action="{{ route('admin.logbook.show', $mahasiswa) }}">
                 <label for="ld-status" class="ld-hint">Status</label>
                 <select id="ld-status" class="ld-select" name="status">
@@ -220,32 +221,27 @@
                         @endif
                     </div>
                     <div class="ld-actions">
-                        @if($ditolakLb)
-                            <form method="POST" action="{{ route('admin.logbook.setujui', $logbook) }}">
-                                @csrf
-                                <button class="ld-btn ld-btn-approve" type="submit">✓ Setujui</button>
-                            </form>
-                        @else
-                            <button class="ld-btn ld-btn-reject" type="button" data-toggle-reject="{{ $logbook->id }}">✕ Tolak</button>
-                        @endif
+                        <form method="POST" action="{{ route('admin.logbook.setujui', $logbook) }}">
+                            @csrf
+                            <button class="ld-btn ld-btn-approve" type="submit" @disabled(!$ditolakLb) title="{{ $ditolakLb ? 'Terima logbook ini' : 'Logbook sudah diterima' }}">✓ {{ $ditolakLb ? 'Terima' : 'Diterima' }}</button>
+                        </form>
+                        <button class="ld-btn ld-btn-reject" type="button" data-toggle-reject="{{ $logbook->id }}">✕ {{ $ditolakLb ? 'Ubah Alasan Tolak' : 'Tolak' }}</button>
                         <form method="POST" action="{{ route('admin.logbook.hapus', $logbook) }}" onsubmit="return confirm('Hapus logbook ini secara permanen?')">
                             @csrf
                             @method('DELETE')
                             <button class="ld-btn ld-btn-delete" type="submit">Hapus</button>
                         </form>
                     </div>
-                    @unless($ditolakLb)
-                        <form class="ld-reject" method="POST" action="{{ route('admin.logbook.tolak', $logbook) }}" id="ld-reject-{{ $logbook->id }}" style="margin-top:12px" @if(old('_tolak') != $logbook->id) hidden @endif>
-                            @csrf
-                            <input type="hidden" name="_tolak" value="{{ $logbook->id }}">
-                            <label for="ld-note-{{ $logbook->id }}">Alasan penolakan (dibaca mahasiswa) *</label>
-                            <textarea id="ld-note-{{ $logbook->id }}" name="catatan_admin" minlength="5" maxlength="2000" required placeholder="Contoh: Deskripsi tidak sesuai dengan bukti kegiatan. Mohon isi ulang dengan rincian pekerjaan.">{{ old('_tolak') == $logbook->id ? old('catatan_admin') : '' }}</textarea>
-                            <div class="ld-review-foot">
-                                <span class="ld-hint">Mahasiswa dapat mengisi ulang tanggal yang ditolak.</span>
-                                <button class="ld-btn ld-btn-reject" type="submit">Tolak Logbook</button>
-                            </div>
-                        </form>
-                    @endunless
+                    <form class="ld-reject" method="POST" action="{{ route('admin.logbook.tolak', $logbook) }}" id="ld-reject-{{ $logbook->id }}" style="margin-top:12px" @if(old('_tolak') != $logbook->id) hidden @endif>
+                        @csrf
+                        <input type="hidden" name="_tolak" value="{{ $logbook->id }}">
+                        <label for="ld-note-{{ $logbook->id }}">Alasan penolakan (dibaca mahasiswa) *</label>
+                        <textarea id="ld-note-{{ $logbook->id }}" name="catatan_admin" minlength="5" maxlength="2000" required placeholder="Contoh: Deskripsi tidak sesuai dengan bukti kegiatan. Mohon isi ulang dengan rincian pekerjaan.">{{ old('_tolak') == $logbook->id ? old('catatan_admin') : ($ditolakLb ? $logbook->catatan_admin : '') }}</textarea>
+                        <div class="ld-review-foot">
+                            <span class="ld-hint">Mahasiswa dapat mengisi ulang tanggal yang ditolak.</span>
+                            <button class="ld-btn ld-btn-reject" type="submit">Tolak Logbook</button>
+                        </div>
+                    </form>
                 </div>
             </article>
         @empty

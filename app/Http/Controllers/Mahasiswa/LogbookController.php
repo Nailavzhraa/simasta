@@ -18,8 +18,8 @@ class LogbookController extends Controller
     /** Rentang terpanjang satu entri logbook (kegiatan multi-hari). */
     public const MAKS_HARI_RENTANG = 31;
 
-    /** Palet lembut BPS: biru, hijau, oranye. */
-    public const WARNA_ENTRI = ['biru', 'hijau', 'oranye'];
+    /** Warna bar kegiatan (palet BPS biru, hijau, oranye + tosca, ungu). */
+    public const WARNA_ENTRI = ['biru', 'hijau', 'oranye', 'tosca', 'ungu'];
 
     public function __construct(private PresensiService $presensi)
     {
@@ -277,14 +277,75 @@ class LogbookController extends Controller
     }
 
     /**
-     * @return array{0:Carbon, 1:Carbon} Senin pertama dan Minggu terakhir yang tampil di grid bulan
+     * @return array{0:Carbon, 1:Carbon} Minggu pertama dan Sabtu terakhir yang tampil di grid bulan
      */
     public static function batasGrid(Carbon $awalBulan): array
     {
         return [
-            $awalBulan->copy()->startOfWeek(Carbon::MONDAY),
-            $awalBulan->copy()->endOfMonth()->endOfWeek(Carbon::SUNDAY),
+            $awalBulan->copy()->startOfWeek(Carbon::SUNDAY),
+            $awalBulan->copy()->endOfMonth()->endOfWeek(Carbon::SATURDAY),
         ];
+    }
+
+    /**
+     * Bar kegiatan per minggu, seperti kalender: satu kegiatan beberapa hari menjadi
+     * satu bar memanjang. Bar yang bertumpuk ditempatkan pada jalur (baris) berbeda.
+     *
+     * @param  array<int, array<int, array>>  $kalender  hasil susunKalender()
+     * @return array<int, array{bar: array<int, array>, jalur: int}>
+     */
+    public static function barMingguan(array $kalender): array
+    {
+        $hasil = [];
+
+        foreach ($kalender as $m => $hari) {
+            $segmen = [];
+
+            foreach ($hari as $kolom => $h) {
+                $lb = $h['logbook'];
+
+                if (!$lb) {
+                    continue;
+                }
+
+                if (isset($segmen[$lb['id']])) {
+                    $segmen[$lb['id']]['lebar']++;
+                    continue;
+                }
+
+                $segmen[$lb['id']] = [
+                    'logbook' => $lb,
+                    'kolom' => $kolom + 1,
+                    'lebar' => 1,
+                    'tanggal' => $h['tanggal'],
+                    // Ujung bulat hanya pada hari pertama/terakhir kegiatan.
+                    'awal' => $h['tanggal'] === $lb['tanggal'],
+                ];
+            }
+
+            // Kegiatan lebih panjang dulu, lalu urut tanggal: susunan lebih rapi.
+            $segmen = array_values($segmen);
+            usort($segmen, fn ($a, $b) => [$a['kolom'], -$a['lebar']] <=> [$b['kolom'], -$b['lebar']]);
+
+            $jalurAkhir = [];
+
+            foreach ($segmen as &$sg) {
+                $akhirSegmen = $sg['kolom'] + $sg['lebar'] - 1;
+                $sg['akhir'] =$hari[$akhirSegmen - 1]['tanggal'] === ($sg['logbook']['tanggal_selesai'] ?? $sg['logbook']['tanggal']);
+
+                $jalur = 0;
+                while (isset($jalurAkhir[$jalur]) && $jalurAkhir[$jalur] >= $sg['kolom']) {
+                    $jalur++;
+                }
+                $jalurAkhir[$jalur] = $akhirSegmen;
+                $sg['jalur'] = $jalur + 1;
+            }
+            unset($sg);
+
+            $hasil[$m] = ['bar' => $segmen, 'jalur' => count($jalurAkhir)];
+        }
+
+        return $hasil;
     }
 
     /**

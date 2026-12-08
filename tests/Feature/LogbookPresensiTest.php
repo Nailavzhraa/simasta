@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Http\Controllers\Mahasiswa\LogbookController;
 use App\Models\Logbook;
 use App\Models\User;
 use App\Services\PresensiService;
@@ -118,7 +119,7 @@ class LogbookPresensiTest extends TestCase
         $this->assertDatabaseCount('logbooks', 1);
     }
 
-    public function test_one_entry_can_cover_several_days_without_overlap(): void
+    public function test_one_entry_can_cover_several_days_and_days_can_hold_several_entries(): void
     {
         $student = $this->mahasiswa();
         $mulai = today()->subDays(2)->toDateString();
@@ -130,11 +131,22 @@ class LogbookPresensiTest extends TestCase
         $logbook = Logbook::sole();
         $this->assertCount(3, $logbook->daftarTanggal());
 
-        $this->post(route('mahasiswa.logbook.simpan'), $this->isian(['tanggal' => today()->subDay()->toDateString()]))
-            ->assertSessionHasErrors('tanggal');
+        // Kegiatan lain pada hari yang sudah terisi tetap boleh (bar bertumpuk).
+        $kemarin = today()->subDay()->toDateString();
+        $this->post(route('mahasiswa.logbook.simpan'), $this->isian(['tanggal' => $kemarin, 'kegiatan' => 'Rapat evaluasi tim']))
+            ->assertSessionHasNoErrors();
         $this->post(route('mahasiswa.logbook.simpan'), $this->isian(['tanggal' => today()->toDateString(), 'tanggal_selesai' => $mulai]))
             ->assertSessionHasErrors('tanggal_selesai');
-        $this->assertDatabaseCount('logbooks', 1);
+        $this->assertDatabaseCount('logbooks', 2);
+
+        $hari = collect($this->get('/mahasiswa/logbook')->assertOk()->viewData('kalender'))->flatten(1)->firstWhere('tanggal', $kemarin);
+        $this->assertCount(2, $hari['logbooks']);
+
+        // Batas kegiatan aktif per hari.
+        for ($i = 2; $i < LogbookController::MAKS_PER_HARI; $i++) {
+            $this->post(route('mahasiswa.logbook.simpan'), $this->isian(['tanggal' => $kemarin]))->assertSessionHasNoErrors();
+        }
+        $this->post(route('mahasiswa.logbook.simpan'), $this->isian(['tanggal' => $kemarin]))->assertSessionHasErrors('tanggal');
     }
 
     public function test_admin_rejects_approves_and_deletes_and_student_can_refill(): void
@@ -153,8 +165,8 @@ class LogbookPresensiTest extends TestCase
 
         $this->post(route('admin.logbook.tolak', $logbook), ['catatan_admin' => 'Bukti tidak sesuai']);
 
-        // Mahasiswa mengisi ulang tanggal yang ditolak: entri lama diganti.
-        $this->actingAs($student)->post(route('mahasiswa.logbook.simpan'), $this->isian(['kegiatan' => 'Perbaikan isian kegiatan']))
+        // Mahasiswa mengisi ulang logbook yang ditolak: entri lama diganti.
+        $this->actingAs($student)->post(route('mahasiswa.logbook.simpan'), $this->isian(['kegiatan' => 'Perbaikan isian kegiatan', 'ganti_id' => $logbook->id]))
             ->assertSessionHasNoErrors();
         $baru = Logbook::sole();
         $this->assertSame('Perbaikan isian kegiatan', $baru->kegiatan);

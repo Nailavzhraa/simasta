@@ -21,6 +21,9 @@ class LogbookController extends Controller
     /** Warna bar kegiatan (palet BPS biru, hijau, oranye + tosca, ungu). */
     public const WARNA_ENTRI = ['biru', 'hijau', 'oranye', 'tosca', 'ungu'];
 
+    /** Batas kegiatan aktif (tidak ditolak) pada satu tanggal. */
+    public const MAKS_PER_HARI = 5;
+
     public function __construct(private PresensiService $presensi)
     {
     }
@@ -135,6 +138,7 @@ class LogbookController extends Controller
             'tanggal_selesai' => $aturanSelesai,
             'kegiatan' => ['required', 'string', 'min:5', 'max:5000'],
             'capaian' => ['required', 'string', 'min:5', 'max:3000'],
+            'ganti_id' => ['nullable', 'integer'],
             'link_bukti' => ['required', 'string', 'max:2048', Tautan::aturan('Tautan bukti kegiatan harus berupa alamat web yang valid (diawali http:// atau https://).')],
         ], [
             'tanggal.required' => 'Tanggal kegiatan wajib dipilih.',
@@ -177,23 +181,37 @@ class LogbookController extends Controller
             // Kunci baris akun agar dua kiriman bersamaan tidak lolos cek bentrok.
             DB::table('users')->where('id', $user->id)->lockForUpdate()->firstOrFail();
 
-            $bentrok = Logbook::query()
+            // Satu hari boleh berisi beberapa kegiatan, dibatasi agar tidak asal-asalan.
+            $aktif = Logbook::query()
                 ->where('user_id', $user->id)
                 ->where('pengajuan_id', $pengajuan->id)
+                ->where('status', '!=', Logbook::DITOLAK)
                 ->dalamRentang($mulai, $akhirRentang)
                 ->get();
 
-            if ($bentrok->contains(fn (Logbook $l) => $l->status !== Logbook::DITOLAK)) {
-                $l = $bentrok->first(fn (Logbook $l) => $l->status !== Logbook::DITOLAK);
+            for ($tgl = Carbon::parse($mulai); $tgl->lte(Carbon::parse($akhirRentang)); $tgl->addDay()) {
+                $iso = $tgl->toDateString();
+                $jumlah = $aktif->filter(fn (Logbook $l) => in_array($iso, $l->daftarTanggal(), true))->count();
 
-                throw ValidationException::withMessages([
-                    'tanggal' => 'Sudah ada logbook pada ' . $l->rentang_label . '. '
-                        . 'Pilih tanggal lain atau klik tanggalnya untuk melihat kegiatan.',
-                ]);
+                if ($jumlah >= self::MAKS_PER_HARI) {
+                    throw ValidationException::withMessages([
+                        'tanggal' => 'Tanggal ' . $tgl->translatedFormat('d M Y') . ' sudah berisi '
+                            . self::MAKS_PER_HARI . ' kegiatan. Gabungkan kegiatan atau pilih tanggal lain.',
+                    ]);
+                }
             }
 
-            // Logbook yang ditolak Admin boleh diganti dengan isian baru.
-            $bentrok->each->delete();
+            // "Isi ulang" logbook yang ditolak Admin: entri lama diganti isian baru.
+            $diganti = 0;
+
+            if (!empty($data['ganti_id'])) {
+                $diganti = Logbook::query()
+                    ->whereKey($data['ganti_id'])
+                    ->where('user_id', $user->id)
+                    ->where('pengajuan_id', $pengajuan->id)
+                    ->where('status', Logbook::DITOLAK)
+                    ->delete();
+            }
 
             Logbook::create([
                 'user_id' => $user->id,
@@ -210,7 +228,7 @@ class LogbookController extends Controller
                 'ditinjau_at' => null,
             ]);
 
-            return $bentrok->count();
+            return $diganti;
         }, 3);
 
         $label = Carbon::parse($mulai)->translatedFormat('d F Y')
@@ -302,25 +320,21 @@ class LogbookController extends Controller
             $segmen = [];
 
             foreach ($hari as $kolom => $h) {
-                $lb = $h['logbook'];
+                foreach ($h['logbooks'] as $lb) {
+                    if (isset($segmen[$lb['id']])) {
+                        $segmen[$lb['id']]['lebar']++;
+                        continue;
+                    }
 
-                if (!$lb) {
-                    continue;
+                    $segmen[$lb['id']] = [
+                        'logbook' => $lb,
+                        'kolom' => $kolom + 1,
+                        'lebar' => 1,
+                        'tanggal' => $h['tanggal'],
+                        // Ujung bulat hanya pada hari pertama/terakhir kegiatan.
+                        'awal' => $h['tanggal'] === $lb['tanggal'],
+                    ];
                 }
-
-                if (isset($segmen[$lb['id']])) {
-                    $segmen[$lb['id']]['lebar']++;
-                    continue;
-                }
-
-                $segmen[$lb['id']] = [
-                    'logbook' => $lb,
-                    'kolom' => $kolom + 1,
-                    'lebar' => 1,
-                    'tanggal' => $h['tanggal'],
-                    // Ujung bulat hanya pada hari pertama/terakhir kegiatan.
-                    'awal' => $h['tanggal'] === $lb['tanggal'],
-                ];
             }
 
             // Kegiatan lebih panjang dulu, lalu urut tanggal: susunan lebih rapi.
@@ -331,7 +345,7 @@ class LogbookController extends Controller
 
             foreach ($segmen as &$sg) {
                 $akhirSegmen = $sg['kolom'] + $sg['lebar'] - 1;
-                $sg['akhir'] =$hari[$akhirSegmen - 1]['tanggal'] === ($sg['logbook']['tanggal_selesai'] ?? $sg['logbook']['tanggal']);
+                $sg['akhir'] = $hari[$akhirSegmen - 1]['tanggal'] === ($sg['logbook']['tanggal_selesai'] ?? $sg['logbook']['tanggal']);
 
                 $jalur = 0;
                 while (isset($jalurAkhir[$jalur]) && $jalurAkhir[$jalur] >= $sg['kolom']) {
@@ -380,7 +394,7 @@ class LogbookController extends Controller
             $data['jumlah_hari'] = count($daftar);
 
             foreach ($daftar as $ke => $tgl) {
-                $perTanggal[$tgl] ??= $data + ['hari_ke' => $ke + 1];
+                $perTanggal[$tgl][] = $data + ['hari_ke' => $ke + 1];
             }
         }
 
@@ -393,7 +407,8 @@ class LogbookController extends Controller
             $diPeriode = (!$batasAwal || $iso >= $batasAwal) && (!$batasAkhir || $iso <= $batasAkhir);
             $info = $presensiHari[$iso] ?? null;
             $status = PresensiService::klasifikasi($info, $iso, $hariIni, $diPeriode, $presensiTersedia);
-            $logbook = $perTanggal[$iso] ?? null;
+            $daftarLogbook = $perTanggal[$iso] ?? [];
+            $jumlahAktif = count(array_filter($daftarLogbook, fn ($l) => $l['status'] !== Logbook::DITOLAK));
 
             $kunci = null;
 
@@ -430,9 +445,10 @@ class LogbookController extends Controller
                     'jam_pulang' => $info['jam_pulang'] ?? null,
                     'keterangan' => $info['keterangan'] ?? null,
                 ],
-                'logbook' => $logbook,
-                // Tanggal yang tertutup logbook ditolak boleh diisi ulang.
-                'bisa_isi' => $kunci === null && (!$logbook || $logbook['status'] === Logbook::DITOLAK),
+                // Satu tanggal boleh berisi beberapa kegiatan (bar bertumpuk).
+                'logbooks' => $daftarLogbook,
+                'logbook' => $daftarLogbook[0] ?? null,
+                'bisa_isi' => $kunci === null && $jumlahAktif < self::MAKS_PER_HARI,
                 'kunci' => $kunci,
             ];
         }

@@ -110,7 +110,8 @@ SVG);
         'tanggal_mulai_aktual' => $mulai,
     ])->save();
 
-    // Contoh logbook pada hari kerja terakhir sebelum hari ini (tidak menimpa isian yang sudah ada).
+    // Contoh logbook pada hari kerja terakhir sebelum hari ini. Satu hari bisa berisi
+    // beberapa kegiatan; contoh yang sudah pernah dibuat tidak digandakan.
     $hariKerja = [];
     for ($t = today()->subDay(); count($hariKerja) < 6 && $t->gte($mulai); $t->subDay()) {
         if (!$t->isWeekend()) {
@@ -131,15 +132,23 @@ SVG);
                 'Tautan bukti belum menunjukkan hasil monitoring. Mohon lengkapi lalu isi ulang.'],
             [$hariKerja[5], null, 'Menyusun draf publikasi Kecamatan Dalam Angka 2026 bagian kependudukan',
                 'Draf publikasi (Word) bab kependudukan', Logbook::DISETUJUI, null],
+            // Beberapa kegiatan pada hari yang sama: bar bertumpuk di kalender.
+            [$hariKerja[2], null, 'Mengikuti rapat evaluasi mingguan tim pengolahan',
+                'Catatan hasil evaluasi dan target minggu depan', Logbook::DISETUJUI, null],
+            [$hariKerja[2], null, 'Entri data Survei Harga Konsumen pasar Kota Batu',
+                'Data harga 40 komoditas terinput di aplikasi', Logbook::DISETUJUI, null],
+            [$hariKerja[3], $hariKerja[4], 'Membuat infografis hasil Sensus Ekonomi 2026 untuk media sosial',
+                'Dua desain infografis (PNG) siap unggah', Logbook::DISETUJUI, null],
+            [$hariKerja[5], null, 'Pendampingan layanan konsultasi data di Pelayanan Statistik Terpadu (PST)',
+                'Rekap 6 pengunjung PST dan data yang diminta', Logbook::DISETUJUI, null],
         ];
     }
 
     $dibuat = 0;
     foreach ($contoh as $i => [$tgl, $selesai, $kegiatan, $capaian, $status, $catatan]) {
-        $akhir = ($selesai ?? $tgl)->toDateString();
-        $bentrok = Logbook::query()->where('user_id', $user->id)->where('pengajuan_id', $pengajuan->id)
-            ->dalamRentang($tgl->toDateString(), $akhir)->exists();
-        if ($bentrok) {
+        $sudahAda = Logbook::query()->where('user_id', $user->id)->where('pengajuan_id', $pengajuan->id)
+            ->whereDate('tanggal', $tgl->toDateString())->where('kegiatan', $kegiatan)->exists();
+        if ($sudahAda) {
             continue;
         }
         Logbook::create([

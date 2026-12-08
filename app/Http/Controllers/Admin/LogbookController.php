@@ -141,7 +141,7 @@ class LogbookController extends Controller
             $data['jumlah_hari'] = count($daftarTanggal);
 
             foreach ($daftarTanggal as $ke => $tanggal) {
-                $logbookPerTanggal[$logbook->pengajuan_id][$tanggal] ??= $data + ['hari_ke' => $ke + 1];
+                $logbookPerTanggal[$logbook->pengajuan_id][$tanggal][] = $data + ['hari_ke' => $ke + 1];
             }
         }
 
@@ -166,20 +166,26 @@ class LogbookController extends Controller
                     'jam_pulang' => $info['jam_pulang'] ?? null,
                     'keterangan' => $info['keterangan'] ?? null,
                 ];
-                $entry = $logbookPerTanggal[$pengajuan->id][$tanggal] ?? null;
+                // Satu tanggal bisa berisi beberapa kegiatan.
+                $entries = $logbookPerTanggal[$pengajuan->id][$tanggal] ?? [];
+                $aktif = array_values(array_filter($entries, fn ($e) => $e['status'] !== Logbook::DITOLAK));
+                $entry = $aktif[0] ?? $entries[0] ?? null;
 
                 if (isset($hitung[$presensi['kode']])) {
                     $hitung[$presensi['kode']]++;
                 }
 
-                if ($entry && !isset($sudahDihitung[$entry['id']])) {
-                    $sudahDihitung[$entry['id']] = true;
-                    $hitung[$entry['status'] === Logbook::DITOLAK ? 'ditolak' : 'logbook']++;
+                foreach ($entries as $e) {
+                    if (!isset($sudahDihitung[$e['id']])) {
+                        $sudahDihitung[$e['id']] = true;
+                        $hitung[$e['status'] === Logbook::DITOLAK ? 'ditolak' : 'logbook']++;
+                    }
                 }
 
                 $matriks[$pengajuan->id][$tanggal] = [
                     'presensi' => $presensi,
                     'entry' => $entry,
+                    'entries' => $entries,
                 ] + $this->selLogbook($entry, $presensi, $tgl, $diPeriode);
             }
 

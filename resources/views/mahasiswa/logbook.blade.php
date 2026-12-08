@@ -33,10 +33,13 @@
     $dataHari = $semuaHari->filter(fn ($h) => $h['di_bulan'])->mapWithKeys(fn ($h) => [$h['tanggal'] => [
         'label' => $h['label'],
         'presensi' => $h['presensi'],
-        'logbook' => $h['logbook'],
+        'logbooks' => array_column($h['logbooks'], 'id'),
         'bisa_isi' => $h['bisa_isi'],
         'kunci' => $h['kunci'],
     ]]);
+
+    // Data setiap kegiatan (satu tanggal bisa berisi beberapa kegiatan).
+    $dataEntri = $semuaHari->pluck('logbooks')->flatten(1)->keyBy('id');
 @endphp
 
 <style>
@@ -212,7 +215,7 @@ body.lkc-modal-open{overflow:hidden}
                             @php
                                 $kode = $hari['presensi']['kode'];
                                 $tandai = in_array($kode, ['hadir', 'izin', 'sakit', 'tidak_hadir', 'belum_absen'], true) ? 'p-' . $kode : '';
-                                $lb = $hari['logbook'];
+                                $jumlahLb = count($hari['logbooks']);
                                 $kelas = collect([
                                     !$hari['di_bulan'] ? 'other' : null,
                                     $hari['akhir_pekan'] ? 'weekend' : null,
@@ -220,7 +223,7 @@ body.lkc-modal-open{overflow:hidden}
                                     $hari['hari_ini'] ? 'today' : null,
                                 ])->filter()->implode(' ');
                                 $aria = $hari['label'] . ', ' . $hari['presensi']['label']
-                                    . ($lb ? ', logbook ' . $lb['status'] : ($hari['bisa_isi'] ? ', bisa diisi' : ''));
+                                    . ($jumlahLb ? ', ' . $jumlahLb . ' kegiatan' : '') . ($hari['bisa_isi'] ? ', bisa diisi' : '');
                                 $tag = $hari['di_bulan'] ? 'button' : 'div';
                             @endphp
                             <{{ $tag }} @if($hari['di_bulan']) type="button" data-date="{{ $hari['tanggal'] }}" aria-label="{{ $aria }}" title="{{ $hari['presensi']['label'] }}" @else aria-hidden="true" @endif
@@ -231,9 +234,9 @@ body.lkc-modal-open{overflow:hidden}
                                         <span class="lkc-ptag {{ $tandai }}">{{ match($kode) { 'hadir' => $hari['presensi']['jam_masuk'] ?: 'Hadir', 'izin' => 'Izin', 'sakit' => 'Sakit', 'tidak_hadir' => 'Absen', default => 'Belum absen' } }}</span>
                                     @endif
                                 </span>
-                                @if($hari['di_bulan'] && !$lb && $hari['bisa_isi'])
-                                    <span class="lkc-addhint">+ Isi kegiatan</span>
-                                @elseif($hari['di_bulan'] && !$lb && $kode === 'belum_absen' && $wajibAbsen)
+                                @if($hari['di_bulan'] && $hari['bisa_isi'])
+                                    <span class="lkc-addhint">+ {{ $jumlahLb ? 'Tambah kegiatan' : 'Isi kegiatan' }}</span>
+                                @elseif($hari['di_bulan'] && !$jumlahLb && $kode === 'belum_absen' && $wajibAbsen)
                                     <span class="lkc-lockhint"><i class="bi bi-lock"></i> Absen dulu</span>
                                 @endif
                             </{{ $tag }}>
@@ -246,7 +249,7 @@ body.lkc-modal-open{overflow:hidden}
                                 $judul = \Illuminate\Support\Str::of($lb['kegiatan'])->before("\n")->squish();
                                 $kelasBar = $lb['warna'] . (!$bar['awal'] ? ' lanjut-kiri' : '') . (!$bar['akhir'] ? ' lanjut-kanan' : '') . (!$bisaKlik ? ' mati' : '');
                             @endphp
-                            <{{ $bisaKlik ? 'button' : 'div' }} @if($bisaKlik) type="button" data-date="{{ $bar['tanggal'] }}" @endif
+                            <{{ $bisaKlik ? 'button' : 'div' }} @if($bisaKlik) type="button" data-id="{{ $lb['id'] }}" data-date="{{ $bar['tanggal'] }}" @endif
                                 class="lkc-bar {{ $kelasBar }}"
                                 style="grid-column: {{ $bar['kolom'] }} / span {{ $bar['lebar'] }}; grid-row: {{ $bar['jalur'] + 1 }}"
                                 title="{{ $lb['rentang'] }} · {{ $lb['status'] === 'ditolak' ? 'Ditolak Admin' : 'Disetujui' }} — {{ \Illuminate\Support\Str::limit($lb['kegiatan'], 160) }}">
@@ -314,6 +317,7 @@ body.lkc-modal-open{overflow:hidden}
         <div class="lkc-dialog-body">
             <form action="{{ route('mahasiswa.logbook.simpan') }}" method="POST" id="lkcForm">
                 @csrf
+                <input id="lkcGanti" type="hidden" name="ganti_id" value="{{ old('ganti_id') }}">
                 <div class="lkc-row2">
                     <div class="lkc-field">
                         <label>Tanggal mulai</label>
@@ -356,6 +360,7 @@ body.lkc-modal-open{overflow:hidden}
                 <div class="lkc-view-row" id="lkcExistingNoteRow"><strong>Catatan Admin</strong><div class="lkc-readonly" id="lkcExistingNote"></div></div>
                 <div class="lkc-dialog-actions">
                     <button type="button" class="lkc-btn light" data-close>Tutup</button>
+                    <button type="button" class="lkc-btn light" id="lkcTambahLain" hidden><i class="bi bi-plus-lg"></i> Tambah Kegiatan Lain</button>
                     <button type="button" class="lkc-btn" id="lkcIsiUlang" hidden><i class="bi bi-arrow-repeat"></i> Isi Ulang</button>
                 </div>
             </div>
@@ -382,6 +387,8 @@ body.lkc-modal-open{overflow:hidden}
     const textarea = $('lkcKegiatan'), capaianInput = $('lkcCapaian'), buktiInput = $('lkcBukti');
     const saveButton = $('lkcSimpan'), title = $('lkcModalTitle'), sub = $('lkcModalSub');
     const days = @json($dataHari);
+    const entries = @json($dataEntri);
+    const gantiInput = $('lkcGanti');
     const today = @json($hariIni);
     const maxDate = @json($maksTanggal);
 
@@ -413,15 +420,17 @@ body.lkc-modal-open{overflow:hidden}
         $('lkcTanggalLabel').textContent = d ? d.label : date;
         endInput.min = date;
         endInput.max = maxDate;
-        if (!keep) { endInput.value = ''; textarea.value = ''; capaianInput.value = ''; buktiInput.value = ''; }
+        if (!keep) { endInput.value = ''; textarea.value = ''; capaianInput.value = ''; buktiInput.value = ''; gantiInput.value = ''; }
         saveButton.disabled = false;
         saveButton.innerHTML = '<i class="bi bi-send"></i> Simpan Logbook';
         counters();
         open();
     };
 
-    const showEntry = (date, d) => {
-        const lb = d.logbook;
+    const showEntry = (date, id) => {
+        const d = days[date] || days[entries[id]?.tanggal];
+        const lb = entries[id];
+        if (!d || !lb) return;
         only(existing);
         title.textContent = 'Detail Kegiatan';
         sub.textContent = presensiText(d.presensi);
@@ -438,8 +447,12 @@ body.lkc-modal-open{overflow:hidden}
         $('lkcExistingNoteRow').hidden = !lb.catatan_admin;
         $('lkcExistingNote').textContent = lb.catatan_admin || '';
         const ulang = $('lkcIsiUlang');
-        ulang.hidden = !(lb.status === 'ditolak' && d.bisa_isi);
-        ulang.onclick = () => showForm(days[lb.tanggal]?.bisa_isi ? lb.tanggal : date);
+        const tglUlang = days[lb.tanggal]?.bisa_isi ? lb.tanggal : date;
+        ulang.hidden = !(lb.status === 'ditolak' && days[tglUlang]?.bisa_isi);
+        ulang.onclick = () => { showForm(tglUlang); gantiInput.value = lb.id; title.textContent = 'Isi Ulang Kegiatan'; };
+        const lain = $('lkcTambahLain');
+        lain.hidden = !(days[date]?.bisa_isi);
+        lain.onclick = () => showForm(date);
         open();
     };
 
@@ -456,16 +469,17 @@ body.lkc-modal-open{overflow:hidden}
     const show = date => {
         const d = days[date];
         if (!d) return;
-        if (d.logbook) showEntry(date, d);
-        else if (d.bisa_isi) showForm(date);
+        if (d.bisa_isi) showForm(date);
+        else if (d.logbooks.length) showEntry(date, d.logbooks[0]);
         else showLocked(date, d);
     };
 
-    document.querySelectorAll('.lkc-day[data-date], .lkc-bar[data-date]').forEach(btn => btn.addEventListener('click', () => { lastTrigger = btn; show(btn.dataset.date); }));
+    document.querySelectorAll('.lkc-day[data-date]').forEach(btn => btn.addEventListener('click', () => { lastTrigger = btn; show(btn.dataset.date); }));
+    document.querySelectorAll('.lkc-bar[data-id]').forEach(btn => btn.addEventListener('click', () => { lastTrigger = btn; showEntry(btn.dataset.date, btn.dataset.id); }));
 
     $('lkcTambah')?.addEventListener('click', () => {
         lastTrigger = $('lkcTambah');
-        const kosong = Object.keys(days).filter(t => days[t].bisa_isi && !days[t].logbook);
+        const kosong = Object.keys(days).filter(t => days[t].bisa_isi);
         if (kosong.length) showForm(kosong.includes(today) ? today : kosong[kosong.length - 1]);
         else alert('Tidak ada tanggal yang bisa diisi pada bulan ini.');
     });
@@ -489,6 +503,7 @@ body.lkc-modal-open{overflow:hidden}
         if (days[oldDate]) {
             showForm(oldDate, true);
             endInput.value = @json(old('tanggal_selesai', ''));
+            gantiInput.value = @json(old('ganti_id', ''));
         }
     @endif
 })();

@@ -758,6 +758,13 @@
     .ml-unknown { background:#f8fafc; color:#cbd5e1; }
     .ml-cell { position:relative; }
     .ml-cell .ml-letter { font-size:13px; font-weight:800; }
+    .ml-cell .ml-count { position:absolute; bottom:-4px; right:-4px; min-width:15px; height:15px; padding:0 3px; border-radius:8px; background:#193c63; color:#fff; font-size:9px; font-weight:800; line-height:15px; text-align:center; border:1px solid #fff; }
+    .ml-entry-tabs { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 14px; }
+    .ml-entry-tabs[hidden] { display:none; }
+    .ml-entry-tab { border:1px solid #d6e1ee; background:#f5f8fc; color:#35516d; border-radius:999px; padding:5px 12px; font:inherit; font-size:12px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:6px; }
+    .ml-entry-tab i { width:8px; height:8px; border-radius:50%; background:#1fa95b; }
+    .ml-entry-tab.ditolak i { background:#d93636; }
+    .ml-entry-tab.aktif { background:#245fa6; border-color:#245fa6; color:#fff; }
     .ml-cell .ml-pdot { position:absolute; top:3px; right:3px; width:7px; height:7px; border-radius:50%; border:1px solid #fff; }
     .ml-pdot.hadir { background:#10b981; } .ml-pdot.izin { background:#f59e0b; } .ml-pdot.sakit { background:#3b82f6; } .ml-pdot.tidak_hadir { background:#ef4444; }
     .ml-present { box-shadow: inset 0 0 0 2px #a7f3d0; }
@@ -980,6 +987,7 @@
                                         $sel = $matriks[$pengajuan->id][$tanggal];
                                         $p = $sel['presensi'];
                                         $entry = $sel['entry'];
+                                        $jumlahEntri = count($sel['entries']);
 
                                         if ($modePresensi) {
                                             [$kelas, $isi, $label] = match ($p['kode']) {
@@ -1003,7 +1011,7 @@
                                             'nama' => $nama, 'inisial' => $inisial, 'foto' => $foto,
                                             'nim' => $mhs?->nim ?: '—', 'tim' => $timNama, 'pembimbing' => $pembimbingNama,
                                             'tanggal' => $tgl['label'], 'status' => $sel['label'], 'class' => $sel['kelas'],
-                                            'presensi' => $p, 'entry' => $entry,
+                                            'presensi' => $p, 'entries' => $sel['entries'],
                                             'detail_url' => route('admin.logbook.show', ['user' => $pengajuan->user_id, 'pengajuan_id' => $pengajuan->id, 'tanggal' => $tanggal, 'bulan' => $bulan, 'tahun' => $tahun]),
                                         ];
                                         $titik = !$modePresensi && $entry && in_array($p['kode'], ['hadir', 'izin', 'sakit', 'tidak_hadir'], true) ? $p['kode'] : null;
@@ -1011,7 +1019,7 @@
                                     <td class="ml-date-cell">
                                         <button type="button" class="ml-cell {{ $kelas }}"
                                             data-logbook="{{ json_encode($modalData, JSON_INVALID_UTF8_SUBSTITUTE) }}"
-                                            title="{{ $nama }} · {{ $tanggal }} · {{ $label }}{{ !$modePresensi && $entry ? ' · Presensi: ' . $p['label'] : '' }}"
+                                            title="{{ $nama }} · {{ $tanggal }} · {{ $label }}{{ !$modePresensi && $jumlahEntri > 1 ? ' · ' . $jumlahEntri . ' kegiatan' : '' }}{{ !$modePresensi && $entry ? ' · Presensi: ' . $p['label'] : '' }}"
                                             aria-label="{{ $nama }}, {{ $tanggal }}, {{ $label }}">
                                             @if($isi)
                                                 <span class="ml-letter">{{ $isi }}</span>
@@ -1019,6 +1027,7 @@
                                                 <i class="bi {{ $sel['ikon'] }}"></i>
                                             @endif
                                             @if($titik)<span class="ml-pdot {{ $titik }}"></span>@endif
+                                            @if(!$modePresensi && $jumlahEntri > 1)<span class="ml-count" title="{{ $jumlahEntri }} kegiatan">{{ $jumlahEntri }}</span>@endif
                                         </button>
                                     </td>
                                 @endforeach
@@ -1086,6 +1095,8 @@
             </div>
         </div>
 
+        <div class="ml-entry-tabs" id="mlEntriTabs" hidden></div>
+
         <div class="ml-detail-field"><h3>Pembimbing Lapangan</h3><div class="ml-detail-text" id="mlModalPembimbing">—</div></div>
         <div class="ml-detail-field"><h3>Deskripsi Aktivitas</h3><div class="ml-detail-text" id="mlModalKegiatan">—</div></div>
         <div class="ml-detail-field" data-entry-only><h3>Capaian</h3><div class="ml-detail-text" id="mlModalCapaian">—</div></div>
@@ -1150,7 +1161,6 @@ document.addEventListener('DOMContentLoaded', function () {
         let data;
         try { data = JSON.parse(button.dataset.logbook); } catch (e) { return; }
         lastTrigger = button;
-        const entry = data.entry || null;
         const p = data.presensi || {};
 
         setText('mlModalNama', data.nama);
@@ -1164,46 +1174,68 @@ document.addEventListener('DOMContentLoaded', function () {
         foto.hidden = true; foto.removeAttribute('src'); foto.onerror = () => { foto.hidden = true; };
         if (validUrl(data.foto)) { foto.src = data.foto; foto.hidden = false; }
 
-        const status = $('mlModalStatus');
-        status.className = 'ml-detail-status';
-        const kelasUtama = (data.class || '').split(' ')[0];
-        status.classList.add(statusClasses.includes(kelasUtama) ? kelasUtama : 'ml-empty');
-        status.textContent = entry ? (entry.status === 'ditolak' ? 'Ditolak' : 'Disetujui') : 'Tidak ada logbook';
-        $('mlModalRentang').textContent = entry && entry.jumlah_hari > 1 ? 'Kegiatan ' + entry.rentang + ' (' + entry.jumlah_hari + ' hari)' : '';
+        const entries = data.entries || [];
+        const tabs = $('mlEntriTabs');
+        tabs.innerHTML = '';
+        tabs.hidden = entries.length < 2;
+        entries.forEach((e, i) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'ml-entry-tab' + (e.status === 'ditolak' ? ' ditolak' : '');
+            b.innerHTML = '<i></i>';
+            b.append('Kegiatan ' + (i + 1));
+            b.title = e.kegiatan;
+            b.addEventListener('click', () => tampilkan(i));
+            tabs.append(b);
+        });
 
-        const pres = $('mlModalPresensi');
-        pres.className = 'ml-detail-value ' + (p.kode || '');
-        pres.textContent = p.label || '—';
-        $('mlModalPresensiSub').textContent = p.kode === 'hadir'
-            ? [p.jam_masuk && 'Masuk ' + p.jam_masuk, p.jam_pulang && 'Pulang ' + p.jam_pulang].filter(Boolean).join(' · ')
-            : (p.keterangan || '');
+        const tampilkan = idx => {
+            const entry = entries[idx] || null;
+            tabs.querySelectorAll('.ml-entry-tab').forEach((b, i) => b.classList.toggle('aktif', i === idx));
+            const status = $('mlModalStatus');
+            status.className = 'ml-detail-status';
+            const kelasUtama = (data.class || '').split(' ')[0];
+            status.classList.add(entry ? (entry.status === 'ditolak' ? 'ml-rejected' : 'ml-done') : (statusClasses.includes(kelasUtama) ? kelasUtama : 'ml-empty'));
+            status.textContent = entry ? (entry.status === 'ditolak' ? 'Ditolak' : 'Disetujui') : 'Tidak ada logbook';
+            $('mlModalRentang').textContent = entry && entry.jumlah_hari > 1 ? 'Kegiatan ' + entry.rentang + ' (' + entry.jumlah_hari + ' hari)' : '';
 
-        setText('mlModalKegiatan', entry ? entry.kegiatan : (kosong[p.kode] || 'Belum ada logbook pada tanggal ini.'));
-        dialog.querySelectorAll('[data-entry-only]').forEach(el => el.hidden = !entry);
-        if (entry) {
-            setText('mlModalCapaian', entry.capaian);
-            setText('mlModalCatatan', entry.catatan_admin || 'Tidak ada catatan Admin.');
-            const bukti = $('mlModalBukti'), ok = validUrl(entry.link_bukti);
-            bukti.hidden = !ok; $('mlModalBuktiKosong').hidden = ok;
-            if (ok) { bukti.href = entry.link_bukti; bukti.textContent = '↗ ' + entry.link_bukti; } else bukti.removeAttribute('href');
-        }
+            const pres = $('mlModalPresensi');
+            pres.className = 'ml-detail-value ' + (p.kode || '');
+            pres.textContent = p.label || '—';
+            $('mlModalPresensiSub').textContent = p.kode === 'hadir'
+                ? [p.jam_masuk && 'Masuk ' + p.jam_masuk, p.jam_pulang && 'Pulang ' + p.jam_pulang].filter(Boolean).join(' · ')
+                : (p.keterangan || '');
 
-        const actions = $('mlActions');
-        actions.hidden = !entry;
-        $('mlFormTolak').hidden = true;
-        $('mlCatatanTolak').value = '';
-        if (entry) {
-            $('mlFormSetujui').action = entry.url_setujui;
-            $('mlFormTolak').action = entry.url_tolak;
-            $('mlFormHapus').action = entry.url_hapus;
-            const ditolak = entry.status === 'ditolak';
-            $('mlBtnSetujui').disabled = !ditolak;
-            $('mlLabelTerima').textContent = ditolak ? 'Terima' : 'Diterima';
-            $('mlBtnSetujui').title = ditolak ? 'Terima logbook ini' : 'Logbook sudah diterima';
-            $('mlBtnTolak').disabled = false;
-            $('mlBtnTolak').lastChild.textContent = ditolak ? ' Ubah Alasan Tolak' : ' Tolak';
-            $('mlCatatanTolak').value = ditolak ? (entry.catatan_admin || '') : '';
-        }
+            setText('mlModalKegiatan', entry ? entry.kegiatan : (kosong[p.kode] || 'Belum ada logbook pada tanggal ini.'));
+            dialog.querySelectorAll('[data-entry-only]').forEach(el => el.hidden = !entry);
+            if (entry) {
+                setText('mlModalCapaian', entry.capaian);
+                setText('mlModalCatatan', entry.catatan_admin || 'Tidak ada catatan Admin.');
+                const bukti = $('mlModalBukti'), ok = validUrl(entry.link_bukti);
+                bukti.hidden = !ok; $('mlModalBuktiKosong').hidden = ok;
+                if (ok) { bukti.href = entry.link_bukti; bukti.textContent = '↗ ' + entry.link_bukti; } else bukti.removeAttribute('href');
+            }
+
+            const actions = $('mlActions');
+            actions.hidden = !entry;
+            $('mlFormTolak').hidden = true;
+            $('mlCatatanTolak').value = '';
+            if (entry) {
+                $('mlFormSetujui').action = entry.url_setujui;
+                $('mlFormTolak').action = entry.url_tolak;
+                $('mlFormHapus').action = entry.url_hapus;
+                const ditolak = entry.status === 'ditolak';
+                $('mlBtnSetujui').disabled = !ditolak;
+                $('mlLabelTerima').textContent = ditolak ? 'Terima' : 'Diterima';
+                $('mlBtnSetujui').title = ditolak ? 'Terima logbook ini' : 'Logbook sudah diterima';
+                $('mlBtnTolak').disabled = false;
+                $('mlBtnTolak').lastChild.textContent = ditolak ? ' Ubah Alasan Tolak' : ' Tolak';
+                $('mlCatatanTolak').value = ditolak ? (entry.catatan_admin || '') : '';
+            }
+
+        };
+        const pertama = entries.findIndex(e => e.status !== 'ditolak');
+        tampilkan(pertama >= 0 ? pertama : 0);
 
         const detailUrl = $('mlModalDetailUrl');
         detailUrl.hidden = false;

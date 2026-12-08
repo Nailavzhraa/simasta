@@ -130,6 +130,7 @@ SVG);
             [$hariKerja[4], null, 'Monitoring press rilis BRS Inflasi Kota Batu bulan lalu',
                 'Ringkasan rilis BRS untuk unggahan media sosial', Logbook::DITOLAK,
                 'Tautan bukti belum menunjukkan hasil monitoring. Mohon lengkapi lalu isi ulang.'],
+            // Masih belum selesai: muncul di pilihan "Lanjutkan kegiatan" pada formulir.
             [$hariKerja[5], null, 'Menyusun draf publikasi Kecamatan Dalam Angka 2026 bagian kependudukan',
                 'Draf publikasi (Word) bab kependudukan', Logbook::DISETUJUI, null],
             // Beberapa kegiatan pada hari yang sama: bar bertumpuk di kalender.
@@ -137,6 +138,9 @@ SVG);
                 'Catatan hasil evaluasi dan target minggu depan', Logbook::DISETUJUI, null],
             [$hariKerja[2], null, 'Entri data Survei Harga Konsumen pasar Kota Batu',
                 'Data harga 40 komoditas terinput di aplikasi', Logbook::DISETUJUI, null],
+            // Kegiatan belum selesai yang dilanjutkan esok harinya (dipilih dari daftar).
+            [$hariKerja[3], null, 'Entri data Survei Harga Konsumen pasar Kota Batu',
+                'Lanjutan: 35 komoditas sisa terinput, entri selesai', Logbook::DISETUJUI, null],
             [$hariKerja[3], $hariKerja[4], 'Membuat infografis hasil Sensus Ekonomi 2026 untuk media sosial',
                 'Dua desain infografis (PNG) siap unggah', Logbook::DISETUJUI, null],
             [$hariKerja[5], null, 'Pendampingan layanan konsultasi data di Pelayanan Statistik Terpadu (PST)',
@@ -144,26 +148,45 @@ SVG);
         ];
     }
 
+    // Kegiatan yang masih berjalan: muncul di pilihan "Lanjutkan kegiatan" pada formulir.
+    $belumSelesai = 'Menyusun draf publikasi Kecamatan Dalam Angka 2026 bagian kependudukan';
+
     $dibuat = 0;
+    $sebelumnya = []; // kegiatan => logbook pertama dari rangkaian (kegiatan yang dilanjutkan)
     foreach ($contoh as $i => [$tgl, $selesai, $kegiatan, $capaian, $status, $catatan]) {
-        $sudahAda = Logbook::query()->where('user_id', $user->id)->where('pengajuan_id', $pengajuan->id)
-            ->whereDate('tanggal', $tgl->toDateString())->where('kegiatan', $kegiatan)->exists();
-        if ($sudahAda) {
-            continue;
+        $ada = Logbook::query()->where('user_id', $user->id)->where('pengajuan_id', $pengajuan->id)
+            ->whereDate('tanggal', $tgl->toDateString())->where('kegiatan', $kegiatan)->first();
+
+        if (!$ada) {
+            $ada = Logbook::create([
+                'user_id' => $user->id,
+                'pengajuan_id' => $pengajuan->id,
+                'tanggal' => $tgl->toDateString(),
+                'tanggal_selesai' => $selesai?->toDateString(),
+                'kegiatan' => $kegiatan,
+                'capaian' => $capaian,
+                'link_bukti' => 'https://drive.google.com/file/d/contoh-logbook-aiska-' . ($i + 1) . '/view',
+                'berlanjut' => $kegiatan === $belumSelesai,
+                'lanjutan_dari' => isset($sebelumnya[$kegiatan]) ? $sebelumnya[$kegiatan]->rangkaian_id : null,
+                'status' => $status,
+                'catatan_admin' => $catatan,
+                'ditinjau_at' => $catatan ? now() : null,
+            ]);
+            $dibuat++;
+
+            // Isian sebelumnya sudah dilanjutkan, jadi tidak lagi "belum selesai".
+            if (isset($sebelumnya[$kegiatan])) {
+                $sebelumnya[$kegiatan]->update(['berlanjut' => false]);
+            }
         }
-        Logbook::create([
-            'user_id' => $user->id,
-            'pengajuan_id' => $pengajuan->id,
-            'tanggal' => $tgl->toDateString(),
-            'tanggal_selesai' => $selesai?->toDateString(),
-            'kegiatan' => $kegiatan,
-            'capaian' => $capaian,
-            'link_bukti' => 'https://drive.google.com/file/d/contoh-logbook-aiska-' . ($i + 1) . '/view',
-            'status' => $status,
-            'catatan_admin' => $catatan,
-            'ditinjau_at' => $catatan ? now() : null,
-        ]);
-        $dibuat++;
+
+        // Contoh lama (dibuat sebelum fitur ini) tetap ditandai belum selesai.
+        if ($kegiatan === $belumSelesai && !$ada->berlanjut
+            && !Logbook::query()->where('lanjutan_dari', $ada->rangkaian_id)->exists()) {
+            $ada->update(['berlanjut' => true]);
+        }
+
+        $sebelumnya[$kegiatan] = $ada;
     }
 
     return [$user->fresh(), $pengajuan, $timKerja, $pembimbing, $dibuat];

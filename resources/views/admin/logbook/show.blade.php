@@ -199,7 +199,7 @@
                             </div>
                         @endif
                     </div>
-                    <div class="ld-content ld-content-main"><strong>Deskripsi Aktivitas</strong><p>{{ $logbook->kegiatan }}</p></div>
+                    <div class="ld-content ld-content-main"><strong>Deskripsi Aktivitas</strong><p>{{ $logbook->kegiatan }}</p>@if($logbook->lanjutan_dari || $logbook->berlanjut)<p style="margin-top:6px;font-size:12px;font-weight:700;color:#9a5a00">{{ collect([$logbook->lanjutan_dari ? '↳ Lanjutan kegiatan sebelumnya' : null, $logbook->berlanjut ? '⏳ Belum selesai (berlanjut)' : null])->filter()->implode(' · ') }}</p>@endif</div>
                     <div class="ld-content ld-content-main"><strong>Capaian</strong><p>{{ $logbook->capaian ?: '—' }}</p></div>
                     <div class="ld-content ld-content-main"><strong>Bukti Kegiatan</strong>
                         @if(\App\Support\Tautan::valid($logbook->link_bukti))

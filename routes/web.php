@@ -243,6 +243,7 @@ if (app()->environment('local')) {
             return view('mahasiswa.logbook', [
                 'pengajuan' => $pengajuan,
                 'logbooks' => new \Illuminate\Pagination\LengthAwarePaginator([], 0, 10, 1, ['path' => request()->url()]),
+                'kegiatanBerjalan' => collect(),
                 'statistik' => ['total' => 0, 'disetujui' => 0, 'ditolak' => 0, 'hadir' => null],
                 'kalender' => MahasiswaLogbookController::susunKalender($pengajuan, $awalBulan, collect(), [], false),
                 'awalBulan' => $awalBulan,

@@ -22,6 +22,7 @@
     $presensiUrl = config('services.presensi.url');
     $wajibAbsen = $wajibAbsen ?? false;
     $presensiTersedia = $presensiTersedia ?? false;
+    $kegiatanBerjalan = $kegiatanBerjalan ?? collect();
 
     $semuaHari = collect($kalender)->flatten(1);
     $hariIniData = $semuaHari->firstWhere('tanggal', $hariIni);
@@ -130,6 +131,20 @@
 .lkc-field input:focus,.lkc-field textarea:focus{outline:0;border-color:#3674ae;box-shadow:0 0 0 3px #e4f0fb}
 .lkc-field input[readonly]{background:#f6f9fc}
 .lkc-row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.lkc-field select{width:100%;padding:11px 12px;border:1px solid #d8e3ef;border-radius:9px;color:#294562;font:inherit;font-size:13px;background:#fff;cursor:pointer}
+.lkc-field select:focus{outline:0;border-color:#3674ae;box-shadow:0 0 0 3px #e4f0fb}
+.lkc-lanjut{background:#f4f8fd;border:1px solid #dce7f3;border-radius:12px;padding:12px 14px;margin-bottom:16px}
+.lkc-lanjut label{display:flex;align-items:center;gap:6px}
+.lkc-lanjut .lkc-help{margin-top:7px}
+.lkc-field textarea.terisi{background:#f6f9fc}
+.lkc-check{display:flex;align-items:flex-start;gap:10px;padding:11px 13px;margin:-4px 0 16px;border:1px dashed #f0c27a;background:#fffaf0;border-radius:10px;font-size:12px;color:#7a4b06;cursor:pointer;line-height:1.5}
+.lkc-check input{width:16px;height:16px;margin:1px 0 0;accent-color:#ef8a0c;flex:none}
+.lkc-sudah{background:#f1f8f4;border:1px solid #cdebd9;border-radius:10px;padding:9px 12px;margin:0 0 16px;font-size:12px;color:#25654a}
+.lkc-sudah ul{margin:5px 0 0;padding-left:18px}
+.lkc-badge.jalan{background:#fff3df;color:#9a5a00}
+.lkc-badge.lanjut{background:#eaf2fd;color:#245fa6}
+.lkc-bar .bi{font-size:11px;flex:none}
+.lkc-alert .lkc-btn-mini{margin-left:auto;border:1px solid #9fd8b8;background:#fff;color:#166f48;border-radius:8px;padding:5px 10px;font:inherit;font-size:12px;font-weight:800;cursor:pointer}
 .lkc-help{color:#7b8da2;font-size:11px;line-height:1.6;margin:6px 0 0}.lkc-help.example{background:#f6f9fd;border:1px dashed #d4e1ef;border-radius:8px;padding:7px 10px}
 .lkc-count{float:right;font-weight:600;color:#93a3b5;font-size:10.5px}.lkc-count.short{color:#c0392b}.lkc-count.ok{color:#14895c}
 .lkc-dialog-actions{position:sticky;bottom:0;z-index:2;display:flex;justify-content:flex-end;align-items:center;gap:9px;flex-wrap:wrap;margin:6px -22px 0;padding:14px 22px;background:#fff;border-top:1px solid #edf1f6;box-shadow:0 -6px 14px rgba(25,60,99,.05)}
@@ -161,7 +176,14 @@ body.lkc-modal-open{overflow:hidden}
         <i class="bi bi-calendar3 lkc-hero-icon" aria-hidden="true"></i>
     </header>
 
-    @if(session('success'))<div class="lkc-alert success" role="status"><i class="bi bi-check-circle"></i> {{ session('success') }}</div>@endif
+    @if(session('success'))
+        <div class="lkc-alert success" role="status" style="align-items:center">
+            <i class="bi bi-check-circle"></i> <span>{{ session('success') }}</span>
+            @if(session('tanggal_tersimpan'))
+                <button type="button" class="lkc-btn-mini" data-tambah-tanggal="{{ session('tanggal_tersimpan') }}"><i class="bi bi-plus-lg"></i> Tambah kegiatan lain di tanggal ini</button>
+            @endif
+        </div>
+    @endif
     @if(session('error'))<div class="lkc-alert error" role="alert">{{ session('error') }}</div>@endif
     @if($errors->any())
         <div class="lkc-alert error" role="alert"><div><strong>Periksa isian:</strong><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div></div>
@@ -252,8 +274,8 @@ body.lkc-modal-open{overflow:hidden}
                             <{{ $bisaKlik ? 'button' : 'div' }} @if($bisaKlik) type="button" data-id="{{ $lb['id'] }}" data-date="{{ $bar['tanggal'] }}" @endif
                                 class="lkc-bar {{ $kelasBar }}"
                                 style="grid-column: {{ $bar['kolom'] }} / span {{ $bar['lebar'] }}; grid-row: {{ $bar['jalur'] + 1 }}"
-                                title="{{ $lb['rentang'] }} · {{ $lb['status'] === 'ditolak' ? 'Ditolak Admin' : 'Disetujui' }} — {{ \Illuminate\Support\Str::limit($lb['kegiatan'], 160) }}">
-                                <i class="lkc-dot" aria-hidden="true"></i><span>{{ $judul }}</span>
+                                title="{{ $lb['rentang'] }} · {{ $lb['status'] === 'ditolak' ? 'Ditolak Admin' : 'Disetujui' }}{{ $lb['berlanjut'] ? ' · Belum selesai' : '' }} — {{ \Illuminate\Support\Str::limit($lb['kegiatan'], 160) }}">
+                                <i class="lkc-dot" aria-hidden="true"></i>@if($lb['lanjutan'])<i class="bi bi-arrow-return-right" aria-label="lanjutan"></i>@endif<span>{{ $judul }}</span>@if($lb['berlanjut'])<i class="bi bi-hourglass-split" aria-label="belum selesai" style="margin-left:auto"></i>@endif
                             </{{ $bisaKlik ? 'button' : 'div' }}>
                         @endforeach
                     </div>
@@ -284,7 +306,10 @@ body.lkc-modal-open{overflow:hidden}
                     @forelse($logbooks as $logbook)
                         <tr>
                             <td style="white-space:nowrap">{{ $logbook->rentang_label }}</td>
-                            <td class="activity">{{ $logbook->kegiatan }}</td>
+                            <td class="activity">{{ $logbook->kegiatan }}
+                                @if($logbook->lanjutan_dari)<br><span class="lkc-badge lanjut" style="margin-top:5px"><i class="bi bi-arrow-return-right"></i> Lanjutan</span>@endif
+                                @if($logbook->berlanjut)<br><span class="lkc-badge jalan" style="margin-top:5px"><i class="bi bi-hourglass-split"></i> Belum selesai</span>@endif
+                            </td>
                             <td class="activity">{{ $logbook->capaian ?: '—' }}</td>
                             <td>
                                 @if(\App\Support\Tautan::valid($logbook->link_bukti))
@@ -318,6 +343,23 @@ body.lkc-modal-open{overflow:hidden}
             <form action="{{ route('mahasiswa.logbook.simpan') }}" method="POST" id="lkcForm">
                 @csrf
                 <input id="lkcGanti" type="hidden" name="ganti_id" value="{{ old('ganti_id') }}">
+
+                <div class="lkc-sudah" id="lkcSudah" hidden><strong><i class="bi bi-check2-circle"></i> Sudah diisi di tanggal ini:</strong><ul id="lkcSudahList"></ul>Isi kegiatan lain dengan topik berbeda di bawah.</div>
+
+                @if($kegiatanBerjalan->isNotEmpty())
+                    <div class="lkc-lanjut lkc-field" id="lkcLanjutWrap">
+                        <label for="lkcLanjut"><i class="bi bi-hourglass-split" style="color:#ef8a0c"></i> Kegiatan</label>
+                        <select id="lkcLanjut" name="lanjutan_dari">
+                            <option value="">+ Kegiatan baru (ketik sendiri)</option>
+                            <optgroup label="Lanjutkan kegiatan yang belum selesai">
+                                @foreach($kegiatanBerjalan as $kb)
+                                    <option value="{{ $kb['id'] }}" data-akhir="{{ $kb['akhir'] }}" @selected((string) old('lanjutan_dari') === (string) $kb['id'])>{{ \Illuminate\Support\Str::limit(\Illuminate\Support\Str::squish($kb['kegiatan']), 70) }} (terakhir {{ $kb['rentang'] }})</option>
+                                @endforeach
+                            </optgroup>
+                        </select>
+                        <p class="lkc-help">Pilih kegiatan yang belum selesai supaya tidak perlu mengetik ulang deskripsinya. Cukup isi capaian/progres hari ini.</p>
+                    </div>
+                @endif
                 <div class="lkc-row2">
                     <div class="lkc-field">
                         <label>Tanggal mulai</label>
@@ -340,6 +382,10 @@ body.lkc-modal-open{overflow:hidden}
                     <textarea id="lkcCapaian" name="capaian" minlength="5" maxlength="3000" required placeholder="Contoh: Membuat publikasi atau file Excel hasil perbaikan data">{{ old('capaian') }}</textarea>
                     <p class="lkc-help">Tuliskan hasil nyata kegiatan, misalnya publikasi, tabel Excel, atau laporan. Minimal 5 karakter.</p>
                 </div>
+                <label class="lkc-check" for="lkcBerlanjut">
+                    <input type="checkbox" id="lkcBerlanjut" name="berlanjut" value="1" @checked(old('berlanjut'))>
+                    <span><strong>Kegiatan ini belum selesai</strong><br>Centang jika akan dilanjutkan di hari lain. Nanti kegiatan ini muncul di pilihan "Lanjutkan kegiatan" sehingga tidak perlu diketik ulang.</span>
+                </label>
                 <div class="lkc-field">
                     <label for="lkcBukti">Tautan bukti kegiatan *</label>
                     <div class="lkc-inputicon"><i class="bi bi-link-45deg"></i><input id="lkcBukti" type="url" name="link_bukti" maxlength="2048" required placeholder="https://drive.google.com/... atau tautan lain" value="{{ old('link_bukti') }}"></div>
@@ -389,6 +435,52 @@ body.lkc-modal-open{overflow:hidden}
     const days = @json($dataHari);
     const entries = @json($dataEntri);
     const gantiInput = $('lkcGanti');
+    const lanjutSelect = $('lkcLanjut'), lanjutWrap = $('lkcLanjutWrap'), berlanjutInput = $('lkcBerlanjut');
+    const berjalan = @json($kegiatanBerjalan->keyBy('id'));
+
+    // Pilih kegiatan yang belum selesai: deskripsi & tautan terisi otomatis.
+    const pakaiLanjutan = () => {
+        const kb = lanjutSelect && berjalan[lanjutSelect.value];
+        if (kb) {
+            textarea.value = kb.kegiatan;
+            if (!buktiInput.value) buktiInput.value = kb.link_bukti || '';
+            textarea.classList.add('terisi');
+            berlanjutInput.checked = true;
+            capaianInput.focus();
+        } else if (textarea.classList.contains('terisi')) {
+            textarea.value = '';
+            buktiInput.value = '';
+            textarea.classList.remove('terisi');
+            berlanjutInput.checked = false;
+        }
+        counters();
+    };
+    lanjutSelect?.addEventListener('change', pakaiLanjutan);
+
+    // Hanya kegiatan yang terakhir dikerjakan sebelum tanggal ini yang bisa dilanjutkan.
+    const saringLanjutan = date => {
+        if (!lanjutSelect) return;
+        let ada = 0;
+        lanjutSelect.querySelectorAll('option[data-akhir]').forEach(o => {
+            const boleh = o.dataset.akhir < date;
+            o.hidden = !boleh; o.disabled = !boleh;
+            if (boleh) ada++;
+            if (!boleh && o.selected) lanjutSelect.value = '';
+        });
+        lanjutWrap.hidden = ada === 0;
+    };
+
+    const tampilkanSudahAda = date => {
+        const ids = days[date]?.logbooks || [];
+        const list = $('lkcSudahList');
+        list.innerHTML = '';
+        ids.map(id => entries[id]).filter(Boolean).forEach(e => {
+            const li = document.createElement('li');
+            li.textContent = e.kegiatan.split('\n')[0].slice(0, 90) + (e.status === 'ditolak' ? ' (ditolak)' : '');
+            list.append(li);
+        });
+        $('lkcSudah').hidden = ids.length === 0;
+    };
     const today = @json($hariIni);
     const maxDate = @json($maksTanggal);
 
@@ -420,7 +512,13 @@ body.lkc-modal-open{overflow:hidden}
         $('lkcTanggalLabel').textContent = d ? d.label : date;
         endInput.min = date;
         endInput.max = maxDate;
-        if (!keep) { endInput.value = ''; textarea.value = ''; capaianInput.value = ''; buktiInput.value = ''; gantiInput.value = ''; }
+        if (!keep) {
+            endInput.value = ''; textarea.value = ''; capaianInput.value = ''; buktiInput.value = ''; gantiInput.value = '';
+            berlanjutInput.checked = false; textarea.classList.remove('terisi');
+            if (lanjutSelect) lanjutSelect.value = '';
+        }
+        saringLanjutan(date);
+        tampilkanSudahAda(date);
         saveButton.disabled = false;
         saveButton.innerHTML = '<i class="bi bi-send"></i> Simpan Logbook';
         counters();
@@ -435,9 +533,11 @@ body.lkc-modal-open{overflow:hidden}
         title.textContent = 'Detail Kegiatan';
         sub.textContent = presensiText(d.presensi);
         $('lkcExistingDate').textContent = lb.rentang + (lb.jumlah_hari > 1 ? ' (' + lb.jumlah_hari + ' hari)' : '');
-        $('lkcExistingStatus').innerHTML = lb.status === 'ditolak'
+        $('lkcExistingStatus').innerHTML = (lb.status === 'ditolak'
             ? '<span class="lkc-badge no"><i class="bi bi-x-circle"></i> Ditolak Admin</span>'
-            : '<span class="lkc-badge ok"><i class="bi bi-check-circle"></i> Disetujui</span>';
+            : '<span class="lkc-badge ok"><i class="bi bi-check-circle"></i> Disetujui</span>')
+            + (lb.lanjutan ? ' <span class="lkc-badge lanjut"><i class="bi bi-arrow-return-right"></i> Lanjutan</span>' : '')
+            + (lb.berlanjut ? ' <span class="lkc-badge jalan"><i class="bi bi-hourglass-split"></i> Belum selesai</span>' : '');
         $('lkcExistingText').textContent = lb.kegiatan || '—';
         $('lkcExistingCapaian').textContent = lb.capaian || '—';
         const link = $('lkcExistingBukti');
@@ -477,6 +577,12 @@ body.lkc-modal-open{overflow:hidden}
     document.querySelectorAll('.lkc-day[data-date]').forEach(btn => btn.addEventListener('click', () => { lastTrigger = btn; show(btn.dataset.date); }));
     document.querySelectorAll('.lkc-bar[data-id]').forEach(btn => btn.addEventListener('click', () => { lastTrigger = btn; showEntry(btn.dataset.date, btn.dataset.id); }));
 
+    document.querySelectorAll('[data-tambah-tanggal]').forEach(btn => btn.addEventListener('click', () => {
+        lastTrigger = btn;
+        if (days[btn.dataset.tambahTanggal]?.bisa_isi) showForm(btn.dataset.tambahTanggal);
+        else show(btn.dataset.tambahTanggal);
+    }));
+
     $('lkcTambah')?.addEventListener('click', () => {
         lastTrigger = $('lkcTambah');
         const kosong = Object.keys(days).filter(t => days[t].bisa_isi);
@@ -504,6 +610,7 @@ body.lkc-modal-open{overflow:hidden}
             showForm(oldDate, true);
             endInput.value = @json(old('tanggal_selesai', ''));
             gantiInput.value = @json(old('ganti_id', ''));
+            if (lanjutSelect && lanjutSelect.value) textarea.classList.add('terisi');
         }
     @endif
 })();

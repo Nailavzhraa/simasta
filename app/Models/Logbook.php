@@ -23,6 +23,8 @@ class Logbook extends Model
         'kegiatan',
         'capaian',
         'link_bukti',
+        'berlanjut',
+        'lanjutan_dari',
         'pembelajaran',
         'kendala',
         'status',
@@ -34,6 +36,7 @@ class Logbook extends Model
         'tanggal' => 'date',
         'tanggal_selesai' => 'date',
         'ditinjau_at' => 'datetime',
+        'berlanjut' => 'boolean',
     ];
 
     public function user(): BelongsTo
@@ -68,6 +71,14 @@ class Logbook extends Model
         }
 
         return $this->tanggal->translatedFormat('d M Y');
+    }
+
+    /**
+     * Id rangkaian kegiatan: logbook pertama, atau dirinya sendiri.
+     */
+    public function getRangkaianIdAttribute(): int
+    {
+        return (int) ($this->lanjutan_dari ?? $this->id);
     }
 
     public function getDitolakAttribute(): bool
@@ -121,6 +132,8 @@ class Logbook extends Model
             'kegiatan' => $this->kegiatan,
             'capaian' => $this->capaian,
             'link_bukti' => $this->link_bukti,
+            'berlanjut' => (bool) $this->berlanjut,
+            'lanjutan' => $this->lanjutan_dari !== null,
             'status' => $this->status,
             'catatan_admin' => $this->catatan_admin,
             'ditinjau_at' => $this->ditinjau_at?->format('d/m/Y H:i'),

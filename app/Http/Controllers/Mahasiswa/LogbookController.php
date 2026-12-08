@@ -65,6 +65,23 @@ class LogbookController extends Controller
             $presensiTersedia
         );
 
+        // Kegiatan yang belum selesai: bisa dipilih untuk dilanjutkan tanpa mengetik ulang.
+        $kegiatanBerjalan = Logbook::query()
+            ->where('user_id', $user->id)
+            ->where('pengajuan_id', $pengajuan->id)
+            ->where('berlanjut', true)
+            ->where('status', '!=', Logbook::DITOLAK)
+            ->orderByDesc('tanggal')
+            ->orderByDesc('id')
+            ->get()
+            ->map(fn (Logbook $l) => [
+                'id' => $l->id,
+                'kegiatan' => $l->kegiatan,
+                'link_bukti' => $l->link_bukti,
+                'akhir' => $l->tanggal_akhir->toDateString(),
+                'rentang' => $l->rentang_label,
+            ]);
+
         $logbooks = Logbook::query()
             ->where('user_id', $user->id)
             ->where('pengajuan_id', $pengajuan->id)
@@ -97,6 +114,7 @@ class LogbookController extends Controller
         return view('mahasiswa.logbook', [
             'pengajuan' => $pengajuan,
             'logbooks' => $logbooks,
+            'kegiatanBerjalan' => $kegiatanBerjalan,
             'statistik' => $statistik,
             'kalender' => $kalender,
             'awalBulan' => $awalBulan,
@@ -139,6 +157,8 @@ class LogbookController extends Controller
             'kegiatan' => ['required', 'string', 'min:5', 'max:5000'],
             'capaian' => ['required', 'string', 'min:5', 'max:3000'],
             'ganti_id' => ['nullable', 'integer'],
+            'lanjutan_dari' => ['nullable', 'integer'],
+            'berlanjut' => ['nullable', 'boolean'],
             'link_bukti' => ['required', 'string', 'max:2048', Tautan::aturan('Tautan bukti kegiatan harus berupa alamat web yang valid (diawali http:// atau https://).')],
         ], [
             'tanggal.required' => 'Tanggal kegiatan wajib dipilih.',
@@ -203,14 +223,45 @@ class LogbookController extends Controller
 
             // "Isi ulang" logbook yang ditolak Admin: entri lama diganti isian baru.
             $diganti = 0;
+            $rangkaianLama = null;
 
             if (!empty($data['ganti_id'])) {
-                $diganti = Logbook::query()
+                $lama = Logbook::query()
                     ->whereKey($data['ganti_id'])
                     ->where('user_id', $user->id)
                     ->where('pengajuan_id', $pengajuan->id)
                     ->where('status', Logbook::DITOLAK)
-                    ->delete();
+                    ->first();
+
+                if ($lama) {
+                    // Isian ulang tetap bagian dari rangkaian kegiatan yang sama.
+                    $rangkaianLama = $lama->lanjutan_dari;
+                    $diganti = (int) $lama->delete();
+                }
+            }
+
+            // Melanjutkan kegiatan yang belum selesai dari hari sebelumnya.
+            $rangkaian = $rangkaianLama;
+
+            if (!empty($data['lanjutan_dari'])) {
+                $induk = Logbook::query()
+                    ->whereKey($data['lanjutan_dari'])
+                    ->where('user_id', $user->id)
+                    ->where('pengajuan_id', $pengajuan->id)
+                    ->where('berlanjut', true)
+                    ->where('status', '!=', Logbook::DITOLAK)
+                    ->lockForUpdate()
+                    ->first();
+
+                if (!$induk || $induk->tanggal_akhir->toDateString() >= $mulai) {
+                    throw ValidationException::withMessages([
+                        'lanjutan_dari' => 'Kegiatan yang dipilih tidak dapat dilanjutkan pada tanggal ini. Pilih kegiatan lain atau isi sebagai kegiatan baru.',
+                    ]);
+                }
+
+                $rangkaian = $induk->rangkaian_id;
+                // Hanya isian terakhir yang tampil di daftar "belum selesai".
+                $induk->update(['berlanjut' => false]);
             }
 
             Logbook::create([
@@ -221,6 +272,8 @@ class LogbookController extends Controller
                 'kegiatan' => trim($data['kegiatan']),
                 'capaian' => trim($data['capaian']),
                 'link_bukti' => $data['link_bukti'],
+                'berlanjut' => (bool) ($data['berlanjut'] ?? false),
+                'lanjutan_dari' => $rangkaian,
                 'pembelajaran' => null,
                 'kendala' => null,
                 'status' => Logbook::DISETUJUI,
@@ -236,6 +289,7 @@ class LogbookController extends Controller
 
         return redirect()
             ->route('mahasiswa.logbook', ['bulan' => Carbon::parse($mulai)->format('Y-m')])
+            ->with('tanggal_tersimpan', $mulai)
             ->with('success', 'Logbook ' . $label . ' berhasil disimpan.'
                 . ($diganti ? ' Logbook yang sebelumnya ditolak sudah diganti.' : ''));
     }
@@ -390,7 +444,7 @@ class LogbookController extends Controller
             $daftar = $logbook->daftarTanggal();
             $data['warna'] = $logbook->status === Logbook::DITOLAK
                 ? 'ditolak'
-                : self::WARNA_ENTRI[$logbook->id % count(self::WARNA_ENTRI)];
+                : self::WARNA_ENTRI[$logbook->rangkaian_id % count(self::WARNA_ENTRI)];
             $data['jumlah_hari'] = count($daftar);
 
             foreach ($daftar as $ke => $tgl) {

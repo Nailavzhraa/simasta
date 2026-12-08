@@ -1197,7 +1197,11 @@ document.addEventListener('DOMContentLoaded', function () {
             const kelasUtama = (data.class || '').split(' ')[0];
             status.classList.add(entry ? (entry.status === 'ditolak' ? 'ml-rejected' : 'ml-done') : (statusClasses.includes(kelasUtama) ? kelasUtama : 'ml-empty'));
             status.textContent = entry ? (entry.status === 'ditolak' ? 'Ditolak' : 'Disetujui') : 'Tidak ada logbook';
-            $('mlModalRentang').textContent = entry && entry.jumlah_hari > 1 ? 'Kegiatan ' + entry.rentang + ' (' + entry.jumlah_hari + ' hari)' : '';
+            $('mlModalRentang').textContent = entry ? [
+                entry.jumlah_hari > 1 ? 'Kegiatan ' + entry.rentang + ' (' + entry.jumlah_hari + ' hari)' : '',
+                entry.lanjutan ? 'Lanjutan kegiatan sebelumnya' : '',
+                entry.berlanjut ? 'Belum selesai (berlanjut)' : '',
+            ].filter(Boolean).join(' · ') : '';
 
             const pres = $('mlModalPresensi');
             pres.className = 'ml-detail-value ' + (p.kode || '');

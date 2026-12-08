@@ -149,6 +149,39 @@ class LogbookPresensiTest extends TestCase
         $this->post(route('mahasiswa.logbook.simpan'), $this->isian(['tanggal' => $kemarin]))->assertSessionHasErrors('tanggal');
     }
 
+    public function test_unfinished_activity_can_be_continued_from_the_dropdown(): void
+    {
+        $student = $this->mahasiswa();
+        $this->actingAs($student);
+        $kemarin = today()->subDay()->toDateString();
+
+        $this->post(route('mahasiswa.logbook.simpan'), $this->isian(['tanggal' => $kemarin, 'berlanjut' => '1']))
+            ->assertSessionHasNoErrors();
+        $awal = Logbook::sole();
+        $this->assertTrue($awal->berlanjut);
+
+        // Muncul di pilihan "Lanjutkan kegiatan yang belum selesai".
+        $this->get('/mahasiswa/logbook')->assertOk()->assertSee('Lanjutkan kegiatan yang belum selesai');
+
+        // Tidak bisa melanjutkan pada tanggal yang sama atau sebelumnya.
+        $this->post(route('mahasiswa.logbook.simpan'), $this->isian(['tanggal' => $kemarin, 'lanjutan_dari' => $awal->id]))
+            ->assertSessionHasErrors('lanjutan_dari');
+
+        $this->post(route('mahasiswa.logbook.simpan'), $this->isian(['lanjutan_dari' => $awal->id, 'capaian' => 'Progres hari kedua']))
+            ->assertSessionHasNoErrors()->assertSessionHas('tanggal_tersimpan', today()->toDateString());
+
+        $lanjutan = Logbook::latest('id')->first();
+        $this->assertSame($awal->id, (int) $lanjutan->lanjutan_dari);
+        $this->assertFalse($lanjutan->berlanjut);
+        $this->assertFalse($awal->fresh()->berlanjut);
+
+        // Masih bisa menambah kegiatan lain dengan topik berbeda di hari yang sama.
+        $this->post(route('mahasiswa.logbook.simpan'), $this->isian(['kegiatan' => 'Rapat koordinasi tim']))
+            ->assertSessionHasNoErrors();
+        $this->assertDatabaseCount('logbooks', 3);
+        $this->get('/mahasiswa/logbook')->assertOk()->assertDontSee('Lanjutkan kegiatan yang belum selesai');
+    }
+
     public function test_admin_rejects_approves_and_deletes_and_student_can_refill(): void
     {
         $student = $this->mahasiswa();

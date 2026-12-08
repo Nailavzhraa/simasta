@@ -39,8 +39,9 @@
 @endphp
 
 <style>
-.lkc{--lkc-blue:#245fa6;--lkc-navy:#193c63;--lkc-line:#e1e9f2;--lkc-muted:#71839b;color:#263e59;font-family:inherit;max-width:1440px;margin:0 auto}
-.lkc *{box-sizing:border-box}.lkc button,.lkc input,.lkc textarea{font-family:inherit}
+.lkc,.lkc-overlay{--lkc-blue:#245fa6;--lkc-navy:#193c63;--lkc-line:#e1e9f2;--lkc-muted:#71839b;color:#263e59}
+.lkc{font-family:inherit;max-width:1440px;margin:0 auto}
+.lkc *,.lkc-overlay *{box-sizing:border-box}.lkc button,.lkc input,.lkc textarea,.lkc-overlay button,.lkc-overlay input,.lkc-overlay textarea,.lkc-overlay a{font-family:inherit}
 .lkc-hero{background:linear-gradient(110deg,#fff 0%,#edf5ff 65%,#e9f8ee 100%);padding:24px 26px;border:1px solid #d9e6f0;border-radius:15px;display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:17px}
 .lkc-eyebrow{font-size:10px;font-weight:800;color:#2467a9;letter-spacing:.09em;text-transform:uppercase}.lkc h1{font-size:24px;margin:7px 0;color:#173e6c}.lkc-hero p{font-size:12px;color:#6a7e95;margin:0;line-height:1.65;max-width:760px}.lkc-hero-icon{font-size:30px;color:#477bb5}
 .lkc-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:17px}.lkc-stat{background:#fff;border:1px solid var(--lkc-line);padding:16px;border-radius:13px;display:flex;align-items:center;gap:12px}.lkc-stat i{font-size:20px;color:#2369b4;background:#ebf3ff;padding:11px;border-radius:11px}.lkc-stat.green i{color:#0e9866;background:#e7f8ef}.lkc-stat.red i{color:#c0392b;background:#ffeceb}.lkc-stat.orange i{color:#c77a19;background:#fff4e3}.lkc-stat span{font-size:11px;color:var(--lkc-muted);display:block}.lkc-stat strong{font-size:24px;color:var(--lkc-navy)}
@@ -96,19 +97,26 @@
 
 /* Popup */
 .lkc-overlay{position:fixed;inset:0;z-index:1200;background:rgba(17,33,54,.58);padding:20px;display:none;align-items:center;justify-content:center}.lkc-overlay.open{display:flex}
-.lkc-dialog{background:#fff;width:min(100%,580px);max-height:92vh;overflow:auto;border-radius:16px;box-shadow:0 20px 60px rgba(18,35,59,.28)}
+.lkc-dialog{background:#fff;width:min(100%,600px);max-height:92vh;display:flex;flex-direction:column;overflow:hidden;border-radius:16px;box-shadow:0 20px 60px rgba(18,35,59,.28)}
 .lkc-dialog-head{background:linear-gradient(110deg,#1f5d9f,#2a78c2);color:#fff;padding:17px 21px;display:flex;align-items:center;justify-content:space-between;gap:10px}.lkc-dialog-head h2{color:#fff;font-size:16px;margin:0}.lkc-dialog-head small{display:block;font-size:11px;opacity:.85;margin-top:3px}
 .lkc-close{color:#fff;border:0;background:transparent;font-size:24px;cursor:pointer;line-height:1}
-.lkc-dialog-body{padding:21px}
+.lkc-dialog-body{padding:20px 22px 0;overflow-y:auto;flex:1 1 auto}
+.lkc-dialog-body>form,.lkc-dialog-body>div{padding-bottom:0}
 .lkc-field{margin-bottom:16px}.lkc-field label{display:block;margin:0 0 7px;font-size:12px;font-weight:750;color:#435c75}.lkc-field label small{font-weight:500;color:#8394a8}
 .lkc-field input,.lkc-field textarea{width:100%;padding:11px 12px;border:1px solid #d8e3ef;border-radius:9px;color:#294562;font-size:13px;background:#fff}
-.lkc-field textarea{min-height:110px;resize:vertical;line-height:1.6}.lkc-field textarea#lkcCapaian{min-height:80px}
+.lkc-field textarea{min-height:96px;resize:vertical;line-height:1.6}.lkc-field textarea#lkcCapaian{min-height:72px}
+.lkc-field textarea::placeholder,.lkc-field input::placeholder{color:#9aabbd}
+.lkc-datebox{display:flex;align-items:center;gap:9px;min-height:44px;padding:10px 12px;border:1px solid #d8e3ef;border-radius:9px;background:#f6f9fc;color:#294562;font-size:13px;font-weight:700}
+.lkc-datebox i{color:#2467a9}
+.lkc-inputicon{position:relative}.lkc-inputicon i{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#7d93ab;pointer-events:none}.lkc-inputicon input{padding-left:36px}
 .lkc-field input:focus,.lkc-field textarea:focus{outline:0;border-color:#3674ae;box-shadow:0 0 0 3px #e4f0fb}
 .lkc-field input[readonly]{background:#f6f9fc}
 .lkc-row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .lkc-help{color:#7b8da2;font-size:11px;line-height:1.6;margin:6px 0 0}.lkc-help.example{background:#f6f9fd;border:1px dashed #d4e1ef;border-radius:8px;padding:7px 10px}
-.lkc-count{float:right;font-weight:600;color:#93a3b5;font-size:10.5px}.lkc-count.short{color:#c0392b}
-.lkc-dialog-actions{display:flex;justify-content:flex-end;gap:9px;border-top:1px solid #edf1f6;padding-top:16px;flex-wrap:wrap}
+.lkc-count{float:right;font-weight:600;color:#93a3b5;font-size:10.5px}.lkc-count.short{color:#c0392b}.lkc-count.ok{color:#14895c}
+.lkc-dialog-actions{position:sticky;bottom:0;z-index:2;display:flex;justify-content:flex-end;align-items:center;gap:9px;flex-wrap:wrap;margin:6px -22px 0;padding:14px 22px;background:#fff;border-top:1px solid #edf1f6;box-shadow:0 -6px 14px rgba(25,60,99,.05)}
+.lkc-dialog-actions .lkc-btn{min-height:42px;padding:10px 18px}
+#lkcSimpan{min-width:160px}
 .lkc-readonly{white-space:pre-wrap;overflow-wrap:anywhere;background:#f6f9fc;padding:12px;border:1px solid #e2eaf2;border-radius:9px;font-size:12px;line-height:1.6}
 .lkc-view-row{margin-bottom:13px}.lkc-view-row strong{font-size:11px;color:#5e7590;display:block;margin-bottom:6px}
 .lkc-proof-link{color:#225eaa;font-weight:700;text-decoration:none;font-size:12px;overflow-wrap:anywhere}.lkc-proof-link:hover{text-decoration:underline}
@@ -294,15 +302,16 @@ body.lkc-modal-open{overflow:hidden}
                 @csrf
                 <div class="lkc-row2">
                     <div class="lkc-field">
-                        <label for="lkcTanggal">Tanggal mulai *</label>
-                        <input id="lkcTanggal" type="date" name="tanggal" min="{{ $batasAwal }}" max="{{ $maksTanggal }}" value="{{ old('tanggal') }}" required readonly>
+                        <label>Tanggal mulai</label>
+                        <div class="lkc-datebox"><i class="bi bi-calendar-event"></i><span id="lkcTanggalLabel">—</span></div>
+                        <input id="lkcTanggal" type="hidden" name="tanggal" value="{{ old('tanggal') }}">
                     </div>
                     <div class="lkc-field">
                         <label for="lkcSelesai">Tanggal selesai <small>(opsional)</small></label>
                         <input id="lkcSelesai" type="date" name="tanggal_selesai" max="{{ $maksTanggal }}" value="{{ old('tanggal_selesai') }}">
                     </div>
                 </div>
-                <p class="lkc-help" style="margin:-8px 0 14px">Isi tanggal selesai jika satu proyek/tugas dikerjakan beberapa hari (mis. tanggal 1–3), cukup satu deskripsi.@if($wajibAbsen) Setiap hari kerja dalam rentang harus sudah absen masuk.@endif</p>
+                <p class="lkc-help" style="margin:-8px 0 16px">Isi tanggal selesai jika satu proyek/tugas dikerjakan beberapa hari (mis. tanggal 1–3), cukup satu deskripsi.@if($wajibAbsen) Setiap hari kerja dalam rentang harus sudah absen masuk.@endif</p>
 
                 <div class="lkc-field">
                     <label for="lkcKegiatan">Deskripsi aktivitas * <span class="lkc-count" data-count-for="lkcKegiatan"></span></label>
@@ -315,7 +324,7 @@ body.lkc-modal-open{overflow:hidden}
                 </div>
                 <div class="lkc-field">
                     <label for="lkcBukti">Tautan bukti kegiatan *</label>
-                    <input id="lkcBukti" type="url" name="link_bukti" maxlength="2048" required placeholder="https://..." value="{{ old('link_bukti') }}">
+                    <div class="lkc-inputicon"><i class="bi bi-link-45deg"></i><input id="lkcBukti" type="url" name="link_bukti" maxlength="2048" required placeholder="https://drive.google.com/... atau tautan lain" value="{{ old('link_bukti') }}"></div>
                     <p class="lkc-help">Boleh tautan apa saja (Google Drive, OneDrive, Dropbox, GitHub, dll.). Pastikan aksesnya bisa dibuka Admin.</p>
                 </div>
                 <div class="lkc-dialog-actions">
@@ -370,8 +379,9 @@ body.lkc-modal-open{overflow:hidden}
     };
     const counters = () => document.querySelectorAll('[data-count-for]').forEach(el => {
         const n = ($(el.dataset.countFor).value || '').trim().length;
-        el.textContent = n + ' karakter' + (n < 5 ? ' (min. 5)' : '');
-        el.classList.toggle('short', n < 5);
+        el.textContent = n === 0 ? 'min. 5 karakter' : (n < 5 ? n + ' karakter (min. 5)' : '✓ ' + n + ' karakter');
+        el.classList.toggle('short', n > 0 && n < 5);
+        el.classList.toggle('ok', n >= 5);
     });
     [textarea, capaianInput].forEach(el => el.addEventListener('input', counters));
 
@@ -386,6 +396,7 @@ body.lkc-modal-open{overflow:hidden}
         title.textContent = 'Tambah Kegiatan';
         sub.textContent = (d ? d.label : date) + (d ? ' · ' + presensiText(d.presensi) : '');
         dateInput.value = date;
+        $('lkcTanggalLabel').textContent = d ? d.label : date;
         endInput.min = date;
         endInput.max = maxDate;
         if (!keep) { endInput.value = ''; textarea.value = ''; capaianInput.value = ''; buktiInput.value = ''; }

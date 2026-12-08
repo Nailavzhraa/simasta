@@ -6,7 +6,8 @@
 #   4. hak baca SIMASTA ke schema presensi (logbook wajib absen, monitoring)
 #   5. akun uji Aiska (diterima magang -> bisa login SIMASTA & Presensi)
 #
-# Pemakaian:  sudo DUMMY_PASSWORD='...' bash update-server.sh [branch/tag/commit]   (default: main)
+# Pemakaian:  sudo bash update-server.sh [branch/tag/commit]   (default: main)
+# Buat/atur ulang akun uji Aiska: sudo DUMMY_PASSWORD='...' bash update-server.sh
 # Password akun uji sengaja tidak ditulis di sini karena repositori GitHub publik.
 set -Eeuo pipefail
 umask 027
@@ -22,7 +23,6 @@ app_php() { (cd "$target" && runuser -u simasta -- env PHP_INI_SCAN_DIR= "$php" 
 artisan() { app_php artisan "$@"; }
 langkah() { printf '\n==> %s\n' "$*"; }
 
-[[ -n ${DUMMY_PASSWORD:-} ]] || { echo "Isi password akun uji: sudo DUMMY_PASSWORD='...' bash $0"; exit 1; }
 [[ -f $target/.env && -x $php && -f $target/vendor/autoload.php ]] \
     || { echo "Instalasi SIMASTA tidak ditemukan di $target."; exit 1; }
 
@@ -123,8 +123,12 @@ app_role=$(grep -E '^DB_USERNAME=' "$target/.env" | tail -n1 | cut -d= -f2- | tr
 app_role=${app_role:-simasta_app}
 psql_root -v app_role="$app_role" < "$src/deploy/presensi-read-grants.sql"
 
+if [[ -n ${DUMMY_PASSWORD:-} ]]; then
 langkah 'Akun uji Aiska'
 (cd "$target" && runuser -u simasta -- env PHP_INI_SCAN_DIR= DUMMY_EMAIL=aiskan@gmail.com DUMMY_PASSWORD="$DUMMY_PASSWORD" "$php" -c /etc/simasta/php.ini deploy/dummy-aiska.php)
+else
+    echo; echo '(Akun uji dilewati: DUMMY_PASSWORD tidak diisi.)'
+fi
 
 langkah 'Optimasi & nyalakan kembali'
 artisan optimize
@@ -162,5 +166,5 @@ done
 
 echo
 echo 'SELESAI. SIMASTA diperbarui dan database tersinkron.'
-echo 'Akun uji  : aiskan@gmail.com (password sesuai DUMMY_PASSWORD; sama untuk SIMASTA dan Presensi)'
+[[ -n ${DUMMY_PASSWORD:-} ]] && echo 'Akun uji  : aiskan@gmail.com (password sesuai DUMMY_PASSWORD; sama untuk SIMASTA dan Presensi)'
 echo "Backup    : $backup"

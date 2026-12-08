@@ -134,6 +134,7 @@ class Logbook extends Model
             'link_bukti' => $this->link_bukti,
             'berlanjut' => (bool) $this->berlanjut,
             'lanjutan' => $this->lanjutan_dari !== null,
+            'rangkaian' => $this->rangkaian_id,
             'status' => $this->status,
             'catatan_admin' => $this->catatan_admin,
             'ditinjau_at' => $this->ditinjau_at?->format('d/m/Y H:i'),

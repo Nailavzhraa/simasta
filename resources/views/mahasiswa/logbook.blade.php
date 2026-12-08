@@ -91,6 +91,8 @@
 .lkc-bar:focus-visible{outline:2px solid #173e6c;outline-offset:1px}
 .lkc-bar.lanjut-kiri{margin-left:0;border-top-left-radius:0;border-bottom-left-radius:0}
 .lkc-bar.lanjut-kanan{margin-right:0;border-top-right-radius:0;border-bottom-right-radius:0}
+.lkc-bar.sambung{margin-left:0;border-top-left-radius:0;border-bottom-left-radius:0;box-shadow:inset 1px 0 0 rgba(255,255,255,.35),0 1px 2px rgba(16,40,70,.18)}
+.lkc-sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .lkc-bar.mati{cursor:default;opacity:.55}
 .lkc-dot{flex:0 0 auto;width:9px;height:9px;border-radius:50%;background:#9ff0bf;box-shadow:0 0 0 2px rgba(255,255,255,.35)}
 .lkc-bar.ditolak .lkc-dot{background:#fff}
@@ -269,13 +271,22 @@ body.lkc-modal-open{overflow:hidden}
                                 $lb = $bar['logbook'];
                                 $bisaKlik = isset($dataHari[$bar['tanggal']]);
                                 $judul = \Illuminate\Support\Str::of($lb['kegiatan'])->before("\n")->squish();
-                                $kelasBar = $lb['warna'] . (!$bar['awal'] ? ' lanjut-kiri' : '') . (!$bar['akhir'] ? ' lanjut-kanan' : '') . (!$bisaKlik ? ' mati' : '');
+                                $kelasBar = $lb['warna'] . (!$bar['awal'] ? ' lanjut-kiri' : '') . (!$bar['akhir'] ? ' lanjut-kanan' : '') . (!empty($bar['sambung_kiri']) ? ' sambung' : '') . (!$bisaKlik ? ' mati' : '');
                             @endphp
                             <{{ $bisaKlik ? 'button' : 'div' }} @if($bisaKlik) type="button" data-id="{{ $lb['id'] }}" data-date="{{ $bar['tanggal'] }}" @endif
                                 class="lkc-bar {{ $kelasBar }}"
                                 style="grid-column: {{ $bar['kolom'] }} / span {{ $bar['lebar'] }}; grid-row: {{ $bar['jalur'] + 1 }}"
                                 title="{{ $lb['rentang'] }} · {{ $lb['status'] === 'ditolak' ? 'Ditolak Admin' : 'Disetujui' }}{{ $lb['berlanjut'] ? ' · Belum selesai' : '' }} — {{ \Illuminate\Support\Str::limit($lb['kegiatan'], 160) }}">
-                                <i class="lkc-dot" aria-hidden="true"></i>@if($lb['lanjutan'])<i class="bi bi-arrow-return-right" aria-label="lanjutan"></i>@endif<span>{{ $judul }}</span>@if($lb['berlanjut'])<i class="bi bi-hourglass-split" aria-label="belum selesai" style="margin-left:auto"></i>@endif
+                                @if($bar['judul'])
+                                    <i class="lkc-dot" aria-hidden="true"></i>
+                                @endif
+                                @if($lb['lanjutan'])
+                                    <i class="bi bi-arrow-return-right" aria-label="lanjutan"></i>
+                                @endif
+                                <span class="{{ $bar['judul'] ? '' : 'lkc-sr' }}">{{ $judul }}</span>
+                                @if($lb['berlanjut'])
+                                    <i class="bi bi-hourglass-split" aria-label="belum selesai" style="margin-left:auto"></i>
+                                @endif
                             </{{ $bisaKlik ? 'button' : 'div' }}>
                         @endforeach
                     </div>

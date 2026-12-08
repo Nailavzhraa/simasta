@@ -387,30 +387,121 @@ class LogbookController extends Controller
                         'tanggal' => $h['tanggal'],
                         // Ujung bulat hanya pada hari pertama/terakhir kegiatan.
                         'awal' => $h['tanggal'] === $lb['tanggal'],
+                        'judul' => true,
                     ];
                 }
             }
 
+            // Kegiatan yang dilanjutkan: bar disambung, termasuk melewati Sabtu/Minggu.
+            foreach ($segmen as &$sg) {
+                $lb = $sg['logbook'];
+                $akhirKolom = $sg['kolom'] + $sg['lebar'] - 1;
+
+                if (($lb['sambung_ke'] ?? false) && $hari[$akhirKolom - 1]['tanggal'] === ($lb['tanggal_selesai'] ?? $lb['tanggal'])) {
+                    while ($akhirKolom < 7 && $hari[$akhirKolom]['akhir_pekan']) {
+                        $akhirKolom++;
+                        $sg['lebar']++;
+                    }
+                    $sg['sambung_kanan'] = true;
+                }
+
+                if (($lb['sambung_dari'] ?? false) && $sg['awal']) {
+                    while ($sg['kolom'] > 1 && $hari[$sg['kolom'] - 2]['akhir_pekan']) {
+                        $sg['kolom']--;
+                        $sg['lebar']++;
+                    }
+                    $sg['awal'] = false;
+                    // Judul cukup sekali; di awal minggu baru ditulis lagi.
+                    $sg['judul'] = $sg['kolom'] === 1;
+                    $sg['sambung_kiri'] = $sg['kolom'] > 1;
+                }
+            }
+            unset($sg);
+
             // Kegiatan lebih panjang dulu, lalu urut tanggal: susunan lebih rapi.
             $segmen = array_values($segmen);
-            usort($segmen, fn ($a, $b) => [$a['kolom'], -$a['lebar']] <=> [$b['kolom'], -$b['lebar']]);
+            // Lanjutan diproses lebih dulu pada kolom yang sama agar mendapat jalur sambungannya.
+            usort($segmen, fn ($a, $b) => [$a['kolom'], empty($a['sambung_kiri']) ? 1 : 0, -$a['lebar']]
+                <=> [$b['kolom'], empty($b['sambung_kiri']) ? 1 : 0, -$b['lebar']]);
 
             $jalurAkhir = [];
+            $jalurRangkaian = []; // rangkaian => [jalur, kolom akhir]
 
             foreach ($segmen as &$sg) {
                 $akhirSegmen = $sg['kolom'] + $sg['lebar'] - 1;
-                $sg['akhir'] = $hari[$akhirSegmen - 1]['tanggal'] === ($sg['logbook']['tanggal_selesai'] ?? $sg['logbook']['tanggal']);
+                $sg['akhir'] = empty($sg['sambung_kanan'])
+                    && $hari[$akhirSegmen - 1]['tanggal'] === ($sg['logbook']['tanggal_selesai'] ?? $sg['logbook']['tanggal']);
+                $kunci = $sg['logbook']['rangkaian'] ?? null;
 
-                $jalur = 0;
-                while (isset($jalurAkhir[$jalur]) && $jalurAkhir[$jalur] >= $sg['kolom']) {
-                    $jalur++;
+                $jalur = null;
+                if (!empty($sg['sambung_kiri']) && isset($jalurRangkaian[$kunci])
+                    && $jalurRangkaian[$kunci][1] === $sg['kolom'] - 1
+                    && ($jalurAkhir[$jalurRangkaian[$kunci][0]] ?? 0) < $sg['kolom']) {
+                    $jalur = $jalurRangkaian[$kunci][0];
                 }
+
+                if ($jalur === null) {
+                    $jalur = 0;
+                    while (isset($jalurAkhir[$jalur]) && $jalurAkhir[$jalur] >= $sg['kolom']) {
+                        $jalur++;
+                    }
+                    // Bar lanjutan yang tidak sejalur ditampilkan biasa (berujung bulat).
+                    if (!empty($sg['sambung_kiri'])) {
+                        $sg['sambung_kiri'] = false;
+                        $sg['awal'] = true;
+                        $sg['judul'] = true;
+                    }
+                }
+
                 $jalurAkhir[$jalur] = $akhirSegmen;
+                $jalurRangkaian[$kunci] = [$jalur, $akhirSegmen];
                 $sg['jalur'] = $jalur + 1;
             }
             unset($sg);
 
             $hasil[$m] = ['bar' => $segmen, 'jalur' => count($jalurAkhir)];
+        }
+
+        return $hasil;
+    }
+
+    /**
+     * Pasangan isian berurutan dalam satu rangkaian kegiatan (kegiatan yang dilanjutkan)
+     * yang hanya dipisah Sabtu/Minggu atau tanpa jeda: di kalender barnya disambung.
+     *
+     * @return array{dari: array<int, true>, ke: array<int, true>}
+     */
+    private static function sambunganRangkaian(Collection $entri): array
+    {
+        $hasil = ['dari' => [], 'ke' => []];
+
+        $rangkaian = $entri
+            ->reject(fn (Logbook $l) => $l->status === Logbook::DITOLAK)
+            ->groupBy(fn (Logbook $l) => $l->rangkaian_id)
+            ->filter(fn ($grup) => $grup->count() > 1);
+
+        foreach ($rangkaian as $grup) {
+            $urut = $grup->sortBy(fn (Logbook $l) => [$l->tanggal->toDateString(), $l->id])->values();
+
+            for ($i = 1; $i < $urut->count(); $i++) {
+                $a = $urut[$i - 1];
+                $b = $urut[$i];
+                $tgl = $a->tanggal_akhir->copy()->addDay();
+
+                if ($b->tanggal->lte($a->tanggal_akhir)) {
+                    continue;
+                }
+
+                // Hari di antara keduanya hanya Sabtu/Minggu?
+                while ($tgl->lt($b->tanggal) && $tgl->isWeekend()) {
+                    $tgl->addDay();
+                }
+
+                if ($tgl->isSameDay($b->tanggal)) {
+                    $hasil['ke'][$a->id] = true;
+                    $hasil['dari'][$b->id] = true;
+                }
+            }
         }
 
         return $hasil;
@@ -439,8 +530,13 @@ class LogbookController extends Controller
         // Petakan setiap tanggal ke entri yang mencakupnya.
         $perTanggal = [];
 
+        $sambung = self::sambunganRangkaian($entri);
+
         foreach ($entri->values() as $urutan => $logbook) {
-            $data = $logbook->untukKalender();
+            $data = $logbook->untukKalender() + [
+                'sambung_dari' => isset($sambung['dari'][$logbook->id]),
+                'sambung_ke' => isset($sambung['ke'][$logbook->id]),
+            ];
             $daftar = $logbook->daftarTanggal();
             $data['warna'] = $logbook->status === Logbook::DITOLAK
                 ? 'ditolak'

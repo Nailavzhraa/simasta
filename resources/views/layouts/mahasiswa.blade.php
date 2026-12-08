@@ -49,24 +49,9 @@
     | Jika belum ada foto, tampilkan inisial.
     */
 
-    $fotoSidebar = data_get($mahasiswaSidebar, 'foto');
-
-    $fotoSidebarUrl = null;
-
-    if (filled($fotoSidebar)) {
-        $fotoPath = ltrim(
-            str_replace('\\', '/', (string) $fotoSidebar),
-            '/'
-        );
-
-        if (Str::startsWith($fotoPath, 'storage/')) {
-            $fotoPath = Str::after($fotoPath, 'storage/');
-        }
-
-        $fotoSidebarUrl = Storage::disk('public')->url(
-            $fotoPath
-        );
-    }
+    // Sumber URL foto yang sama dengan semua halaman (Mahasiswa::foto_url).
+    // Sebelumnya memakai APP_URL sehingga foto rusak jika alamat situs berbeda.
+    $fotoSidebarUrl = $mahasiswaSidebar?->foto_url;
 
     /*
     |--------------------------------------------------------------------------

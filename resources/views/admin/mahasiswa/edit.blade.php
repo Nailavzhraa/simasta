@@ -133,11 +133,7 @@
 
             <div class="sa-student">
 
-                <div class="sa-avatar">
-
-                    {{ mb_strtoupper(mb_substr($mahasiswa->nama ?: 'M', 0, 1)) }}
-
-                </div>
+                <x-avatar class="sa-avatar" :mahasiswa="$mahasiswa" :nama="$mahasiswa->nama" />
 
                 <div style="flex:1">
 

@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Divisi;
 use App\Models\Pembimbing;
+use App\Models\TimKerja;
 use App\Models\User;
 use App\Notifications\PengajuanBaruNotification;
 use App\Notifications\StatusPengajuanNotification;
@@ -18,17 +19,23 @@ class GitHubNotificationsIntegrationTest extends TestCase
     {
         $admin = User::factory()->create(['role' => 'admin']);
         $student = User::factory()->create(['role' => 'mahasiswa']);
-        $application = $student->pengajuan()->create(['status' => 'diproses']);
+        $application = $student->pengajuan()->create([
+            'status' => 'diproses',
+            'link_cv' => 'https://drive.google.com/file/d/cv-uji/view',
+            'link_surat' => 'https://drive.google.com/file/d/surat-uji/view',
+            'link_proposal' => 'https://drive.google.com/file/d/proposal-uji/view',
+        ]);
         $division = Divisi::create(['nama' => 'Divisi Uji']);
-        $supervisor = Pembimbing::create(['nama' => 'Pembimbing Uji', 'divisi_id' => $division->id]);
-        $fields = ['divisi_id' => $division->id, 'pembimbing_id' => $supervisor->id, 'jobdesk' => 'Pengolahan data'];
+        $team = TimKerja::create(['nama' => 'Tim Uji', 'divisi_id' => $division->id]);
+        $supervisor = Pembimbing::create(['nama' => 'Pembimbing Uji', 'tim_kerja_id' => $team->id]);
+        $fields = ['tim_kerja_id' => $team->id, 'pembimbing_id' => $supervisor->id, 'jobdesk' => 'Pengolahan data'];
 
         $this->actingAs($admin)->post(route('admin.pengajuan.terima', $application), $fields)->assertRedirect();
         $this->assertSame('diterima', $application->fresh()->status);
         $notification = $student->notifications()->sole();
         $this->assertSame('diterima', $notification->data['status']);
         $this->assertSame($application->id, $notification->data['pengajuan_id']);
-        $this->post(route('admin.pengajuan.terima', $application), $fields)->assertSessionHas('error');
+        $this->post(route('admin.pengajuan.terima', $application), $fields)->assertSessionHasErrors('status');
         $this->assertSame(1, $student->notifications()->count());
 
         $this->actingAs($student)->get('/mahasiswa/profil')->assertOk()

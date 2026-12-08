@@ -36,23 +36,11 @@ class LaporanController extends Controller
             $query->whereHas('user', function ($q) use ($keyword) {
                 $q->where(function ($userQuery) use ($keyword) {
                     $userQuery
-                        ->where(
-                            'name',
-                            'like',
-                            "%{$keyword}%"
-                        )
-                        ->orWhere(
-                            'email',
-                            'like',
-                            "%{$keyword}%"
-                        )
+                        ->whereLike('name', "%{$keyword}%")
+                        ->orWhereLike('email', "%{$keyword}%")
                         ->orWhereHas(
                             'mahasiswa',
-                            fn ($m) => $m->where(
-                                'nim',
-                                'like',
-                                "%{$keyword}%"
-                            )
+                            fn ($m) => $m->whereLike('nim', "%{$keyword}%")
                         );
                 });
             });
@@ -184,6 +172,7 @@ class LaporanController extends Controller
     {
         $laporan->load([
             'user.mahasiswa',
+            'pengajuan.timKerja',
             'pengajuan.divisi',
             'pengajuan.pembimbingRef',
             'reviewer',

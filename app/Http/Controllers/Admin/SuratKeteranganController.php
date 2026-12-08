@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Support\Tautan;
 use App\Models\Pengajuan;
 use App\Models\SuratKeterangan;
 use App\Notifications\SuratKeteranganTerbitNotification;
@@ -13,30 +14,20 @@ use Illuminate\Validation\ValidationException;
 
 class SuratKeteranganController extends Controller
 {
-    // URL lama /admin/surat tetap didukung jika route GET belum dialihkan.
-    public function index()
-    {
-        return redirect()->route('admin.penilaian.index', ['tab' => 'surat']);
-    }
-
     private function validasiLink(Request $request): array
     {
         $data = $request->validate([
             'jenis_surat' => ['required', 'in:loa,selesai_magang'],
             'file_url' => ['required', 'url:http,https', 'max:2000'],
+            'nomor_surat' => ['nullable', 'string', 'max:255'],
+            'catatan_admin' => ['nullable', 'string', 'max:2000'],
         ], [
-            'file_url.required' => 'Masukkan link Google Drive surat.',
+            'file_url.required' => 'Masukkan tautan dokumen surat.',
         ]);
 
-        $parts = parse_url($data['file_url']);
-        $scheme = strtolower($parts['scheme'] ?? '');
-        $host = strtolower($parts['host'] ?? '');
-
-        if ($scheme !== 'https'
-            || !in_array($host, ['drive.google.com', 'docs.google.com'], true)
-            || isset($parts['user']) || isset($parts['pass'])) {
+        if (!Tautan::valid($data['file_url'])) {
             throw ValidationException::withMessages([
-                'file_url' => 'Gunakan tautan HTTPS dari Google Drive atau Google Docs.',
+                'file_url' => 'Masukkan tautan surat yang valid (diawali http:// atau https://).',
             ]);
         }
 
@@ -94,13 +85,20 @@ class SuratKeteranganController extends Controller
         });
 
         return redirect()->route('admin.penilaian.index', ['tab' => 'surat'])
-            ->with('success', 'Link Google Drive berhasil disimpan sebagai draft.');
+            ->with('success', 'Tautan surat berhasil disimpan sebagai draft.');
     }
 
     public function terbitkan(Request $request, Pengajuan $pengajuan)
     {
         abort_unless($pengajuan->status === 'diterima', 403, 'Pengajuan belum diterima.');
         $data = $this->validasiLink($request);
+
+        // Surat selesai magang hanya untuk mahasiswa yang magangnya sudah selesai.
+        if ($data['jenis_surat'] === 'selesai_magang' && $pengajuan->status_pelaksanaan !== 'selesai') {
+            throw ValidationException::withMessages([
+                'file_url' => 'Surat Selesai Magang hanya dapat diterbitkan setelah magang ditandai selesai di menu Penempatan.',
+            ]);
+        }
 
         $surat = DB::transaction(function () use ($pengajuan, $data) {
             $surat = $this->ambilAtauBuat($pengajuan, $data['jenis_surat']);
@@ -110,6 +108,9 @@ class SuratKeteranganController extends Controller
                 ]);
             }
             $surat->file_url = $data['file_url'];
+            $surat->nomor_surat = $data['nomor_surat'] ?? $surat->nomor_surat;
+            $surat->catatan_admin = $data['catatan_admin'] ?? $surat->catatan_admin;
+            $surat->tanggal_surat ??= today();
             $surat->status = 'terbit';
             $surat->diterbitkan_at = now();
             $surat->save();
@@ -130,6 +131,6 @@ class SuratKeteranganController extends Controller
         }
 
         return redirect()->route('admin.penilaian.index', ['tab' => 'surat'])
-            ->with('success', 'Surat diterbitkan. Link Google Drive sekarang tersedia di akun mahasiswa.');
+            ->with('success', 'Surat diterbitkan. Tautan surat sekarang tersedia di akun mahasiswa.');
     }
 }

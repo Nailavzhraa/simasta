@@ -483,9 +483,7 @@
                             <td>
                                 <div class="sa-student">
 
-                                    <div class="sa-avatar">
-                                        {{ $inisial }}
-                                    </div>
+                                    <x-avatar class="sa-avatar" :mahasiswa="$mhs" :nama="$nama" />
 
                                     <div>
                                         <div class="sa-table-title">

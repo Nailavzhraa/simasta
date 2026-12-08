@@ -951,9 +951,7 @@
                             <!-- MAHASISWA -->
                             <td>
                                 <div class="lr-student">
-                                    <div class="lr-avatar">
-                                        {{ $inisial ?: 'M' }}
-                                    </div>
+                                    <x-avatar class="lr-avatar" :mahasiswa="$mahasiswa?->mahasiswa" :nama="$nama" />
 
                                     <div>
                                         <div class="lr-name">

@@ -9,9 +9,12 @@
 
 @php
     $statistik = $statistik ?? [];
-    $kalenderLogbooks = $kalenderLogbooks ?? [];
+    $matriks = $matriks ?? [];
+    $ringkasan = $ringkasan ?? [];
     $tanggalKalender = $tanggalKalender ?? [];
-    $jumlahLogbook = $jumlahLogbook ?? collect();
+    $tampilan = $tampilan ?? 'logbook';
+    $modePresensi = $tampilan === 'presensi';
+    $presensiTersedia = $presensiTersedia ?? false;
 
     $periodeTampil = $daftarBulan[$bulan] . ' ' . $tahun;
 
@@ -22,34 +25,10 @@
     ];
 
     $cards = [
-        [
-            'label' => 'Mahasiswa Diterima',
-            'value' => $statistik['mahasiswa'] ?? 0,
-            'icon' => 'bi-people',
-            'color' => 'blue',
-            'description' => 'Seluruh mahasiswa magang',
-        ],
-        [
-            'label' => 'Total Logbook',
-            'value' => $statistik['total'] ?? 0,
-            'icon' => 'bi-journals',
-            'color' => 'blue',
-            'description' => $periodeTampil,
-        ],
-        [
-            'label' => 'Sudah Ditinjau',
-            'value' => $statistik['ditinjau'] ?? 0,
-            'icon' => 'bi-check-circle',
-            'color' => 'green',
-            'description' => $periodeTampil,
-        ],
-        [
-            'label' => 'Menunggu Tinjauan',
-            'value' => $statistik['menunggu'] ?? 0,
-            'icon' => 'bi-clock-history',
-            'color' => 'orange',
-            'description' => $periodeTampil,
-        ],
+        ['label' => 'Mahasiswa Diterima', 'value' => $statistik['mahasiswa'] ?? 0, 'icon' => 'bi-people', 'color' => 'blue', 'description' => ($statistik['mahasiswa_aktif'] ?? 0) . ' sedang berlangsung'],
+        ['label' => 'Total Logbook', 'value' => $statistik['total'] ?? 0, 'icon' => 'bi-journals', 'color' => 'blue', 'description' => $periodeTampil],
+        ['label' => 'Disetujui', 'value' => $statistik['disetujui'] ?? 0, 'icon' => 'bi-check-circle', 'color' => 'green', 'description' => 'Otomatis saat dikirim'],
+        ['label' => 'Ditolak', 'value' => $statistik['ditolak'] ?? 0, 'icon' => 'bi-x-circle', 'color' => 'red', 'description' => $periodeTampil],
     ];
 @endphp
 
@@ -566,8 +545,9 @@
     /* MODAL DETAIL */
 
     .ml-dialog {
-        width: min(610px, calc(100vw - 30px));
+        width: min(650px, calc(100vw - 32px));
         max-height: 90vh;
+        margin: auto;
         padding: 0;
         border: 1px solid #e2e8f0;
         border-radius: 16px;
@@ -767,1253 +747,478 @@
             grid-template-columns: 1fr;
         }
     }
+
+    /* ===== Tambahan: presensi, aksi Admin ===== */
+    .ml-tab:hover:not(.active) { background:#eef4fb; color:#2563eb; }
+    .ml-rejected { background:#fee2e2; color:#dc2626; border-color:#fecaca; }
+    .ml-izin { background:#ffedd5; color:#c2410c; }
+    .ml-sakit { background:#dbeafe; color:#1d4ed8; }
+    .ml-absent { background:#dc2626; color:#ffffff; }
+    .ml-hadir { background:#dcfce7; color:#047857; }
+    .ml-unknown { background:#f8fafc; color:#cbd5e1; }
+    .ml-cell { position:relative; }
+    .ml-cell .ml-letter { font-size:13px; font-weight:800; }
+    .ml-cell .ml-pdot { position:absolute; top:3px; right:3px; width:7px; height:7px; border-radius:50%; border:1px solid #fff; }
+    .ml-pdot.hadir { background:#10b981; } .ml-pdot.izin { background:#f59e0b; } .ml-pdot.sakit { background:#3b82f6; } .ml-pdot.tidak_hadir { background:#ef4444; }
+    .ml-present { box-shadow: inset 0 0 0 2px #a7f3d0; }
+    .ml-legend-group { font-size:10px; font-weight:800; color:#475569; text-transform:uppercase; letter-spacing:.05em; }
+    .ml-legend-color.ml-absent, .ml-legend-color.ml-izin, .ml-legend-color.ml-sakit, .ml-legend-color.ml-hadir { display:inline-flex; align-items:center; justify-content:center; width:17px; height:17px; font-size:9px; font-weight:800; }
+    .ml-sum { display:flex; gap:4px; justify-content:center; flex-wrap:wrap; }
+    .ml-sum span { min-width:22px; padding:2px 5px; border-radius:6px; font-size:10px; font-weight:800; }
+    .ml-banner { display:flex; gap:10px; align-items:flex-start; padding:12px 14px; margin-bottom:15px; border-radius:10px; font-size:12px; line-height:1.6; background:#fff8eb; border:1px solid #f9dcae; color:#8a5507; }
+    .ml-banner code { background:#fff; padding:1px 5px; border-radius:4px; font-size:11px; }
+    .ml-detail-value.hadir { color:#047857; } .ml-detail-value.izin { color:#c2410c; } .ml-detail-value.sakit { color:#1d4ed8; } .ml-detail-value.tidak_hadir { color:#dc2626; }
+    .ml-detail-sub2 { display:block; margin-top:4px; font-size:11px; font-weight:400; color:#64748b; }
+    .ml-actions { padding:16px 23px; border-top:1px solid #e2e8f0; background:#fbfdff; }
+    .ml-actions-title { font-size:12px; font-weight:700; color:#163f71; margin:0 0 4px; }
+    .ml-actions-hint { font-size:11px; color:#64748b; margin:0 0 12px; line-height:1.6; }
+    .ml-actions-row { display:flex; gap:8px; flex-wrap:wrap; }
+    .ml-btn { display:inline-flex; align-items:center; gap:6px; min-height:36px; padding:8px 14px; border-radius:9px; border:1px solid transparent; font:700 12px Arial,sans-serif; cursor:pointer; color:#fff; }
+    .ml-btn-approve { background:#16a34a; } .ml-btn-approve:hover { background:#15803d; }
+    .ml-btn-reject { background:#dc2626; } .ml-btn-reject:hover { background:#b91c1c; }
+    .ml-btn-delete { background:#fff; color:#b91c1c; border-color:#fecaca; } .ml-btn-delete:hover { background:#fef2f2; }
+    .ml-btn:disabled { opacity:.45; cursor:not-allowed; }
+    .ml-reject-form { margin-top:12px; }
+    .ml-reject-form textarea { width:100%; min-height:80px; padding:10px 12px; border:1px solid #fecaca; border-radius:9px; font:12px/1.6 Arial,sans-serif; resize:vertical; background:#fff; color:#334155; box-sizing:border-box; }
+    .ml-reject-form textarea:focus { outline:2px solid rgba(220,38,38,.15); border-color:#dc2626; }
+    .ml-reject-form .ml-actions-row { margin-top:8px; justify-content:flex-end; }
 </style>
 
 <div class="sa-page ml-page">
 
-    {{-- HERO --}}
-
-    <header class="sa-hero"
-        style="display:flex;align-items:center;justify-content:space-between;gap:15px">
-
+    <header class="sa-hero" style="display:flex;align-items:center;justify-content:space-between;gap:15px">
         <div class="ml-hero-content">
             <h1>Monitoring Logbook</h1>
-
-            <p>
-                Pantau aktivitas dan perkembangan kegiatan harian
-                mahasiswa magang BPS Kota Batu.
-            </p>
+            <p>Logbook mahasiswa langsung tercatat tanpa menunggu persetujuan. Pantau kegiatan dan kehadiran harian, lalu tolak atau hapus kegiatan yang tidak sesuai.</p>
         </div>
-
-        <div class="ml-hero-icon">
-            <i class="bi bi-journal-check"></i>
-        </div>
-
+        <div class="ml-hero-icon"><i class="bi bi-journal-check"></i></div>
     </header>
 
-    {{-- NOTIFIKASI --}}
+    @if(session('success'))<div class="sa-alert sa-alert-success">{{ session('success') }}</div>@endif
+    @if(session('error'))<div class="sa-alert sa-alert-error">{{ session('error') }}</div>@endif
+    @if($errors->any())<div class="sa-alert sa-alert-error">{{ $errors->first() }}</div>@endif
 
-    @if(session('success'))
-        <div class="sa-alert sa-alert-success">
-            {{ session('success') }}
+    @unless($presensiTersedia)
+        <div class="ml-banner" role="status">
+            <i class="bi bi-exclamation-triangle"></i>
+            <span>Data presensi belum dapat dibaca SIMASTA, jadi status hadir/izin/sakit/tidak masuk belum tampil. Di server, jalankan <code>deploy/presensi-read-grants.sql</code> sebagai postgres untuk memberi hak baca schema <code>presensi</code>.</span>
         </div>
-    @endif
-
-    @if(session('error'))
-        <div class="sa-alert sa-alert-error">
-            {{ session('error') }}
-        </div>
-    @endif
-
-    @if($errors->any())
-        <div class="sa-alert sa-alert-error">
-            {{ $errors->first() }}
-        </div>
-    @endif
-
-    {{-- STATISTIK --}}
+    @endunless
 
     <section class="sa-stats">
-
         @foreach($cards as $card)
-
             <article class="sa-stat">
-
-                <div class="sa-stat-icon sa-icon-{{ $card['color'] }}">
-                    <i class="bi {{ $card['icon'] }}"></i>
-                </div>
-
+                <div class="sa-stat-icon sa-icon-{{ $card['color'] }}"><i class="bi {{ $card['icon'] }}"></i></div>
                 <div class="sa-stat-content">
-
-                    <div class="sa-stat-label">
-                        {{ $card['label'] }}
-                    </div>
-
-                    <div class="sa-stat-value">
-                        {{ number_format($card['value'], 0, ',', '.') }}
-                    </div>
-
-                    <div class="sa-stat-description">
-                        {{ $card['description'] }}
-                    </div>
-
+                    <div class="sa-stat-label">{{ $card['label'] }}</div>
+                    <div class="sa-stat-value">{{ number_format($card['value'], 0, ',', '.') }}</div>
+                    <div class="sa-stat-description">{{ $card['description'] }}</div>
                 </div>
-
             </article>
-
         @endforeach
-
     </section>
 
-    {{-- PANEL MONITORING --}}
-
     <section class="sa-panel ml-panel">
-
         <div>
-
-            <h2>Monitoring Kegiatan Mahasiswa</h2>
-
+            <h2>{{ $modePresensi ? 'Rekap Presensi Mahasiswa' : 'Monitoring Kegiatan Mahasiswa' }}</h2>
             <p class="ml-description">
-                Pilih tanggal untuk melihat detail aktivitas
-                dan capaian kegiatan mahasiswa.
+                @if($modePresensi)
+                    Kehadiran harian dari aplikasi Presensi: H hadir, I izin, S sakit, A tidak masuk tanpa keterangan.
+                @else
+                    Klik tanggal untuk melihat kegiatan, status presensi, serta menyetujui, menolak, atau menghapus logbook.
+                @endif
             </p>
-
         </div>
 
-        {{-- TAB MONITORING --}}
+        <nav class="ml-tabs" aria-label="Tampilan monitoring">
+            <a href="{{ route('admin.logbook.index', array_merge(request()->except(['page', 'tampilan']), ['tampilan' => 'logbook'])) }}" class="ml-tab {{ $modePresensi ? '' : 'active' }}" @if(!$modePresensi) aria-current="page" @endif>
+                <i class="bi bi-journal-text"></i> Logbook
+            </a>
+            <a href="{{ route('admin.logbook.index', array_merge(request()->except(['page', 'tampilan']), ['tampilan' => 'presensi'])) }}" class="ml-tab {{ $modePresensi ? 'active' : '' }}" @if($modePresensi) aria-current="page" @endif>
+                <i class="bi bi-fingerprint"></i> Presensi
+            </a>
+        </nav>
 
-        <div class="ml-tabs">
-
-            <span class="ml-tab active">
-                <i class="bi bi-journal-text"></i>
-                Logbook
-            </span>
-
-            <button
-                type="button"
-                class="ml-tab"
-                title="Integrasi Presensi belum tersedia"
-                disabled>
-
-                <i class="bi bi-fingerprint"></i>
-                Presensi
-                <i class="bi bi-lock"></i>
-
-            </button>
-
-        </div>
-
-        {{-- FILTER --}}
-
-        <form
-            action="{{ route('admin.logbook.index') }}"
-            method="GET"
-            class="ml-filter">
-
+        <form action="{{ route('admin.logbook.index') }}" method="GET" class="ml-filter">
+            <input type="hidden" name="tampilan" value="{{ $tampilan }}">
             <div class="ml-filter-item ml-filter-search">
-
-                <label for="mlSearch">
-                    Cari Mahasiswa
-                </label>
-
-                <input
-                    id="mlSearch"
-                    class="sa-input"
-                    type="search"
-                    name="q"
-                    placeholder="Nama, NIM, kampus..."
-                    value="{{ request('q') }}">
-
+                <label for="mlSearch">Cari Mahasiswa</label>
+                <input id="mlSearch" class="sa-input" type="search" name="q" placeholder="Nama, NIM, kampus..." value="{{ request('q') }}">
             </div>
-
             <div class="ml-filter-item">
-
                 <label for="mlBulan">Bulan</label>
-
-                <select
-                    id="mlBulan"
-                    name="bulan"
-                    class="sa-select">
-
+                <select id="mlBulan" name="bulan" class="sa-select">
                     @foreach($daftarBulan as $nomor => $namaBulan)
-
-                        <option
-                            value="{{ $nomor }}"
-                            @selected((int) $bulan === (int) $nomor)>
-
-                            {{ $namaBulan }}
-
-                        </option>
-
+                        <option value="{{ $nomor }}" @selected((int) $bulan === (int) $nomor)>{{ $namaBulan }}</option>
                     @endforeach
-
                 </select>
-
             </div>
-
             <div class="ml-filter-item">
-
                 <label for="mlTahun">Tahun</label>
-
-                <input
-                    id="mlTahun"
-                    name="tahun"
-                    type="number"
-                    class="sa-input"
-                    min="2000"
-                    max="2100"
-                    value="{{ $tahun }}"
-                    required>
-
+                <input id="mlTahun" name="tahun" type="number" class="sa-input" min="2000" max="2100" value="{{ $tahun }}" required>
             </div>
-
             <div class="ml-filter-item">
-
                 <label for="mlTimKerja">Tim Kerja</label>
-
-                <select
-                    id="mlTimKerja"
-                    name="tim_kerja_id"
-                    class="sa-select">
-
-                    <option value="">
-                        Semua Tim Kerja
-                    </option>
-
+                <select id="mlTimKerja" name="tim_kerja_id" class="sa-select">
+                    <option value="">Semua Tim Kerja</option>
                     @foreach($timKerjas as $tim)
-
-                        <option
-                            value="{{ $tim->id }}"
-                            @selected(
-                                (string) request('tim_kerja_id')
-                                === (string) $tim->id
-                            )>
-
-                            {{ $tim->nama }}
-
-                        </option>
-
+                        <option value="{{ $tim->id }}" @selected((string) request('tim_kerja_id') === (string) $tim->id)>{{ $tim->nama }}</option>
                     @endforeach
-
                 </select>
-
             </div>
-
             <div class="ml-filter-item">
-
-                <label for="mlPelaksanaan">
-                    Status Magang
-                </label>
-
-                <select
-                    id="mlPelaksanaan"
-                    name="pelaksanaan"
-                    class="sa-select">
-
+                <label for="mlPelaksanaan">Status Magang</label>
+                <select id="mlPelaksanaan" name="pelaksanaan" class="sa-select">
                     <option value="">Semua Status</option>
-
                     @foreach($statusPelaksanaan as $key => $label)
-
-                        <option
-                            value="{{ $key }}"
-                            @selected(request('pelaksanaan') === $key)>
-
-                            {{ $label }}
-
-                        </option>
-
+                        <option value="{{ $key }}" @selected(request('pelaksanaan') === $key)>{{ $label }}</option>
                     @endforeach
-
                 </select>
-
             </div>
-
             <div class="ml-filter-item">
-
-                <label for="mlPengisian">
-                    Pengisian Logbook
-                </label>
-
-                <select
-                    id="mlPengisian"
-                    name="pengisian"
-                    class="sa-select">
-
+                <label for="mlPengisian">Pengisian Logbook</label>
+                <select id="mlPengisian" name="pengisian" class="sa-select">
                     <option value="">Semua Pengisian</option>
-
-                    <option
-                        value="sudah"
-                        @selected(request('pengisian') === 'sudah')>
-
-                        Sudah Mengisi
-
-                    </option>
-
-                    <option
-                        value="belum"
-                        @selected(request('pengisian') === 'belum')>
-
-                        Belum Mengisi
-
-                    </option>
-
+                    <option value="sudah" @selected(request('pengisian') === 'sudah')>Sudah Mengisi</option>
+                    <option value="belum" @selected(request('pengisian') === 'belum')>Belum Mengisi</option>
                 </select>
-
             </div>
-
             <div class="ml-filter-actions">
-
-                <button
-                    type="submit"
-                    class="sa-btn sa-btn-primary">
-
-                    <i class="bi bi-search"></i>
-                    Filter
-
-                </button>
-
-                <a
-                    href="{{ route('admin.logbook.index') }}"
-                    class="sa-btn sa-btn-light">
-
-                    <i class="bi bi-arrow-clockwise"></i>
-                    Reset
-
-                </a>
-
+                <button type="submit" class="sa-btn sa-btn-primary"><i class="bi bi-search"></i> Filter</button>
+                <a href="{{ route('admin.logbook.index', ['tampilan' => $tampilan]) }}" class="sa-btn sa-btn-light"><i class="bi bi-arrow-clockwise"></i> Reset</a>
             </div>
-
         </form>
-
-        {{-- NAVIGASI KALENDER --}}
 
         @php
             $prevMonth = $awalBulan->copy()->subMonthNoOverflow();
             $nextMonth = $awalBulan->copy()->addMonthNoOverflow();
-
-            $queryPrev = array_merge(
-                request()->except('page'),
-                [
-                    'bulan' => $prevMonth->month,
-                    'tahun' => $prevMonth->year,
-                ]
-            );
-
-            $queryNext = array_merge(
-                request()->except('page'),
-                [
-                    'bulan' => $nextMonth->month,
-                    'tahun' => $nextMonth->year,
-                ]
-            );
+            $queryPrev = array_merge(request()->except('page'), ['bulan' => $prevMonth->month, 'tahun' => $prevMonth->year]);
+            $queryNext = array_merge(request()->except('page'), ['bulan' => $nextMonth->month, 'tahun' => $nextMonth->year]);
         @endphp
 
         <div class="ml-calendar-toolbar">
-
             <div class="ml-period">
-
                 @if($prevMonth->year >= 2000)
-                    <a
-                        href="{{ route('admin.logbook.index', $queryPrev) }}"
-                        class="ml-nav"
-                        aria-label="Bulan sebelumnya">
-
-                        <i class="bi bi-chevron-left"></i>
-
-                    </a>
+                    <a href="{{ route('admin.logbook.index', $queryPrev) }}" class="ml-nav" aria-label="Bulan sebelumnya"><i class="bi bi-chevron-left"></i></a>
                 @endif
-
-                <span class="ml-period-name">
-                    {{ $periodeTampil }}
-                </span>
-
+                <span class="ml-period-name">{{ $periodeTampil }}</span>
                 @if($nextMonth->year <= 2100)
-                    <a
-                        href="{{ route('admin.logbook.index', $queryNext) }}"
-                        class="ml-nav"
-                        aria-label="Bulan berikutnya">
-
-                        <i class="bi bi-chevron-right"></i>
-
-                    </a>
+                    <a href="{{ route('admin.logbook.index', $queryNext) }}" class="ml-nav" aria-label="Bulan berikutnya"><i class="bi bi-chevron-right"></i></a>
                 @endif
-
             </div>
-
-            <div class="ml-calendar-note">
-
-                <i class="bi bi-arrows-angle-expand"></i>
-                Geser tabel untuk melihat seluruh tanggal.
-
-            </div>
-
+            <div class="ml-calendar-note"><i class="bi bi-arrows-angle-expand"></i> Geser tabel untuk melihat seluruh tanggal.</div>
         </div>
-
-        {{-- LEGENDA --}}
 
         <div class="ml-legend">
-
-            <span class="ml-legend-item">
-                <span class="ml-legend-color ml-done"></span>
-                Sudah Ditinjau
-            </span>
-
-            <span class="ml-legend-item">
-                <span class="ml-legend-color ml-wait"></span>
-                Menunggu Tinjauan
-            </span>
-
-            <span class="ml-legend-item">
-                <span class="ml-legend-color ml-empty"></span>
-                Belum Mengisi
-            </span>
-
-            <span class="ml-legend-item">
-                <span class="ml-legend-color ml-holiday"></span>
-                Sabtu / Minggu
-            </span>
-
-            <span class="ml-legend-item">
-                <span class="ml-legend-color ml-future"></span>
-                Tanggal Mendatang
-            </span>
-
-            <span class="ml-legend-item">
-                <span class="ml-legend-color ml-outside"></span>
-                Di Luar Pelaksanaan
-            </span>
-
+            @if($modePresensi)
+                <span class="ml-legend-group">Presensi</span>
+                <span class="ml-legend-item"><span class="ml-legend-color ml-hadir">H</span> Hadir</span>
+                <span class="ml-legend-item"><span class="ml-legend-color ml-izin">I</span> Izin</span>
+                <span class="ml-legend-item"><span class="ml-legend-color ml-sakit">S</span> Sakit</span>
+                <span class="ml-legend-item"><span class="ml-legend-color ml-absent">A</span> Tidak masuk</span>
+            @else
+                <span class="ml-legend-group">Logbook</span>
+                <span class="ml-legend-item"><span class="ml-legend-color ml-done"></span> Disetujui</span>
+                <span class="ml-legend-item"><span class="ml-legend-color ml-rejected"></span> Ditolak</span>
+                <span class="ml-legend-item"><span class="ml-legend-color ml-empty ml-present"></span> Hadir, belum isi</span>
+                <span class="ml-legend-group">Tanpa logbook</span>
+                <span class="ml-legend-item"><span class="ml-legend-color ml-izin">I</span> Izin</span>
+                <span class="ml-legend-item"><span class="ml-legend-color ml-sakit">S</span> Sakit</span>
+                <span class="ml-legend-item"><span class="ml-legend-color ml-absent">A</span> Tidak masuk</span>
+            @endif
+            <span class="ml-legend-item"><span class="ml-legend-color ml-holiday"></span> Sabtu / Minggu</span>
+            <span class="ml-legend-item"><span class="ml-legend-color ml-future"></span> Mendatang</span>
+            <span class="ml-legend-item"><span class="ml-legend-color ml-outside"></span> Di luar pelaksanaan</span>
         </div>
 
-        {{-- MATRIKS KALENDER --}}
-
         @if($daftar->count() > 0)
-
             <div class="ml-calendar-scroll">
-
                 <table class="ml-calendar">
-
                     <thead>
-
                         <tr>
-
-                            <th class="ml-sticky">
-                                Mahasiswa
-                            </th>
-
+                            <th class="ml-sticky">Mahasiswa</th>
                             @foreach($tanggalKalender as $tgl)
-
-                                <th class="ml-date-head
-                                    {{ $tgl['libur'] ? 'weekend' : '' }}
-                                    {{ $tgl['hari_ini'] ? 'today' : '' }}">
-
-                                    <span class="ml-date-number">
-                                        {{ str_pad($tgl['angka'], 2, '0', STR_PAD_LEFT) }}
-                                    </span>
-
-                                    <span class="ml-day-name">
-                                        {{ $tgl['hari'] }}
-                                    </span>
-
+                                <th class="ml-date-head {{ $tgl['libur'] ? 'weekend' : '' }} {{ $tgl['hari_ini'] ? 'today' : '' }}">
+                                    <span class="ml-date-number">{{ str_pad($tgl['angka'], 2, '0', STR_PAD_LEFT) }}</span>
+                                    <span class="ml-day-name">{{ $tgl['hari'] }}</span>
                                 </th>
-
                             @endforeach
-
-                            <th class="ml-total-head">
-                                Total
-                            </th>
-
+                            <th class="ml-total-head">{{ $modePresensi ? 'H / I / S / A' : 'Logbook' }}</th>
                         </tr>
-
                     </thead>
-
                     <tbody>
-
                         @foreach($daftar as $pengajuan)
-
                             @php
                                 $mhs = $pengajuan->user?->mahasiswa;
-
-                                $nama = $mhs?->nama
-                                    ?: ($pengajuan->user?->name ?? 'Mahasiswa');
-
-                                $timNama = $pengajuan->timKerja?->nama
-                                    ?: 'Tim Kerja belum ditentukan';
-
-                                $pembimbingNama = $pengajuan->pembimbingRef?->nama
-                                    ?: 'Belum ditentukan';
-
-                                $inisial = mb_strtoupper(
-                                    mb_substr(trim($nama), 0, 1)
-                                );
-
-                                $foto = null;
-
-                                $fotoPath = trim((string) ($mhs?->foto ?? ''));
-
-                                if ($fotoPath !== '') {
-
-                                    $fotoPath = ltrim($fotoPath, '/');
-
-                                    if (
-                                        !str_contains($fotoPath, '..')
-                                        && !str_contains($fotoPath, ':')
-                                        && !str_contains($fotoPath, '\\')
-                                    ) {
-                                        $foto = str_starts_with($fotoPath, 'storage/')
-                                            ? asset($fotoPath)
-                                            : asset('storage/' . $fotoPath);
-                                    }
-
-                                }
-
-                                $mulai = $pengajuan->tanggal_mulai_aktual;
-
-                                $selesai = $pengajuan->tanggal_selesai_aktual
-                                    ?: $pengajuan->periode_selesai;
-
-                                $batasAwal = $mulai
-                                    ? \Carbon\Carbon::parse($mulai)->toDateString()
-                                    : null;
-
-                                $batasAkhir = $selesai
-                                    ? \Carbon\Carbon::parse($selesai)->toDateString()
-                                    : null;
-
-                                $jumlah = $jumlahLogbook->get($pengajuan->id);
-
-                                $totalKegiatan = (int) ($jumlah?->total ?? 0);
-
-                                $detailUrl = route(
-                                    'admin.logbook.show',
-                                    [
-                                        'user' => $pengajuan->user_id,
-                                        'pengajuan_id' => $pengajuan->id,
-                                        'bulan' => $bulan,
-                                        'tahun' => $tahun,
-                                    ]
-                                );
+                                $nama = $mhs?->nama ?: ($pengajuan->user?->name ?? 'Mahasiswa');
+                                $timNama = $pengajuan->timKerja?->nama ?: 'Tim Kerja belum ditentukan';
+                                $pembimbingNama = $pengajuan->pembimbingRef?->nama ?: 'Belum ditentukan';
+                                $inisial = mb_strtoupper(mb_substr(trim($nama), 0, 1)) ?: 'M';
+                                $foto = $mhs?->foto_url;
+                                $hit = $ringkasan[$pengajuan->id] ?? [];
+                                $detailUrl = route('admin.logbook.show', ['user' => $pengajuan->user_id, 'pengajuan_id' => $pengajuan->id, 'bulan' => $bulan, 'tahun' => $tahun]);
                             @endphp
-
                             <tr>
-
-                                {{-- IDENTITAS MAHASISWA --}}
-
                                 <td class="ml-sticky">
-
                                     <div class="ml-student">
-
                                         <div class="ml-avatar">
-
-                                            <span>
-                                                {{ $inisial ?: 'M' }}
-                                            </span>
-
-                                            @if($foto)
-
-                                                <img
-                                                    src="{{ $foto }}"
-                                                    alt="Foto profil"
-                                                    loading="lazy"
-                                                    onerror="this.remove()">
-
-                                            @endif
-
+                                            <span>{{ $inisial }}</span>
+                                            @if($foto)<img src="{{ $foto }}" alt="Foto profil" loading="lazy" onerror="this.remove()">@endif
                                         </div>
-
                                         <div class="ml-student-info">
-
-                                            <div class="ml-name">
-                                                {{ $nama }}
-                                            </div>
-
-                                            <div class="ml-sub">
-                                                NIM: {{ $mhs?->nim ?: '—' }}
-                                            </div>
-
-                                            <div class="ml-sub">
-                                                {{ $timNama }}
-                                            </div>
-
-                                            <a
-                                                href="{{ $detailUrl }}"
-                                                class="ml-student-detail">
-
-                                                Lihat Detail
-                                                <i class="bi bi-chevron-right"></i>
-
-                                            </a>
-
+                                            <div class="ml-name">{{ $nama }}</div>
+                                            <div class="ml-sub">NIM: {{ $mhs?->nim ?: '—' }}</div>
+                                            <div class="ml-sub">{{ $timNama }}</div>
+                                            <a href="{{ $detailUrl }}" class="ml-student-detail">Lihat Detail <i class="bi bi-chevron-right"></i></a>
                                         </div>
-
                                     </div>
-
                                 </td>
 
-                                {{-- KOLOM TANGGAL --}}
-
                                 @foreach($tanggalKalender as $tgl)
-
                                     @php
                                         $tanggal = $tgl['tanggal'];
+                                        $sel = $matriks[$pengajuan->id][$tanggal];
+                                        $p = $sel['presensi'];
+                                        $entry = $sel['entry'];
 
-                                        $entry = $kalenderLogbooks[
-                                            $pengajuan->id
-                                        ][$tanggal] ?? null;
-
-                                        $diPeriode = $batasAwal
-                                            && $tanggal >= $batasAwal
-                                            && (!$batasAkhir || $tanggal <= $batasAkhir);
-
-                                        $cellClass = 'ml-empty';
-                                        $cellLabel = 'Belum Mengisi';
-                                        $cellIcon = 'bi-dash-lg';
-
-                                        if ($entry) {
-
-                                            if ($entry['status'] === 'ditinjau') {
-
-                                                $cellClass = 'ml-done';
-                                                $cellLabel = 'Sudah Ditinjau';
-                                                $cellIcon = 'bi-check-lg';
-
-                                            } else {
-
-                                                $cellClass = 'ml-wait';
-                                                $cellLabel = 'Menunggu Tinjauan';
-                                                $cellIcon = 'bi-clock';
-
-                                            }
-
-                                        } elseif ($tgl['libur']) {
-
-                                            $cellClass = 'ml-holiday';
-                                            $cellLabel = 'Sabtu / Minggu';
-                                            $cellIcon = 'bi-dash';
-
-                                        } elseif ($tgl['mendatang']) {
-
-                                            $cellClass = 'ml-future';
-                                            $cellLabel = 'Tanggal Mendatang';
-                                            $cellIcon = 'bi-dash';
-
-                                        } elseif (!$diPeriode) {
-
-                                            $cellClass = 'ml-outside';
-                                            $cellLabel = 'Di Luar Pelaksanaan';
-                                            $cellIcon = 'bi-dash';
-
+                                        if ($modePresensi) {
+                                            [$kelas, $isi, $label] = match ($p['kode']) {
+                                                'hadir' => ['ml-hadir', 'H', $p['label'] . ($p['jam_masuk'] ? ' · masuk ' . $p['jam_masuk'] : '')],
+                                                'izin' => ['ml-izin', 'I', 'Izin'],
+                                                'sakit' => ['ml-sakit', 'S', 'Sakit'],
+                                                'tidak_hadir' => ['ml-absent', 'A', 'Tidak masuk'],
+                                                'libur' => ['ml-holiday', '', 'Sabtu / Minggu'],
+                                                'mendatang' => ['ml-future', '', 'Tanggal mendatang'],
+                                                'luar' => ['ml-outside', '', 'Di luar pelaksanaan'],
+                                                'belum_absen' => ['ml-empty', '', 'Belum absen hari ini'],
+                                                default => ['ml-unknown', '', 'Data presensi tidak tersedia'],
+                                            };
+                                        } else {
+                                            $kelas = $sel['kelas'];
+                                            $isi = $sel['huruf'];
+                                            $label = $sel['label'];
                                         }
 
                                         $modalData = [
-
-                                            'nama' => $nama,
-
-                                            'inisial' => $inisial ?: 'M',
-
-                                            'foto' => $foto,
-
-                                            'nim' => $mhs?->nim ?: '—',
-
-                                            'tim' => $timNama,
-
-                                            'pembimbing' => $pembimbingNama,
-
-                                            'tanggal' => \Carbon\Carbon::parse($tanggal)
-                                                ->locale('id')
-                                                ->translatedFormat('l, d F Y'),
-
-                                            'status' => $cellLabel,
-
-                                            'class' => $cellClass,
-
-                                            'entry' => $entry,
-
-                                            'detail_url' => route(
-                                                'admin.logbook.show',
-                                                [
-                                                    'user' => $pengajuan->user_id,
-                                                    'pengajuan_id' => $pengajuan->id,
-                                                    'tanggal' => $tanggal,
-                                                    'bulan' => $bulan,
-                                                    'tahun' => $tahun,
-                                                ]
-                                            ),
-
+                                            'nama' => $nama, 'inisial' => $inisial, 'foto' => $foto,
+                                            'nim' => $mhs?->nim ?: '—', 'tim' => $timNama, 'pembimbing' => $pembimbingNama,
+                                            'tanggal' => $tgl['label'], 'status' => $sel['label'], 'class' => $sel['kelas'],
+                                            'presensi' => $p, 'entry' => $entry,
+                                            'detail_url' => route('admin.logbook.show', ['user' => $pengajuan->user_id, 'pengajuan_id' => $pengajuan->id, 'tanggal' => $tanggal, 'bulan' => $bulan, 'tahun' => $tahun]),
                                         ];
+                                        $titik = !$modePresensi && $entry && in_array($p['kode'], ['hadir', 'izin', 'sakit', 'tidak_hadir'], true) ? $p['kode'] : null;
                                     @endphp
-
                                     <td class="ml-date-cell">
-
-                                        <button
-                                            type="button"
-                                            class="ml-cell {{ $cellClass }}"
+                                        <button type="button" class="ml-cell {{ $kelas }}"
                                             data-logbook="{{ json_encode($modalData, JSON_INVALID_UTF8_SUBSTITUTE) }}"
-                                            title="{{ $nama }} - {{ $tanggal }} - {{ $cellLabel }}"
-                                            aria-label="{{ $nama }} - {{ $tanggal }} - {{ $cellLabel }}">
-
-                                            <i class="bi {{ $cellIcon }}"></i>
-
+                                            title="{{ $nama }} · {{ $tanggal }} · {{ $label }}{{ !$modePresensi && $entry ? ' · Presensi: ' . $p['label'] : '' }}"
+                                            aria-label="{{ $nama }}, {{ $tanggal }}, {{ $label }}">
+                                            @if($isi)
+                                                <span class="ml-letter">{{ $isi }}</span>
+                                            @elseif(!$modePresensi && $sel['ikon'])
+                                                <i class="bi {{ $sel['ikon'] }}"></i>
+                                            @endif
+                                            @if($titik)<span class="ml-pdot {{ $titik }}"></span>@endif
                                         </button>
-
                                     </td>
-
                                 @endforeach
 
-                                {{-- TOTAL LOGBOOK --}}
-
                                 <td class="ml-total-cell">
-                                    {{ $totalKegiatan }}
+                                    @if($modePresensi)
+                                        @if($presensiTersedia)
+                                            <div class="ml-sum">
+                                                <span class="ml-hadir" title="Hadir">{{ $hit['hadir'] ?? 0 }}</span>
+                                                <span class="ml-izin" title="Izin">{{ $hit['izin'] ?? 0 }}</span>
+                                                <span class="ml-sakit" title="Sakit">{{ $hit['sakit'] ?? 0 }}</span>
+                                                <span class="ml-absent" title="Tidak masuk">{{ $hit['tidak_hadir'] ?? 0 }}</span>
+                                            </div>
+                                        @else — @endif
+                                    @else
+                                        {{ $hit['logbook'] ?? 0 }}
+                                        @if(($hit['ditolak'] ?? 0) > 0)
+                                            <div style="font-size:10px;color:#dc2626;font-weight:700">{{ $hit['ditolak'] }} ditolak</div>
+                                        @endif
+                                    @endif
                                 </td>
-
                             </tr>
-
                         @endforeach
-
                     </tbody>
-
                 </table>
-
             </div>
-
         @else
-
-            <div class="ml-no-data">
-
-                <i class="bi bi-inbox"></i>
-
-                Tidak ada mahasiswa yang sesuai
-                dengan filter yang dipilih.
-
-            </div>
-
+            <div class="ml-no-data"><i class="bi bi-inbox"></i> Tidak ada mahasiswa yang sesuai dengan filter yang dipilih.</div>
         @endif
 
-        {{-- FOOTER --}}
-
         <div class="ml-footer">
-
-            <span>
-                Menampilkan {{ $daftar->count() }}
-                dari {{ $daftar->total() }} mahasiswa.
-            </span>
-
-            @if($daftar->hasPages())
-
-                <div>
-                    {{ $daftar->links() }}
-                </div>
-
-            @endif
-
+            <span>Menampilkan {{ $daftar->count() }} dari {{ $daftar->total() }} mahasiswa.</span>
+            @if($daftar->hasPages())<div>{{ $daftar->links() }}</div>@endif
         </div>
-
     </section>
-
 </div>
 
-{{-- MODAL DETAIL LOGBOOK --}}
-
+{{-- MODAL DETAIL --}}
 <dialog id="mlDetailDialog" class="ml-dialog">
-
     <div class="ml-dialog-header">
-
-        <div>
-
-            <h2>Detail Logbook</h2>
-
-            <p id="mlModalTanggal">—</p>
-
-        </div>
-
-        <button
-            type="button"
-            class="ml-close"
-            data-close-logbook
-            aria-label="Tutup">
-
-            <i class="bi bi-x-lg"></i>
-
-        </button>
-
+        <div><h2>Detail Harian</h2><p id="mlModalTanggal">—</p></div>
+        <button type="button" class="ml-close" data-close-logbook aria-label="Tutup"><i class="bi bi-x-lg"></i></button>
     </div>
 
     <div class="ml-dialog-body">
-
-        {{-- PROFIL MAHASISWA --}}
-
         <div class="ml-detail-profile">
-
-            <div class="ml-avatar">
-
-                <span id="mlModalInisial">M</span>
-
-                <img
-                    id="mlModalFoto"
-                    alt="Foto mahasiswa"
-                    hidden>
-
-            </div>
-
+            <div class="ml-avatar"><span id="mlModalInisial">M</span><img id="mlModalFoto" alt="Foto mahasiswa" hidden></div>
             <div>
-
-                <div
-                    class="ml-detail-name"
-                    id="mlModalNama">
-
-                    Mahasiswa
-
-                </div>
-
-                <div
-                    class="ml-detail-sub"
-                    id="mlModalNim">
-
-                    —
-
-                </div>
-
-                <div
-                    class="ml-detail-sub"
-                    id="mlModalTim">
-
-                    —
-
-                </div>
-
+                <div class="ml-detail-name" id="mlModalNama">Mahasiswa</div>
+                <div class="ml-detail-sub" id="mlModalNim">—</div>
+                <div class="ml-detail-sub" id="mlModalTim">—</div>
             </div>
-
         </div>
-
-        {{-- INFORMASI STATUS --}}
 
         <div class="ml-detail-grid">
-
             <div class="ml-detail-box">
-
-                <span class="ml-detail-label">
-                    Status Logbook
-                </span>
-
-                <span
-                    id="mlModalStatus"
-                    class="ml-detail-status ml-empty">
-
-                    —
-
-                </span>
-
+                <span class="ml-detail-label">Status Logbook</span>
+                <span id="mlModalStatus" class="ml-detail-status ml-empty">—</span>
+                <span class="ml-detail-sub2" id="mlModalRentang"></span>
             </div>
-
             <div class="ml-detail-box">
-
-                <span class="ml-detail-label">
-                    Status Presensi
-                </span>
-
-                <span class="ml-detail-value"
-                    style="color:#94a3b8">
-
-                    Belum Terintegrasi
-
-                </span>
-
+                <span class="ml-detail-label">Status Presensi</span>
+                <span class="ml-detail-value" id="mlModalPresensi">—</span>
+                <span class="ml-detail-sub2" id="mlModalPresensiSub"></span>
             </div>
-
         </div>
 
-        {{-- PEMBIMBING --}}
-
-        <div class="ml-detail-field">
-
-            <h3>Pembimbing Lapangan</h3>
-
-            <div
-                class="ml-detail-text"
-                id="mlModalPembimbing">
-
-                —
-
-            </div>
-
-        </div>
-
-        {{-- KEGIATAN --}}
-
-        <div class="ml-detail-field">
-
-            <h3>Deskripsi Aktivitas</h3>
-
-            <div
-                class="ml-detail-text"
-                id="mlModalKegiatan">
-
-                —
-
-            </div>
-
-        </div>
-
-        {{-- CAPAIAN --}}
-
-        <div class="ml-detail-field">
-
-            <h3>Capaian Kegiatan</h3>
-
-            <div
-                class="ml-detail-text"
-                id="mlModalCapaian">
-
-                —
-
-            </div>
-
-        </div>
-
-        {{-- LINK BUKTI --}}
-
-        <div class="ml-detail-field">
-
+        <div class="ml-detail-field"><h3>Pembimbing Lapangan</h3><div class="ml-detail-text" id="mlModalPembimbing">—</div></div>
+        <div class="ml-detail-field"><h3>Deskripsi Aktivitas</h3><div class="ml-detail-text" id="mlModalKegiatan">—</div></div>
+        <div class="ml-detail-field" data-entry-only><h3>Capaian</h3><div class="ml-detail-text" id="mlModalCapaian">—</div></div>
+        <div class="ml-detail-field" data-entry-only>
             <h3>Bukti Kegiatan</h3>
-
-            <a
-                id="mlModalBukti"
-                class="ml-detail-link"
-                target="_blank"
-                rel="noopener noreferrer"
-                hidden>
-
-                <i class="bi bi-box-arrow-up-right"></i>
-                Buka Bukti Kegiatan
-
-            </a>
-
-            <div
-                id="mlModalBuktiKosong"
-                class="ml-detail-text">
-
-                Tidak ada link bukti kegiatan.
-
-            </div>
-
+            <a id="mlModalBukti" class="ml-detail-link" target="_blank" rel="noopener noreferrer" hidden></a>
+            <div id="mlModalBuktiKosong" class="ml-detail-text">Tidak ada tautan bukti kegiatan.</div>
         </div>
+        <div class="ml-detail-field" data-entry-only><h3>Catatan Admin</h3><div class="ml-detail-text" id="mlModalCatatan">—</div></div>
+    </div>
 
-        {{-- CATATAN ADMIN --}}
-
-        <div class="ml-detail-field">
-
-            <h3>Catatan Admin</h3>
-
-            <div
-                class="ml-detail-text"
-                id="mlModalCatatan">
-
-                —
-
-            </div>
-
+    <div class="ml-actions" id="mlActions" hidden>
+        <p class="ml-actions-title">Tindakan Admin</p>
+        <p class="ml-actions-hint">Logbook otomatis disetujui. Tolak jika isinya tidak sesuai (mahasiswa dapat mengisi ulang), atau hapus jika palsu.</p>
+        <div class="ml-actions-row">
+            <form method="POST" id="mlFormSetujui">
+                @csrf
+                <button type="submit" class="ml-btn ml-btn-approve" id="mlBtnSetujui"><i class="bi bi-check-circle"></i> Setujui</button>
+            </form>
+            <button type="button" class="ml-btn ml-btn-reject" id="mlBtnTolak"><i class="bi bi-x-circle"></i> Tolak</button>
+            <form method="POST" id="mlFormHapus" onsubmit="return confirm('Hapus logbook ini secara permanen?')">
+                @csrf
+                @method('DELETE')
+                <button type="submit" class="ml-btn ml-btn-delete"><i class="bi bi-trash"></i> Hapus</button>
+            </form>
         </div>
-
+        <form method="POST" id="mlFormTolak" class="ml-reject-form" hidden>
+            @csrf
+            <label for="mlCatatanTolak" class="ml-detail-label">Alasan penolakan (dibaca mahasiswa) *</label>
+            <textarea id="mlCatatanTolak" name="catatan_admin" minlength="5" maxlength="2000" required placeholder="Contoh: Deskripsi tidak sesuai dengan bukti kegiatan. Mohon isi ulang dengan rincian pekerjaan."></textarea>
+            <div class="ml-actions-row">
+                <button type="button" class="sa-btn sa-btn-light" id="mlBatalTolak">Batal</button>
+                <button type="submit" class="ml-btn ml-btn-reject"><i class="bi bi-x-circle"></i> Tolak Logbook</button>
+            </div>
+        </form>
     </div>
 
     <div class="ml-dialog-footer">
-
-        <button
-            type="button"
-            class="sa-btn sa-btn-light"
-            data-close-logbook>
-
-            Tutup
-
-        </button>
-
-        <a
-            id="mlModalDetailUrl"
-            class="sa-btn sa-btn-primary"
-            hidden>
-
-            <i class="bi bi-eye"></i>
-            Lihat Detail
-
-        </a>
-
+        <button type="button" class="sa-btn sa-btn-light" data-close-logbook>Tutup</button>
+        <a id="mlModalDetailUrl" class="sa-btn sa-btn-primary" hidden><i class="bi bi-eye"></i> Lihat Semua Logbook</a>
     </div>
-
 </dialog>
 
-{{-- JAVASCRIPT --}}
-
 <script>
-    document.addEventListener('DOMContentLoaded', function () {
+document.addEventListener('DOMContentLoaded', function () {
+    const dialog = document.getElementById('mlDetailDialog');
+    if (!dialog) return;
+    const $ = id => document.getElementById(id);
+    let lastTrigger = null;
+    const setText = (id, value) => { const el = $(id); if (el) el.textContent = value || '—'; };
+    const validUrl = value => { if (!value) return false; try { const u = new URL(value); return ['http:', 'https:'].includes(u.protocol) && !!u.hostname; } catch (e) { return false; } };
+    const statusClasses = ['ml-done', 'ml-rejected', 'ml-izin', 'ml-sakit', 'ml-absent', 'ml-empty', 'ml-holiday', 'ml-future', 'ml-outside'];
+    const kosong = {
+        izin: 'Mahasiswa izin pada tanggal ini.', sakit: 'Mahasiswa sakit pada tanggal ini.',
+        tidak_hadir: 'Mahasiswa tidak masuk tanpa izin/sakit dan tidak mengisi logbook.',
+        hadir: 'Mahasiswa hadir tetapi belum mengisi logbook.', belum_absen: 'Mahasiswa belum absen hari ini.',
+        libur: 'Tanggal ini merupakan Sabtu atau Minggu.', mendatang: 'Tanggal kegiatan belum berlangsung.',
+        luar: 'Tanggal berada di luar pelaksanaan magang.',
+    };
 
-        const dialog = document.getElementById('mlDetailDialog');
+    document.querySelectorAll('[data-logbook]').forEach(button => button.addEventListener('click', () => {
+        let data;
+        try { data = JSON.parse(button.dataset.logbook); } catch (e) { return; }
+        lastTrigger = button;
+        const entry = data.entry || null;
+        const p = data.presensi || {};
 
-        if (!dialog) {
-            return;
+        setText('mlModalNama', data.nama);
+        setText('mlModalInisial', data.inisial);
+        setText('mlModalNim', 'NIM: ' + (data.nim || '—'));
+        setText('mlModalTim', data.tim);
+        setText('mlModalTanggal', data.tanggal);
+        setText('mlModalPembimbing', data.pembimbing);
+
+        const foto = $('mlModalFoto');
+        foto.hidden = true; foto.removeAttribute('src'); foto.onerror = () => { foto.hidden = true; };
+        if (validUrl(data.foto)) { foto.src = data.foto; foto.hidden = false; }
+
+        const status = $('mlModalStatus');
+        status.className = 'ml-detail-status';
+        const kelasUtama = (data.class || '').split(' ')[0];
+        status.classList.add(statusClasses.includes(kelasUtama) ? kelasUtama : 'ml-empty');
+        status.textContent = entry ? (entry.status === 'ditolak' ? 'Ditolak' : 'Disetujui') : 'Tidak ada logbook';
+        $('mlModalRentang').textContent = entry && entry.jumlah_hari > 1 ? 'Kegiatan ' + entry.rentang + ' (' + entry.jumlah_hari + ' hari)' : '';
+
+        const pres = $('mlModalPresensi');
+        pres.className = 'ml-detail-value ' + (p.kode || '');
+        pres.textContent = p.label || '—';
+        $('mlModalPresensiSub').textContent = p.kode === 'hadir'
+            ? [p.jam_masuk && 'Masuk ' + p.jam_masuk, p.jam_pulang && 'Pulang ' + p.jam_pulang].filter(Boolean).join(' · ')
+            : (p.keterangan || '');
+
+        setText('mlModalKegiatan', entry ? entry.kegiatan : (kosong[p.kode] || 'Belum ada logbook pada tanggal ini.'));
+        dialog.querySelectorAll('[data-entry-only]').forEach(el => el.hidden = !entry);
+        if (entry) {
+            setText('mlModalCapaian', entry.capaian);
+            setText('mlModalCatatan', entry.catatan_admin || 'Tidak ada catatan Admin.');
+            const bukti = $('mlModalBukti'), ok = validUrl(entry.link_bukti);
+            bukti.hidden = !ok; $('mlModalBuktiKosong').hidden = ok;
+            if (ok) { bukti.href = entry.link_bukti; bukti.textContent = '↗ ' + entry.link_bukti; } else bukti.removeAttribute('href');
         }
 
-        let lastTrigger = null;
-
-        const setText = function (id, value) {
-
-            const element = document.getElementById(id);
-
-            if (element) {
-                element.textContent = value || '—';
-            }
-
-        };
-
-        const validUrl = function (value) {
-
-            if (!value) {
-                return false;
-            }
-
-            try {
-
-                const url = new URL(value);
-
-                return (
-                    url.protocol === 'https:'
-                    || url.protocol === 'http:'
-                ) && Boolean(url.hostname);
-
-            } catch (error) {
-
-                return false;
-
-            }
-
-        };
-
-        document.querySelectorAll('[data-logbook]')
-            .forEach(function (button) {
-
-                button.addEventListener('click', function () {
-
-                    let data;
-
-                    try {
-
-                        data = JSON.parse(
-                            button.dataset.logbook
-                        );
-
-                    } catch (error) {
-
-                        return;
-
-                    }
-
-                    lastTrigger = button;
-
-                    const entry = data.entry || null;
-
-                    setText('mlModalNama', data.nama);
-
-                    setText('mlModalInisial', data.inisial);
-
-                    setText(
-                        'mlModalNim',
-                        'NIM: ' + (data.nim || '—')
-                    );
-
-                    setText('mlModalTim', data.tim);
-
-                    setText('mlModalTanggal', data.tanggal);
-
-                    setText(
-                        'mlModalPembimbing',
-                        data.pembimbing
-                    );
-
-                    // FOTO PROFIL
-
-                    const foto = document.getElementById(
-                        'mlModalFoto'
-                    );
-
-                    foto.hidden = true;
-
-                    foto.removeAttribute('src');
-
-                    foto.onerror = function () {
-                        foto.hidden = true;
-                    };
-
-                    if (validUrl(data.foto)) {
-
-                        foto.src = data.foto;
-
-                        foto.hidden = false;
-
-                    }
-
-                    // STATUS LOGBOOK
-
-                    const status = document.getElementById(
-                        'mlModalStatus'
-                    );
-
-                    const validClasses = [
-
-                        'ml-done',
-                        'ml-wait',
-                        'ml-empty',
-                        'ml-holiday',
-                        'ml-future',
-                        'ml-outside',
-
-                    ];
-
-                    status.className = 'ml-detail-status';
-
-                    status.classList.add(
-                        validClasses.includes(data.class)
-                            ? data.class
-                            : 'ml-empty'
-                    );
-
-                    status.textContent = data.status;
-
-                    // DESKRIPSI DAN CAPAIAN
-
-                    let kegiatanKosong =
-                        'Belum ada logbook pada tanggal ini.';
-
-                    if (data.class === 'ml-holiday') {
-
-                        kegiatanKosong =
-                            'Tanggal ini merupakan Sabtu atau Minggu.';
-
-                    } else if (data.class === 'ml-future') {
-
-                        kegiatanKosong =
-                            'Tanggal kegiatan belum berlangsung.';
-
-                    } else if (data.class === 'ml-outside') {
-
-                        kegiatanKosong =
-                            'Tanggal berada di luar pelaksanaan magang.';
-
-                    }
-
-                    setText(
-
-                        'mlModalKegiatan',
-
-                        entry
-                            ? entry.kegiatan
-                            : kegiatanKosong
-
-                    );
-
-                    setText(
-
-                        'mlModalCapaian',
-
-                        entry
-                            ? entry.capaian
-                            : 'Belum ada capaian kegiatan.'
-
-                    );
-
-                    setText(
-
-                        'mlModalCatatan',
-
-                        entry
-                            ? (
-                                entry.catatan_admin
-                                || 'Tidak ada catatan Admin.'
-                            )
-                            : 'Tidak ada catatan Admin.'
-
-                    );
-
-                    // LINK BUKTI
-
-                    const bukti = document.getElementById(
-                        'mlModalBukti'
-                    );
-
-                    const buktiKosong = document.getElementById(
-                        'mlModalBuktiKosong'
-                    );
-
-                    bukti.hidden = true;
-
-                    bukti.removeAttribute('href');
-
-                    buktiKosong.hidden = false;
-
-                    if (entry && validUrl(entry.link_bukti)) {
-
-                        bukti.href = entry.link_bukti;
-
-                        bukti.hidden = false;
-
-                        buktiKosong.hidden = true;
-
-                    }
-
-                    // LINK DETAIL
-
-                    const detailUrl = document.getElementById(
-                        'mlModalDetailUrl'
-                    );
-
-                    detailUrl.hidden = !entry;
-
-                    if (entry) {
-
-                        detailUrl.href = data.detail_url;
-
-                    } else {
-
-                        detailUrl.removeAttribute('href');
-
-                    }
-
-                    dialog.showModal();
-
-                    document.body.style.overflow = 'hidden';
-
-                });
-
-            });
-
-        document.querySelectorAll('[data-close-logbook]')
-            .forEach(function (button) {
-
-                button.addEventListener('click', function () {
-
-                    dialog.close();
-
-                });
-
-            });
-
-        dialog.addEventListener('click', function (event) {
-
-            if (event.target !== dialog) {
-                return;
-            }
-
-            const rect = dialog.getBoundingClientRect();
-
-            const outside =
-
-                event.clientX < rect.left
-
-                || event.clientX > rect.right
-
-                || event.clientY < rect.top
-
-                || event.clientY > rect.bottom;
-
-            if (outside) {
-
-                dialog.close();
-
-            }
-
-        });
-
-        dialog.addEventListener('close', function () {
-
-            document.body.style.overflow = '';
-
-            if (lastTrigger) {
-
-                lastTrigger.focus();
-
-            }
-
-        });
-
+        const actions = $('mlActions');
+        actions.hidden = !entry;
+        $('mlFormTolak').hidden = true;
+        $('mlCatatanTolak').value = '';
+        if (entry) {
+            $('mlFormSetujui').action = entry.url_setujui;
+            $('mlFormTolak').action = entry.url_tolak;
+            $('mlFormHapus').action = entry.url_hapus;
+            $('mlBtnSetujui').disabled = entry.status !== 'ditolak';
+            $('mlBtnSetujui').title = entry.status !== 'ditolak' ? 'Logbook sudah disetujui' : 'Setujui kembali logbook ini';
+            $('mlBtnTolak').disabled = entry.status === 'ditolak';
+        }
+
+        const detailUrl = $('mlModalDetailUrl');
+        detailUrl.hidden = false;
+        detailUrl.href = data.detail_url;
+
+        dialog.showModal();
+        document.body.style.overflow = 'hidden';
+    }));
+
+    $('mlBtnTolak').addEventListener('click', () => { $('mlFormTolak').hidden = false; $('mlCatatanTolak').focus(); });
+    $('mlBatalTolak').addEventListener('click', () => { $('mlFormTolak').hidden = true; });
+    document.querySelectorAll('[data-close-logbook]').forEach(b => b.addEventListener('click', () => dialog.close()));
+    dialog.addEventListener('click', event => {
+        if (event.target !== dialog) return;
+        const r = dialog.getBoundingClientRect();
+        if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) dialog.close();
     });
+    dialog.addEventListener('close', () => { document.body.style.overflow = ''; lastTrigger?.focus(); });
+});
 </script>
 
 @endsection

@@ -17,16 +17,10 @@ class SuratKeteranganController extends Controller
      */
     private function pengajuanAktif(): Pengajuan
     {
-        return Pengajuan::query()
-            ->with([
-                'user.mahasiswa',
-                'divisi',
-                'pembimbingRef',
-            ])
-            ->where('user_id', auth()->id())
-            ->where('status', 'diterima')
-            ->latest('updated_at')
-            ->firstOrFail();
+        // Aturan tunggal: pengajuan terbaru yang berstatus diterima (lihat User::pengajuanDiterima).
+        $pengajuan = auth()->user()->pengajuanDiterima() ?? abort(404);
+
+        return $pengajuan->loadMissing(['user.mahasiswa', 'timKerja', 'divisi', 'pembimbingRef']);
     }
 
     /**

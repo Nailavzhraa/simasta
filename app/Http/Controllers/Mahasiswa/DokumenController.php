@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Mahasiswa;
 
 use App\Http\Controllers\Controller;
+use App\Support\Tautan;
 use App\Models\Mahasiswa;
 use App\Models\Pengajuan;
 use App\Models\PengajuanDraft;
@@ -189,34 +190,10 @@ class DokumenController extends Controller
             'link_surat',
             'link_proposal',
         ] as $field) {
-            $url = $validated[$field];
-
-            $scheme = strtolower(
-                (string) parse_url(
-                    $url,
-                    PHP_URL_SCHEME
-                )
-            );
-
-            $host = strtolower(
-                (string) parse_url(
-                    $url,
-                    PHP_URL_HOST
-                )
-            );
-
-            if (
-                $scheme !== 'https'
-                || !in_array($host, [
-                    'drive.google.com',
-                    'docs.google.com',
-                ], true)
-            ) {
+            // Tidak lagi dibatasi Google Drive; cukup URL http/https yang aman.
+            if (!Tautan::valid($validated[$field])) {
                 throw ValidationException::withMessages([
-                    $field =>
-                        'Dokumen harus menggunakan link '
-                        . 'Google Drive atau Google Docs '
-                        . 'dengan HTTPS.',
+                    $field => 'Masukkan tautan dokumen yang valid (diawali http:// atau https://).',
                 ]);
             }
         }

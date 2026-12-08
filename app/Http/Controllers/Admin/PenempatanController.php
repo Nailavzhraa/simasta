@@ -45,21 +45,21 @@ class PenempatanController extends Controller
             $query->where(function ($q) use ($keyword) {
 
                 $q->whereHas('user', function ($user) use ($keyword) {
-                    $user->where('name', 'like', "%{$keyword}%")
-                        ->orWhere('email', 'like', "%{$keyword}%");
+                    $user->whereLike('name', "%{$keyword}%")
+                        ->orWhereLike('email', "%{$keyword}%");
                 })
                 ->orWhereHas('user.mahasiswa', function ($mhs) use ($keyword) {
-                    $mhs->where('nama', 'like', "%{$keyword}%")
-                        ->orWhere('nim', 'like', "%{$keyword}%")
-                        ->orWhere('perguruan_tinggi', 'like', "%{$keyword}%");
+                    $mhs->whereLike('nama', "%{$keyword}%")
+                        ->orWhereLike('nim', "%{$keyword}%")
+                        ->orWhereLike('perguruan_tinggi', "%{$keyword}%");
                 })
                 ->orWhereHas('timKerja', function ($tim) use ($keyword) {
-                    $tim->where('nama', 'like', "%{$keyword}%");
+                    $tim->whereLike('nama', "%{$keyword}%");
                 })
                 ->orWhereHas('pembimbingRef', function ($pb) use ($keyword) {
-                    $pb->where('nama', 'like', "%{$keyword}%");
+                    $pb->whereLike('nama', "%{$keyword}%");
                 })
-                ->orWhere('instansi', 'like', "%{$keyword}%");
+                ->orWhereLike('instansi', "%{$keyword}%");
 
             });
         }

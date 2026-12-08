@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Mahasiswa;
 
 use App\Http\Controllers\Controller;
+use App\Support\Tautan;
 use App\Models\Pengajuan;
 use App\Models\PenilaianBerkas;
 use App\Models\Sertifikat;
@@ -16,31 +17,16 @@ class PenilaianController extends Controller
 {
     private function pengajuanAktif(): Pengajuan
     {
-        return Pengajuan::query()
-            ->with(['divisi', 'pembimbingRef'])
-            ->where('user_id', auth()->id())
-            ->where('status', 'diterima')
-            ->latest('updated_at')
-            ->orderByDesc('id')
-            ->firstOrFail();
+        // Aturan tunggal: pengajuan terbaru yang berstatus diterima (lihat User::pengajuanDiterima).
+        $pengajuan = auth()->user()->pengajuanDiterima() ?? abort(404);
+
+        return $pengajuan->loadMissing(['timKerja', 'divisi', 'pembimbingRef']);
     }
 
     private function validGoogleDrive(mixed $url): bool
     {
-        if (!is_string($url) || $url === '') {
-            return false;
-        }
-
-        $parts = parse_url($url);
-
-        return is_array($parts)
-            && strtolower($parts['scheme'] ?? '') === 'https'
-            && !isset($parts['user'])
-            && !isset($parts['pass'])
-            && (!isset($parts['port']) || $parts['port'] === 443)
-            && in_array(strtolower($parts['host'] ?? ''), [
-                'drive.google.com', 'docs.google.com',
-            ], true);
+        // Tidak lagi dibatasi Google Drive; cukup URL http/https yang aman.
+        return Tautan::valid($url);
     }
 
     public function index()
@@ -67,18 +53,18 @@ class PenilaianController extends Controller
 
         $validator = Validator::make($request->all(), [
             'template_file' => ['prohibited'],
-            'template_url' => ['required', 'string', 'url:https', 'max:2000'],
+            'template_url' => ['required', 'string', 'url:http,https', 'max:2000'],
             'deskripsi_template' => ['nullable', 'string', 'max:3000'],
             'catatan_mahasiswa' => ['nullable', 'string', 'max:2000'],
         ], [
-            'template_file.prohibited' => 'Pengiriman file langsung tidak tersedia. Gunakan link Google Drive.',
-            'template_url.required' => 'Masukkan link Google Drive atau Google Docs.',
+            'template_file.prohibited' => 'Pengiriman file langsung tidak tersedia. Gunakan tautan dokumen.',
+            'template_url.required' => 'Masukkan tautan dokumen penilaian.',
             'template_url.url' => 'Masukkan tautan HTTPS yang valid.',
         ]);
 
         $validator->after(function ($validator) use ($request) {
             if ($request->filled('template_url') && !$this->validGoogleDrive($request->input('template_url'))) {
-                $validator->errors()->add('template_url', 'Gunakan link HTTPS Google Drive atau Google Docs.');
+                $validator->errors()->add('template_url', 'Masukkan tautan yang valid (diawali http:// atau https://).');
             }
         });
 

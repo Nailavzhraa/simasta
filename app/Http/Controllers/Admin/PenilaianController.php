@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Support\Tautan;
 use App\Models\Pengajuan;
 use App\Models\PenilaianBerkas;
 use App\Models\Sertifikat;
@@ -17,18 +18,23 @@ class PenilaianController extends Controller
     public function index(Request $request)
     {
         $query = Pengajuan::query()
-            ->with(['user.mahasiswa', 'divisi', 'pembimbingRef', 'penilaianBerkas', 'sertifikat'])
+            ->with(['user.mahasiswa', 'timKerja', 'divisi', 'pembimbingRef', 'penilaianBerkas', 'sertifikat'])
             ->where('status', 'diterima')
             ->latest('updated_at');
 
         if ($request->filled('q')) {
             $keyword = trim((string) $request->input('q'));
-            $query->whereHas('user', function ($q) use ($keyword) {
-                $q->where(function ($userQuery) use ($keyword) {
-                    $userQuery->where('name', 'like', "%{$keyword}%")
-                        ->orWhere('email', 'like', "%{$keyword}%")
-                        ->orWhereHas('mahasiswa', fn ($m) => $m->where('nim', 'like', "%{$keyword}%"));
+            $cariSertifikat = $request->query('tab') === 'sertifikat';
+            $query->where(function ($q) use ($keyword, $cariSertifikat) {
+                $q->whereHas('user', function ($userQuery) use ($keyword) {
+                    $userQuery->whereLike('name', "%{$keyword}%")
+                        ->orWhereLike('email', "%{$keyword}%")
+                        ->orWhereHas('mahasiswa', fn ($m) => $m->whereLike('nim', "%{$keyword}%"));
                 });
+                // Placeholder tab sertifikat menjanjikan pencarian nomor sertifikat.
+                if ($cariSertifikat) {
+                    $q->orWhereHas('sertifikat', fn ($c) => $c->whereLike('nomor_sertifikat', "%{$keyword}%"));
+                }
             });
         }
 
@@ -72,55 +78,67 @@ class PenilaianController extends Controller
 
         $suratRows = null;
         $suratStats = [];
-        $suratPengajuans = collect();
 
         if ($tab === 'surat') {
-            $suratQuery = SuratKeterangan::query()
-                ->with(['pengajuan', 'user.mahasiswa'])
-                ->whereHas('pengajuan', fn ($q) => $q->where('status', 'diterima'));
-
-            $jenisSurat = $request->query('surat_jenis', 'semua');
-            $statusSurat = $request->query('surat_status', 'semua');
-            $cariSurat = trim((string) $request->query('surat_q', ''));
-
-            if (in_array($jenisSurat, ['loa', 'selesai_magang'], true)) {
-                $suratQuery->where('jenis_surat', $jenisSurat);
-            }
-            if (in_array($statusSurat, ['draft', 'terbit'], true)) {
-                $suratQuery->where('status', $statusSurat);
-            }
-            if ($cariSurat !== '') {
-                $suratQuery->where(function ($q) use ($cariSurat) {
-                    $q->where('nama_mahasiswa', 'like', "%{$cariSurat}%")
-                        ->orWhere('nim', 'like', "%{$cariSurat}%")
-                        ->orWhere('nama_kampus', 'like', "%{$cariSurat}%")
-                        ->orWhere('nomor_surat', 'like', "%{$cariSurat}%");
-                });
-            }
-
-            $suratRows = $suratQuery->latest('created_at')
-                ->paginate(10, ['*'], 'surat_page')->withQueryString();
-
-            $suratStats = [
-                'total' => SuratKeterangan::count(),
-                'loa_menunggu' => SuratKeterangan::where('jenis_surat', 'loa')->where('status', 'draft')->count(),
-                'selesai' => SuratKeterangan::where('jenis_surat', 'selesai_magang')->count(),
-                'terbit' => SuratKeterangan::where('status', 'terbit')->count(),
-            ];
-
-            // Alur surat lama dipertahankan. Syarat magang selesai perlu audit terpisah.
-            $sudahAda = SuratKeterangan::where('jenis_surat', 'selesai_magang')->pluck('pengajuan_id');
-            $suratPengajuans = Pengajuan::query()
-                ->with(['user.mahasiswa', 'pembimbingRef'])
-                ->where('status', 'diterima')
-                ->whereNotIn('id', $sudahAda)
-                ->latest('updated_at')
-                ->get();
+            [$suratRows, $suratStats] = $this->dataSurat($request);
         }
 
         return view('admin.penilaian.index', compact(
-            'daftar', 'statistik', 'tab', 'suratRows', 'suratStats', 'suratPengajuans'
+            'daftar', 'statistik', 'tab', 'suratRows', 'suratStats'
         ));
+    }
+
+    /**
+     * Tabel Surat Keterangan: satu baris per mahasiswa diterima,
+     * berisi status LoA dan Surat Selesai Magang.
+     */
+    private function dataSurat(Request $request): array
+    {
+        $query = Pengajuan::query()
+            ->with(['user.mahasiswa', 'timKerja', 'divisi', 'suratKeterangans'])
+            ->where('status', 'diterima')
+            ->latest('updated_at');
+
+        $cari = trim((string) $request->query('surat_q', ''));
+        if ($cari !== '') {
+            $query->where(function ($q) use ($cari) {
+                $q->whereHas('user', function ($userQuery) use ($cari) {
+                    $userQuery->whereLike('name', "%{$cari}%")
+                        ->orWhereLike('email', "%{$cari}%")
+                        ->orWhereHas('mahasiswa', fn ($m) => $m->whereLike('nim', "%{$cari}%")
+                            ->orWhereLike('nama', "%{$cari}%")
+                            ->orWhereLike('perguruan_tinggi', "%{$cari}%"));
+                })->orWhereHas('suratKeterangans', fn ($s) => $s->whereLike('nomor_surat', "%{$cari}%"));
+            });
+        }
+
+        $loaMenunggu = fn ($s) => $s->where('jenis_surat', 'loa')->where('status', 'draft');
+        $selesaiTerbit = fn ($s) => $s->where('jenis_surat', 'selesai_magang')->where('status', 'terbit');
+
+        match ($request->query('surat_status')) {
+            'loa_menunggu' => $query->whereHas('suratKeterangans', $loaMenunggu),
+            'siap_selesai' => $query->where('status_pelaksanaan', 'selesai')
+                ->whereDoesntHave('suratKeterangans', $selesaiTerbit),
+            'terbit' => $query->whereHas('suratKeterangans', fn ($s) => $s->where('status', 'terbit')),
+            'belum' => $query->whereDoesntHave('suratKeterangans'),
+            default => null,
+        };
+
+        $rows = $query->paginate(10, ['*'], 'surat_page')->withQueryString();
+
+        $diterima = fn ($q) => $q->where('status', 'diterima');
+        $stats = [
+            'mahasiswa' => Pengajuan::where('status', 'diterima')->count(),
+            'loa_menunggu' => SuratKeterangan::query()->where($loaMenunggu)
+                ->whereHas('pengajuan', $diterima)->count(),
+            'siap_selesai' => Pengajuan::where('status', 'diterima')
+                ->where('status_pelaksanaan', 'selesai')
+                ->whereDoesntHave('suratKeterangans', $selesaiTerbit)->count(),
+            'terbit' => SuratKeterangan::where('status', 'terbit')
+                ->whereHas('pengajuan', $diterima)->count(),
+        ];
+
+        return [$rows, $stats];
     }
 
     // Kompatibilitas dokumen lokal lama.
@@ -137,13 +155,8 @@ class PenilaianController extends Controller
 
     private function validGoogleDrive(mixed $url): bool
     {
-        if (!is_string($url) || $url === '') return false;
-        $parts = parse_url($url);
-        return is_array($parts)
-            && strtolower($parts['scheme'] ?? '') === 'https'
-            && in_array(strtolower($parts['host'] ?? ''), ['drive.google.com', 'docs.google.com'], true)
-            && !isset($parts['user']) && !isset($parts['pass'])
-            && (!isset($parts['port']) || $parts['port'] === 443);
+        // Tidak lagi dibatasi Google Drive; cukup URL http/https yang aman.
+        return Tautan::valid($url);
     }
 
     public function kirimHasil(Request $request, Pengajuan $pengajuan)
@@ -152,18 +165,18 @@ class PenilaianController extends Controller
 
         $validator = Validator::make($request->all(), [
             'hasil_file' => ['prohibited'],
-            'hasil_url' => ['required', 'string', 'url:https', 'max:2000'],
+            'hasil_url' => ['required', 'string', 'url:http,https', 'max:2000'],
             'deskripsi_hasil' => ['nullable', 'string', 'max:3000'],
             'catatan_admin' => ['nullable', 'string', 'max:2000'],
         ], [
-            'hasil_file.prohibited' => 'Pengiriman file langsung tidak tersedia. Gunakan link Google Drive.',
-            'hasil_url.required' => 'Masukkan tautan Google Drive atau Google Docs.',
-            'hasil_url.url' => 'Masukkan tautan HTTPS yang valid.',
+            'hasil_file.prohibited' => 'Pengiriman file langsung tidak tersedia. Gunakan tautan dokumen.',
+            'hasil_url.required' => 'Masukkan tautan dokumen hasil penilaian.',
+            'hasil_url.url' => 'Masukkan tautan yang valid (diawali http:// atau https://).',
         ]);
 
         $validator->after(function ($validator) use ($request) {
             if ($request->filled('hasil_url') && !$this->validGoogleDrive($request->input('hasil_url'))) {
-                $validator->errors()->add('hasil_url', 'Gunakan tautan HTTPS Google Drive atau Google Docs.');
+                $validator->errors()->add('hasil_url', 'Masukkan tautan yang valid (diawali http:// atau https://).');
             }
         });
         $data = $validator->validate();

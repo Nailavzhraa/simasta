@@ -76,13 +76,24 @@
         <div class="ps-stat"><div class="ps-stat-icon ps-green"><i class="bi bi-check-circle"></i></div><div><div class="ps-stat-label">Penilaian Selesai</div><div class="ps-stat-value">{{ number_format($statistik['selesai'] ?? 0, 0, ',', '.') }}</div></div></div>
         <div class="ps-stat"><div class="ps-stat-icon ps-purple"><i class="bi bi-award"></i></div><div><div class="ps-stat-label">Sertifikat Terbit</div><div class="ps-stat-value">{{ number_format($statistik['sertifikat'] ?? 0, 0, ',', '.') }}</div></div></div>
     </div>
+    @else
+    <div class="ps-stats">
+    @foreach([
+        ['mahasiswa','Mahasiswa Diterima','ps-blue','bi-people'],
+        ['loa_menunggu','Permintaan LoA Menunggu','ps-orange','bi-hourglass-split'],
+        ['siap_selesai','Siap Surat Selesai Magang','ps-green','bi-check-circle'],
+        ['terbit','Surat Terbit','ps-purple','bi-envelope-check']
+    ] as [$key,$label,$warna,$ikon])
+        <div class="ps-stat"><div class="ps-stat-icon {{ $warna }}"><i class="bi {{ $ikon }}"></i></div><div><div class="ps-stat-label">{{ $label }}</div><div class="ps-stat-value">{{ number_format($suratStats[$key] ?? 0, 0, ',', '.') }}</div></div></div>
+    @endforeach
+    </div>
     @endif
 
     @if($tabAktif === 'surat')
         @include('admin.surat.content')
     @else
         <div class="ps-panel">
-            <div class="ps-panel-head"><div><h2>{{ $tabAktif === 'penilaian' ? 'Daftar Penilaian Mahasiswa' : 'Daftar Sertifikat Mahasiswa' }}</h2><p>{{ $tabAktif === 'penilaian' ? 'Pantau dokumen kampus, deskripsi, catatan, dan hasil penilaian BPS.' : 'Terbitkan dan perbarui sertifikat melalui tautan Google Drive.' }}</p></div>@if($tabAktif === 'sertifikat')<a class="ps-btn" href="{{ route('admin.penilaian.index', ['tab'=>'sertifikat','status'=>'siap']) }}"><i class="bi bi-funnel"></i> Lihat Siap Diterbitkan</a>@else<span class="ps-badge ps-done">Terhubung Database</span>@endif</div>
+            <div class="ps-panel-head"><div><h2>{{ $tabAktif === 'penilaian' ? 'Daftar Penilaian Mahasiswa' : 'Daftar Sertifikat Mahasiswa' }}</h2><p>{{ $tabAktif === 'penilaian' ? 'Pantau dokumen kampus, deskripsi, catatan, dan hasil penilaian BPS.' : 'Terbitkan dan perbarui sertifikat melalui tautan dokumen.' }}</p></div>@if($tabAktif === 'sertifikat')<a class="ps-btn" href="{{ route('admin.penilaian.index', ['tab'=>'sertifikat','status'=>'siap']) }}"><i class="bi bi-funnel"></i> Lihat Siap Diterbitkan</a>@else<span class="ps-badge ps-done">Terhubung Database</span>@endif</div>
             <form class="ps-filter" method="GET" action="{{ route('admin.penilaian.index') }}">
                 <input type="hidden" name="tab" value="{{ $tabAktif }}">
                 <div class="ps-field"><label for="ps-search">Cari Mahasiswa</label><input id="ps-search" type="search" name="q" class="ps-input" placeholder="{{ $tabAktif === 'sertifikat' ? 'Nama, NIM, atau nomor sertifikat...' : 'Nama, email, atau NIM mahasiswa...' }}" value="{{ request('q') }}"></div>
@@ -95,9 +106,9 @@
             </form>
             <div class="ps-table-wrap"><table class="ps-table">
                 @if($tabAktif === 'penilaian')
-                    <thead><tr><th>No.</th><th>Mahasiswa</th><th>Divisi</th><th>Dokumen Kampus</th><th>Deskripsi & Catatan Mahasiswa</th><th>Hasil Penilaian BPS</th><th>Status</th><th>Aksi</th></tr></thead>
+                    <thead><tr><th>No.</th><th>Mahasiswa</th><th>Tim Kerja</th><th>Dokumen Kampus</th><th>Deskripsi & Catatan Mahasiswa</th><th>Hasil Penilaian BPS</th><th>Status</th><th>Aksi</th></tr></thead>
                 @else
-                    <thead><tr><th>No.</th><th>Mahasiswa</th><th>Divisi</th><th>Status Magang</th><th>Nomor Sertifikat</th><th>Tanggal Terbit</th><th>Status</th><th>Aksi</th></tr></thead>
+                    <thead><tr><th>No.</th><th>Mahasiswa</th><th>Tim Kerja</th><th>Status Magang</th><th>Nomor Sertifikat</th><th>Tanggal Terbit</th><th>Status</th><th>Aksi</th></tr></thead>
                 @endif
                 <tbody>
                 @forelse($daftar as $pengajuan)
@@ -111,11 +122,11 @@
                     @endphp
                     <tr>
                         <td>{{ ($daftar->firstItem() ?? 1) + $loop->index }}</td>
-                        <td><div class="ps-student"><div class="ps-avatar">{{ $inisial ?: 'M' }}</div><div><div class="ps-name">{{ $nama }}</div><div class="ps-sub">{{ $mahasiswa?->mahasiswa?->nim ?: ($mahasiswa?->email ?? '-') }}</div></div></div></td>
-                        <td>{{ $pengajuan->divisi?->nama ?? 'Belum ditentukan' }}</td>
+                        <td><div class="ps-student"><x-avatar class="ps-avatar" :mahasiswa="$mahasiswa?->mahasiswa" :nama="$nama" /><div><div class="ps-name">{{ $nama }}</div><div class="ps-sub">{{ $mahasiswa?->mahasiswa?->nim ?: ($mahasiswa?->email ?? '-') }}</div></div></div></td>
+                        <td>{{ $pengajuan->nama_penempatan ?? 'Belum ditentukan' }}</td>
                         @if($tabAktif === 'penilaian')
                             <td>
-                                @if($berkas?->template_url)<a class="ps-link" href="{{ $berkas->template_url }}" target="_blank" rel="noopener noreferrer">Buka Google Drive</a>@endif
+                                @if($berkas?->template_url)<a class="ps-link" href="{{ $berkas->template_url }}" target="_blank" rel="noopener noreferrer">Buka Dokumen</a>@endif
                                 @if($berkas?->template_path)<div style="margin-top:5px"><a class="ps-link" href="{{ route('admin.penilaian.template.unduh', $berkas->id) }}">Unduh File Kampus</a></div>@endif
                                 @if(!$adaTemplate)<span class="ps-sub">Belum dikirim</span>@endif
                                 @if($berkas?->template_dikirim_at)<div class="ps-date">{{ $berkas->template_dikirim_at->format('d/m/Y H:i') }}</div>@endif
@@ -153,12 +164,7 @@
                                         && $pengajuan->tanggal_selesai_aktual->gte($pengajuan->tanggal_mulai_aktual)
                                         && $pengajuan->tanggal_selesai_aktual->lte(today());
                                     $routeSertifikat = $sudahTerbit ? 'admin.sertifikat.perbarui' : 'admin.sertifikat.terbitkan';
-                                    $linkParts = $sertifikat?->file_url ? parse_url($sertifikat->file_url) : false;
-                                    $linkAman = is_array($linkParts)
-                                        && strtolower($linkParts['scheme'] ?? '') === 'https'
-                                        && strtolower($linkParts['host'] ?? '') === 'drive.google.com'
-                                        && !isset($linkParts['user']) && !isset($linkParts['pass'])
-                                        && !isset($linkParts['port']);
+                                    $linkAman = \App\Support\Tautan::valid($sertifikat?->file_url);
                                 @endphp
                                 <div class="ps-buttons">
                                     @if($sudahTerbit && $linkAman)
@@ -192,7 +198,7 @@
             @if($daftar->total() > 0)<div class="ps-footer"><span>Menampilkan {{ $daftar->firstItem() }}–{{ $daftar->lastItem() }} dari {{ $daftar->total() }} data</span>@if($daftar->hasPages())<div>{{ $daftar->links() }}</div>@endif</div>@endif
         </div>
         @if($tabAktif === 'sertifikat')
-            <div class="ps-panel"><div class="ps-panel-head"><div><h2>Penerbitan Sertifikat BPS</h2><p>Siapkan PDF yang sudah disahkan di Google Drive resmi BPS, berikan akses kepada mahasiswa terkait, lalu pilih Terbitkan pada baris mahasiswa. SIMASTA hanya menyimpan informasi dan tautan dokumen.</p></div><span class="ps-badge ps-done">Google Drive Only</span></div></div>
+            <div class="ps-panel"><div class="ps-panel-head"><div><h2>Penerbitan Sertifikat BPS</h2><p>Siapkan PDF yang sudah disahkan (Google Drive, OneDrive, atau layanan lain), berikan akses kepada mahasiswa terkait, lalu pilih Terbitkan pada baris mahasiswa. SIMASTA hanya menyimpan informasi dan tautan dokumen.</p></div><span class="ps-badge ps-done">Berbasis Tautan</span></div></div>
         @endif
     @endif
 </div>
@@ -203,7 +209,7 @@
         <div class="ps-modal-head"><div><h3 id="ps-modal-title">Kirim Hasil Penilaian</h3><p id="ps-modal-student">Mahasiswa</p></div><button type="button" class="ps-close ps-close-modal" aria-label="Tutup modal">&times;</button></div>
         <form id="ps-result-form" method="POST">@csrf
             <div class="ps-modal-body">
-                <div class="ps-field"><label for="ps-hasil-url">Link Google Drive Hasil Penilaian</label><input id="ps-hasil-url" class="ps-input" type="url" name="hasil_url" required maxlength="2000" placeholder="https://drive.google.com/..."><div class="ps-hint">Pastikan mahasiswa telah diberi akses. Gunakan tautan HTTPS Google Drive atau Google Docs.</div></div>
+                <div class="ps-field"><label for="ps-hasil-url">Tautan Dokumen Hasil Penilaian</label><input id="ps-hasil-url" class="ps-input" type="url" name="hasil_url" required maxlength="2000" placeholder="https://drive.google.com/..."><div class="ps-hint">Pastikan mahasiswa telah diberi akses. Boleh dari Google Drive, OneDrive, atau layanan lain.</div></div>
                 <div class="ps-field"><label for="ps-deskripsi-hasil">Deskripsi Hasil Penilaian</label><textarea id="ps-deskripsi-hasil" class="ps-textarea" name="deskripsi_hasil" maxlength="3000" placeholder="Contoh: Dokumen penilaian akhir yang sudah ditandatangani pembimbing BPS."></textarea></div>
                 <div class="ps-field"><label for="ps-catatan-admin">Catatan Admin</label><textarea id="ps-catatan-admin" class="ps-textarea" name="catatan_admin" maxlength="2000" placeholder="Contoh: Form telah diisi dan ditandatangani oleh pembimbing lapangan."></textarea></div>
                 <div class="ps-modal-actions"><button type="button" class="ps-btn ps-btn-light ps-close-modal">Batal</button><button type="submit" class="ps-btn">Simpan & Kirim ke Mahasiswa</button></div>
@@ -237,7 +243,7 @@ document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('.ps-close-modal').forEach(function(button){button.addEventListener('click',closeModal);});
     modal.addEventListener('click',function(event){if(event.target===modal)closeModal();});
     document.addEventListener('keydown',function(event){if(event.key==='Escape' && modal.classList.contains('open'))closeModal();});
-    form.addEventListener('submit',function(event){if(!urlInput.value.trim()){event.preventDefault();alert('Masukkan link Google Drive terlebih dahulu.');}});
+    form.addEventListener('submit',function(event){if(!urlInput.value.trim()){event.preventDefault();alert('Masukkan tautan dokumen terlebih dahulu.');}});
 });
 </script>
 @elseif($tabAktif === 'sertifikat')
@@ -251,10 +257,10 @@ document.addEventListener('DOMContentLoaded', function () {
             @csrf
             <input type="hidden" name="sertifikat_form_id" id="ps-cert-id">
             <div class="ps-modal-body">
-                <div class="ps-info-item" style="margin-bottom:16px">Gunakan sertifikat PDF resmi yang sudah disahkan. Pastikan akses Google Drive diberikan hanya kepada pihak yang berhak.</div>
+                <div class="ps-info-item" style="margin-bottom:16px">Gunakan sertifikat PDF resmi yang sudah disahkan. Pastikan akses dokumen diberikan hanya kepada pihak yang berhak.</div>
                 <div class="ps-field"><label for="ps-cert-nomor">Nomor Sertifikat *</label><input class="ps-input" id="ps-cert-nomor" name="nomor_sertifikat" required maxlength="255"></div>
                 <div class="ps-field"><label for="ps-cert-tanggal">Tanggal Terbit *</label><input class="ps-input" id="ps-cert-tanggal" name="tanggal_terbit" type="date" required max="{{ today()->format('Y-m-d') }}"></div>
-                <div class="ps-field"><label for="ps-cert-url">Link Google Drive Sertifikat *</label><input class="ps-input" id="ps-cert-url" name="file_url" type="url" required maxlength="2000" placeholder="https://drive.google.com/file/d/.../view"><div class="ps-hint">Masukkan tautan file, bukan folder. Tidak ada unggahan file ke server SIMASTA.</div></div>
+                <div class="ps-field"><label for="ps-cert-url">Tautan Dokumen Sertifikat *</label><input class="ps-input" id="ps-cert-url" name="file_url" type="url" required maxlength="2000" placeholder="https://drive.google.com/file/d/.../view"><div class="ps-hint">Boleh dari layanan apa pun. Tidak ada unggahan file ke server SIMASTA.</div></div>
                 <div class="ps-field"><label for="ps-cert-deskripsi">Keterangan (opsional)</label><textarea class="ps-textarea" id="ps-cert-deskripsi" name="deskripsi" maxlength="2000"></textarea></div>
                 <div class="ps-modal-actions"><button type="button" class="ps-btn ps-btn-light ps-cert-close">Batal</button><button type="submit" class="ps-btn" id="ps-cert-submit">Terbitkan Sertifikat</button></div>
             </div>

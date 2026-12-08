@@ -304,9 +304,7 @@
 
                 <div class="pd-identity">
 
-                    <div class="sa-avatar">
-                        {{ $inisial }}
-                    </div>
+                    <x-avatar class="sa-avatar" :mahasiswa="$mhs" :nama="$nama" />
 
                     <div>
                         <div style="font-size:16px;font-weight:700;color:var(--sa-heading)">

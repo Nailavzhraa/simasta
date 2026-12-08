@@ -23,9 +23,27 @@ class DeploymentReadinessTest extends TestCase
     {
         $this->actingAs(User::factory()->create(['role' => 'admin']));
 
-        foreach (['dashboard', 'mahasiswa', 'pengajuan', 'penempatan', 'logbook', 'divisi', 'penilaian', 'laporan', 'pembimbing', 'pembimbing/create'] as $page) {
+        foreach (['dashboard', 'mahasiswa', 'pengajuan', 'penempatan', 'logbook', 'tim-kerja', 'penilaian', 'penilaian?tab=sertifikat', 'penilaian?tab=surat', 'laporan', 'pembimbing', 'pembimbing/create'] as $page) {
             $this->get('/admin/'.$page)->assertOk();
         }
+        $this->get('/admin/divisi')->assertRedirect('/admin/tim-kerja');
+    }
+
+    public function test_student_dashboard_does_not_show_admin_statistics(): void
+    {
+        $user = User::factory()->create(['role' => 'mahasiswa']);
+        $user->mahasiswa()->create([
+            'nama' => $user->name, 'email' => $user->email, 'nim' => 'TEST-002',
+            'no_telepon' => '081234567890', 'perguruan_tinggi' => 'Universitas Uji',
+            'program_studi' => 'Informatika', 'jenis_kelamin' => 'Perempuan',
+            'alamat_kampus' => 'Alamat Uji', 'semester' => '6',
+            'dosen_pembimbing' => 'Dosen Uji', 'foto' => 'foto-profil/test.jpg',
+        ]);
+
+        $this->actingAs($user)->get('/mahasiswa/dashboard')
+            ->assertOk()
+            ->assertViewIs('mahasiswa.dashboard')
+            ->assertDontSee('Pengajuan Terbaru');
     }
 
     public function test_supervisor_login_reaches_its_own_dashboard(): void

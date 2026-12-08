@@ -8,15 +8,31 @@ use App\Models\Logbook;
 use App\Models\Pengajuan;
 use App\Models\TimKerja;
 use App\Models\User;
+use App\Services\PresensiService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
+/**
+ * Monitoring Logbook.
+ *
+ * Logbook tidak memerlukan persetujuan: setiap kiriman mahasiswa langsung
+ * berstatus "disetujui". Admin dapat menolak (wajib alasan), menyetujui kembali,
+ * atau menghapus kegiatan yang tidak sesuai. Kehadiran dibaca dari aplikasi
+ * Presensi sehingga hari tanpa logbook tetap terlihat sebagai hadir, izin,
+ * sakit, atau tidak masuk.
+ */
 class LogbookController extends Controller
 {
-    // ==========================================
-    // MONITORING LOGBOOK ADMIN
-    // ==========================================
+    public const DAFTAR_BULAN = [
+        1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April',
+        5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus',
+        9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember',
+    ];
+
+    public function __construct(private PresensiService $presensi)
+    {
+    }
 
     public function index(Request $request)
     {
@@ -28,375 +44,189 @@ class LogbookController extends Controller
             'divisi_id' => 'nullable|integer|exists:divisis,id',
             'pengisian' => 'nullable|in:sudah,belum',
             'pelaksanaan' => 'nullable|in:belum_mulai,berlangsung,selesai',
+            'tampilan' => 'nullable|in:logbook,presensi',
         ]);
 
-        // ==========================================
-        // PERIODE KALENDER
-        // ==========================================
-
+        $tampilan = $filter['tampilan'] ?? 'logbook';
         $bulan = (int) ($filter['bulan'] ?? now()->month);
         $tahun = (int) ($filter['tahun'] ?? now()->year);
-
-        $awalBulan = Carbon::create(
-            $tahun,
-            $bulan,
-            1
-        )->startOfDay();
-
-        $akhirBulan = $awalBulan
-            ->copy()
-            ->endOfMonth();
-
+        $awalBulan = Carbon::create($tahun, $bulan, 1)->startOfDay();
+        $akhirBulan = $awalBulan->copy()->endOfMonth();
+        $tanggalAwal = $awalBulan->toDateString();
+        $tanggalAkhir = $akhirBulan->toDateString();
         $hariIni = now()->toDateString();
-
-        $jumlahHari = $awalBulan->daysInMonth;
 
         $tanggalKalender = [];
 
-        for ($hari = 1; $hari <= $jumlahHari; $hari++) {
-
-            $tanggal = $awalBulan
-                ->copy()
-                ->day($hari);
-
+        for ($tgl = $awalBulan->copy(); $tgl->lte($akhirBulan); $tgl->addDay()) {
             $tanggalKalender[] = [
-                'tanggal' => $tanggal->toDateString(),
-                'angka' => $hari,
-                'hari' => $tanggal->locale('id')->translatedFormat('D'),
-                'libur' => $tanggal->isWeekend(),
-                'hari_ini' => $tanggal->toDateString() === $hariIni,
-                'mendatang' => $tanggal->toDateString() > $hariIni,
+                'tanggal' => $tgl->toDateString(),
+                'angka' => $tgl->day,
+                'hari' => $tgl->locale('id')->translatedFormat('D'),
+                'libur' => $tgl->isWeekend(),
+                'hari_ini' => $tgl->toDateString() === $hariIni,
+                'mendatang' => $tgl->toDateString() > $hariIni,
+                'label' => $tgl->locale('id')->translatedFormat('l, d F Y'),
             ];
         }
 
-        $tanggalAwal = $awalBulan->toDateString();
-        $tanggalAkhir = $akhirBulan->toDateString();
-
-        // ==========================================
-        // DATA MAHASISWA MAGANG
-        // ==========================================
-
         $query = Pengajuan::query()
-            ->with([
-                'user.mahasiswa',
-                'divisi',
-                'timKerja',
-                'pembimbingRef',
-            ])
+            ->with(['user.mahasiswa', 'divisi', 'timKerja', 'pembimbingRef'])
             ->where('status', 'diterima')
             ->whereHas('user')
             ->latest('id');
 
-        // ==========================================
-        // PENCARIAN MAHASISWA
-        // ==========================================
-
         if ($request->filled('q')) {
-
             $keyword = trim($filter['q']);
 
             $query->where(function ($builder) use ($keyword) {
-
                 $builder->whereHas('user', function ($user) use ($keyword) {
-
                     $user->where(function ($u) use ($keyword) {
-
-                        $u->where('name', 'like', "%{$keyword}%")
-                            ->orWhere('email', 'like', "%{$keyword}%")
+                        $u->whereLike('name', "%{$keyword}%")
+                            ->orWhereLike('email', "%{$keyword}%")
                             ->orWhereHas('mahasiswa', function ($mhs) use ($keyword) {
-
-                                $mhs->where('nama', 'like', "%{$keyword}%")
-                                    ->orWhere('nim', 'like', "%{$keyword}%")
-                                    ->orWhere('perguruan_tinggi', 'like', "%{$keyword}%")
-                                    ->orWhere('program_studi', 'like', "%{$keyword}%");
-
+                                $mhs->whereLike('nama', "%{$keyword}%")
+                                    ->orWhereLike('nim', "%{$keyword}%")
+                                    ->orWhereLike('perguruan_tinggi', "%{$keyword}%")
+                                    ->orWhereLike('program_studi', "%{$keyword}%");
                             });
                     });
-
                 })
-                ->orWhereHas('timKerja', function ($tim) use ($keyword) {
-                    $tim->where('nama', 'like', "%{$keyword}%");
-                })
-                ->orWhereHas('pembimbingRef', function ($pb) use ($keyword) {
-                    $pb->where('nama', 'like', "%{$keyword}%");
-                });
-
+                    ->orWhereHas('timKerja', fn ($tim) => $tim->whereLike('nama', "%{$keyword}%"))
+                    ->orWhereHas('pembimbingRef', fn ($pb) => $pb->whereLike('nama', "%{$keyword}%"));
             });
         }
-
-        // ==========================================
-        // FILTER TIM KERJA
-        // ==========================================
 
         if ($request->filled('tim_kerja_id')) {
-
-            $query->where(
-                'tim_kerja_id',
-                $filter['tim_kerja_id']
-            );
-
+            $query->where('tim_kerja_id', $filter['tim_kerja_id']);
         }
-
-        // Kompatibilitas dengan tampilan lama.
 
         if ($request->filled('divisi_id')) {
-
-            $query->where(
-                'divisi_id',
-                $filter['divisi_id']
-            );
-
+            $query->where('divisi_id', $filter['divisi_id']);
         }
-
-        // ==========================================
-        // FILTER STATUS PELAKSANAAN
-        // ==========================================
 
         if ($request->filled('pelaksanaan')) {
-
-            $query->where(
-                'status_pelaksanaan',
-                $filter['pelaksanaan']
-            );
-
+            $query->where('status_pelaksanaan', $filter['pelaksanaan']);
         }
-
-        // ==========================================
-        // FILTER PENGISIAN BULAN TERPILIH
-        // ==========================================
 
         $pengisian = $filter['pengisian'] ?? null;
+        $adaLogbookBulanIni = fn ($logbook) => $logbook->dalamRentang($tanggalAwal, $tanggalAkhir);
 
         if ($pengisian === 'sudah') {
-
-            $query->whereHas('logbooks', function ($logbook) use (
-                $tanggalAwal,
-                $tanggalAkhir
-            ) {
-
-                $logbook->whereBetween('tanggal', [
-                    $tanggalAwal,
-                    $tanggalAkhir,
-                ]);
-
-            });
-
+            $query->whereHas('logbooks', $adaLogbookBulanIni);
         } elseif ($pengisian === 'belum') {
-
-            $query->whereDoesntHave('logbooks', function ($logbook) use (
-                $tanggalAwal,
-                $tanggalAkhir
-            ) {
-
-                $logbook->whereBetween('tanggal', [
-                    $tanggalAwal,
-                    $tanggalAkhir,
-                ]);
-
-            });
-
+            $query->whereDoesntHave('logbooks', $adaLogbookBulanIni);
         }
 
-        // ==========================================
-        // PAGINATION
-        // ==========================================
+        $daftar = $query->paginate(10)->withQueryString();
+        $halaman = $daftar->getCollection();
 
-        $daftar = $query
-            ->paginate(10)
-            ->withQueryString();
-
-        $pengajuanIds = $daftar
-            ->getCollection()
-            ->pluck('id')
-            ->all();
-
-        // ==========================================
-        // DATA LOGBOOK BULAN TERPILIH
-        // ==========================================
-
+        // Logbook bulan ini, dipetakan ke setiap tanggal yang dicakupnya.
         $logbookBulanan = Logbook::query()
-            ->whereIn('pengajuan_id', $pengajuanIds)
-            ->whereBetween('tanggal', [
-                $tanggalAwal,
-                $tanggalAkhir,
-            ])
+            ->whereIn('pengajuan_id', $halaman->pluck('id'))
+            ->dalamRentang($tanggalAwal, $tanggalAkhir)
             ->orderBy('tanggal')
             ->orderBy('id')
             ->get();
 
-        // ==========================================
-        // KELOMPOKKAN LOGBOOK BERDASARKAN MAHASISWA
-        // DAN TANGGAL
-        // ==========================================
-
-        $kalenderLogbooks = [];
+        $logbookPerTanggal = [];
 
         foreach ($logbookBulanan as $logbook) {
-
-            if (!$logbook->tanggal) {
-                continue;
-            }
-
-            $tanggal = $logbook->tanggal->toDateString();
-
-            $kalenderLogbooks[$logbook->pengajuan_id][$tanggal] = [
-                'id' => $logbook->id,
-                'tanggal' => $tanggal,
-                'kegiatan' => $logbook->kegiatan,
-                'capaian' => $logbook->capaian,
-                'link_bukti' => $logbook->link_bukti,
-                'status' => $logbook->status,
-                'catatan_admin' => $logbook->catatan_admin,
-                'ditinjau_at' => $logbook->ditinjau_at
-                    ? $logbook->ditinjau_at->format('d/m/Y H:i')
-                    : null,
+            $data = $logbook->untukKalender() + [
+                'url_setujui' => route('admin.logbook.setujui', $logbook),
+                'url_tolak' => route('admin.logbook.tolak', $logbook),
+                'url_hapus' => route('admin.logbook.hapus', $logbook),
             ];
+            $daftarTanggal = $logbook->daftarTanggal();
+            $data['jumlah_hari'] = count($daftarTanggal);
 
+            foreach ($daftarTanggal as $ke => $tanggal) {
+                $logbookPerTanggal[$logbook->pengajuan_id][$tanggal] ??= $data + ['hari_ke' => $ke + 1];
+            }
         }
 
-        // ==========================================
-        // JUMLAH LOGBOOK PER MAHASISWA
-        // ==========================================
+        // Rekap presensi seluruh mahasiswa di halaman ini dalam satu kueri.
+        $rekap = $this->presensi->rekap($halaman->pluck('user_id')->all(), $tanggalAwal, $tanggalAkhir);
+        $presensiTersedia = $rekap !== null;
 
-        $jumlahLogbook = Logbook::query()
-            ->select('pengajuan_id')
-            ->selectRaw('COUNT(*) AS total')
-            ->selectRaw(
-                "SUM(CASE WHEN status = 'menunggu' THEN 1 ELSE 0 END) AS menunggu"
-            )
-            ->selectRaw(
-                "SUM(CASE WHEN status = 'ditinjau' THEN 1 ELSE 0 END) AS ditinjau"
-            )
-            ->whereIn('pengajuan_id', $pengajuanIds)
-            ->whereBetween('tanggal', [
-                $tanggalAwal,
-                $tanggalAkhir,
-            ])
-            ->groupBy('pengajuan_id')
-            ->get()
-            ->keyBy('pengajuan_id');
+        $matriks = [];
+        $ringkasan = [];
 
-        // ==========================================
-        // STATISTIK MAHASISWA
-        // ==========================================
+        foreach ($halaman as $pengajuan) {
+            [$batasAwal, $batasAkhir] = $this->periodeBerjalan($pengajuan);
+            $hitung = ['logbook' => 0, 'ditolak' => 0, 'hadir' => 0, 'izin' => 0, 'sakit' => 0, 'tidak_hadir' => 0];
+            $sudahDihitung = [];
 
-        $totalMahasiswa = Pengajuan::query()
-            ->where('status', 'diterima')
-            ->whereHas('user')
-            ->distinct()
-            ->count('user_id');
+            foreach ($tanggalKalender as $tgl) {
+                $tanggal = $tgl['tanggal'];
+                $diPeriode = $batasAwal && $tanggal >= $batasAwal && (!$batasAkhir || $tanggal <= $batasAkhir);
+                $info = $rekap[$pengajuan->user_id][$tanggal] ?? null;
+                $presensi = PresensiService::klasifikasi($info, $tanggal, $hariIni, $diPeriode, $presensiTersedia) + [
+                    'jam_masuk' => $info['jam_masuk'] ?? null,
+                    'jam_pulang' => $info['jam_pulang'] ?? null,
+                    'keterangan' => $info['keterangan'] ?? null,
+                ];
+                $entry = $logbookPerTanggal[$pengajuan->id][$tanggal] ?? null;
 
-        $mahasiswaAktif = Pengajuan::query()
-            ->where('status', 'diterima')
-            ->where('status_pelaksanaan', 'berlangsung')
-            ->whereHas('user')
-            ->distinct()
-            ->count('user_id');
+                if (isset($hitung[$presensi['kode']])) {
+                    $hitung[$presensi['kode']]++;
+                }
 
-        // ==========================================
-        // STATISTIK LOGBOOK
-        // ==========================================
+                if ($entry && !isset($sudahDihitung[$entry['id']])) {
+                    $sudahDihitung[$entry['id']] = true;
+                    $hitung[$entry['status'] === Logbook::DITOLAK ? 'ditolak' : 'logbook']++;
+                }
+
+                $matriks[$pengajuan->id][$tanggal] = [
+                    'presensi' => $presensi,
+                    'entry' => $entry,
+                ] + $this->selLogbook($entry, $presensi, $tgl, $diPeriode);
+            }
+
+            $ringkasan[$pengajuan->id] = $hitung;
+        }
 
         $statistikLogbook = Logbook::query()
-            ->whereHas('pengajuan', function ($q) {
-                $q->where('status', 'diterima');
-            })
-            ->whereBetween('tanggal', [
-                $tanggalAwal,
-                $tanggalAkhir,
-            ])
+            ->whereHas('pengajuan', fn ($q) => $q->where('status', 'diterima'))
+            ->dalamRentang($tanggalAwal, $tanggalAkhir)
             ->selectRaw('COUNT(*) AS total')
-            ->selectRaw(
-                "SUM(CASE WHEN status = 'menunggu' THEN 1 ELSE 0 END) AS menunggu"
-            )
-            ->selectRaw(
-                "SUM(CASE WHEN status = 'ditinjau' THEN 1 ELSE 0 END) AS ditinjau"
-            )
+            ->selectRaw("SUM(CASE WHEN status = 'ditolak' THEN 1 ELSE 0 END) AS ditolak")
             ->first();
 
+        $total = (int) ($statistikLogbook->total ?? 0);
+        $ditolak = (int) ($statistikLogbook->ditolak ?? 0);
+
         $statistik = [
-
-            'mahasiswa' => $totalMahasiswa,
-
-            'mahasiswa_aktif' => $mahasiswaAktif,
-
-            'total' => (int) ($statistikLogbook->total ?? 0),
-
-            'menunggu' => (int) ($statistikLogbook->menunggu ?? 0),
-
-            'ditinjau' => (int) ($statistikLogbook->ditinjau ?? 0),
-
+            'mahasiswa' => Pengajuan::query()->where('status', 'diterima')->whereHas('user')->distinct()->count('user_id'),
+            'mahasiswa_aktif' => Pengajuan::query()->where('status', 'diterima')->where('status_pelaksanaan', 'berlangsung')->whereHas('user')->distinct()->count('user_id'),
+            'total' => $total,
+            'disetujui' => $total - $ditolak,
+            'ditolak' => $ditolak,
         ];
-
-        // ==========================================
-        // DAFTAR BULAN
-        // ==========================================
-
-        $daftarBulan = [
-            1 => 'Januari',
-            2 => 'Februari',
-            3 => 'Maret',
-            4 => 'April',
-            5 => 'Mei',
-            6 => 'Juni',
-            7 => 'Juli',
-            8 => 'Agustus',
-            9 => 'September',
-            10 => 'Oktober',
-            11 => 'November',
-            12 => 'Desember',
-        ];
-
-        // ==========================================
-        // TAMPILKAN MONITORING LOGBOOK
-        // ==========================================
 
         return view('admin.logbook.index', [
-
             'daftar' => $daftar,
-
-            'jumlahLogbook' => $jumlahLogbook,
-
             'statistik' => $statistik,
-
             'timKerjas' => TimKerja::orderBy('nama')->get(),
-
             'divisis' => Divisi::orderBy('nama')->get(),
-
             'bulan' => $bulan,
-
             'tahun' => $tahun,
-
-            'daftarBulan' => $daftarBulan,
-
+            'daftarBulan' => self::DAFTAR_BULAN,
             'awalBulan' => $awalBulan,
-
             'akhirBulan' => $akhirBulan,
-
-            'jumlahHari' => $jumlahHari,
-
             'tanggalKalender' => $tanggalKalender,
-
-            'kalenderLogbooks' => $kalenderLogbooks,
-
+            'matriks' => $matriks,
+            'ringkasan' => $ringkasan,
             'hariIni' => $hariIni,
-
-            // Integrasi Presensi masih ditunda.
-
-            'presensiTerintegrasi' => false,
-
+            'tampilan' => $tampilan,
+            'presensiTersedia' => $presensiTersedia,
         ]);
-
     }
-
-    // ==========================================
-    // DETAIL LOGBOOK MAHASISWA
-    // ==========================================
 
     public function show(Request $request, User $user)
     {
         $filter = $request->validate([
-            'status' => 'nullable|in:menunggu,ditinjau',
+            'status' => 'nullable|in:disetujui,ditolak',
             'tanggal' => 'nullable|date_format:Y-m-d',
             'bulan' => 'nullable|integer|min:1|max:12',
             'tahun' => 'nullable|integer|min:2000|max:2100',
@@ -405,51 +235,19 @@ class LogbookController extends Controller
 
         $user->loadMissing('mahasiswa');
 
-        // ==========================================
-        // DATA PENGAJUAN MAGANG
-        // ==========================================
-
-        $pengajuanQuery = Pengajuan::query()
-            ->with([
-                'divisi',
-                'timKerja',
-                'pembimbingRef',
-            ])
+        $pengajuan = Pengajuan::query()
+            ->with(['divisi', 'timKerja', 'pembimbingRef'])
             ->where('user_id', $user->id)
-            ->where('status', 'diterima');
-
-        if ($request->filled('pengajuan_id')) {
-
-            $pengajuanQuery->whereKey(
-                $filter['pengajuan_id']
-            );
-
-        }
-
-        $pengajuan = $pengajuanQuery
+            ->where('status', 'diterima')
+            ->when($request->filled('pengajuan_id'), fn ($q) => $q->whereKey($filter['pengajuan_id']))
             ->latest('id')
             ->firstOrFail();
 
-        // ==========================================
-        // PERIODE LOGBOOK
-        // ==========================================
-
         $bulan = (int) ($filter['bulan'] ?? now()->month);
         $tahun = (int) ($filter['tahun'] ?? now()->year);
-
-        $awalBulan = Carbon::create(
-            $tahun,
-            $bulan,
-            1
-        )->startOfDay();
-
-        $akhirBulan = $awalBulan
-            ->copy()
-            ->endOfMonth();
-
-        // ==========================================
-        // DAFTAR LOGBOOK
-        // ==========================================
+        $awalBulan = Carbon::create($tahun, $bulan, 1)->startOfDay();
+        $akhirBulan = $awalBulan->copy()->endOfMonth();
+        $hanyaBulan = $request->filled('bulan') || $request->filled('tahun');
 
         $query = Logbook::query()
             ->where('pengajuan_id', $pengajuan->id)
@@ -458,180 +256,192 @@ class LogbookController extends Controller
             ->orderByDesc('id');
 
         if ($request->filled('status')) {
-
-            $query->where(
-                'status',
-                $filter['status']
-            );
-
+            $query->where('status', $filter['status']);
         }
 
         if ($request->filled('tanggal')) {
-
-            $query->whereDate(
-                'tanggal',
-                $filter['tanggal']
-            );
-
-        } elseif (
-            $request->filled('bulan')
-            || $request->filled('tahun')
-        ) {
-
-            $query->whereBetween('tanggal', [
-                $awalBulan->toDateString(),
-                $akhirBulan->toDateString(),
-            ]);
-
+            $query->dalamRentang($filter['tanggal'], $filter['tanggal']);
+        } elseif ($hanyaBulan) {
+            $query->dalamRentang($awalBulan->toDateString(), $akhirBulan->toDateString());
         }
 
-        $logbooks = $query
-            ->paginate(10)
-            ->withQueryString();
+        $logbooks = $query->paginate(10)->withQueryString();
 
-        // ==========================================
-        // STATISTIK LOGBOOK MAHASISWA
-        // ==========================================
+        // Kehadiran pada tanggal setiap logbook di halaman ini.
+        $presensiLogbook = [];
+        $halaman = $logbooks->getCollection();
 
-        $total = Logbook::query()
+        if ($halaman->isNotEmpty()) {
+            $rekapEntri = $this->presensi->rekap(
+                [$user->id],
+                $halaman->min(fn ($l) => $l->tanggal->toDateString()),
+                $halaman->max(fn ($l) => $l->tanggal_akhir->toDateString())
+            );
+
+            foreach ($halaman as $logbook) {
+                $presensiLogbook[$logbook->id] = $rekapEntri === null
+                    ? null
+                    : collect($logbook->daftarTanggal())
+                        ->map(fn ($t) => ['tanggal' => $t] + ($rekapEntri[$user->id][$t] ?? ['status' => 'tidak_hadir']))
+                        ->all();
+            }
+        }
+
+        // Ringkasan kehadiran bulan terpilih.
+        [$batasAwal, $batasAkhir] = $this->periodeBerjalan($pengajuan);
+        $rekapBulan = $this->presensi->rekap([$user->id], $awalBulan->toDateString(), $akhirBulan->toDateString());
+        $kehadiran = null;
+
+        if ($rekapBulan !== null) {
+            $kehadiran = ['hadir' => 0, 'izin' => 0, 'sakit' => 0, 'tidak_hadir' => 0];
+            $hariIni = now()->toDateString();
+
+            for ($tgl = $awalBulan->copy(); $tgl->lte($akhirBulan); $tgl->addDay()) {
+                $t = $tgl->toDateString();
+                $diPeriode = $batasAwal && $t >= $batasAwal && (!$batasAkhir || $t <= $batasAkhir);
+                $kode = PresensiService::klasifikasi($rekapBulan[$user->id][$t] ?? null, $t, $hariIni, $diPeriode, true)['kode'];
+
+                if (isset($kehadiran[$kode])) {
+                    $kehadiran[$kode]++;
+                }
+            }
+        }
+
+        $hitung = Logbook::query()
             ->where('pengajuan_id', $pengajuan->id)
             ->where('user_id', $user->id)
-            ->count();
+            ->selectRaw('COUNT(*) AS total')
+            ->selectRaw("SUM(CASE WHEN status = 'ditolak' THEN 1 ELSE 0 END) AS ditolak")
+            ->first();
 
-        $menunggu = Logbook::query()
-            ->where('pengajuan_id', $pengajuan->id)
-            ->where('user_id', $user->id)
-            ->where('status', 'menunggu')
-            ->count();
-
-        $ditinjau = Logbook::query()
-            ->where('pengajuan_id', $pengajuan->id)
-            ->where('user_id', $user->id)
-            ->where('status', 'ditinjau')
-            ->count();
-
-        // ==========================================
-        // TAMPILKAN DETAIL MAHASISWA
-        // ==========================================
+        $total = (int) ($hitung->total ?? 0);
+        $ditolak = (int) ($hitung->ditolak ?? 0);
 
         return view('admin.logbook.show', [
-
             'mahasiswa' => $user,
-
             'pengajuan' => $pengajuan,
-
             'logbooks' => $logbooks,
-
             'total' => $total,
-
-            'menunggu' => $menunggu,
-
-            'ditinjau' => $ditinjau,
-
+            'disetujui' => $total - $ditolak,
+            'ditolak' => $ditolak,
             'bulan' => $bulan,
-
             'tahun' => $tahun,
-
+            'daftarBulan' => self::DAFTAR_BULAN,
             'tanggalDipilih' => $filter['tanggal'] ?? null,
-
             'awalBulan' => $awalBulan,
-
             'akhirBulan' => $akhirBulan,
-
-            'presensiTerintegrasi' => false,
-
+            'presensiLogbook' => $presensiLogbook,
+            'kehadiran' => $kehadiran,
         ]);
-
     }
 
-    // ==========================================
-    // TINJAU LOGBOOK MAHASISWA
-    // ==========================================
+    /**
+     * Setujui kembali logbook yang sebelumnya ditolak.
+     */
+    public function setujui(Logbook $logbook)
+    {
+        $this->ubahStatus($logbook, Logbook::DISETUJUI, null);
 
-    public function tinjau(
-        Request $request,
-        Logbook $logbook
-    ) {
+        return back()->with('success', 'Logbook ' . $logbook->rentang_label . ' disetujui.');
+    }
 
+    /**
+     * Tolak logbook yang tidak sesuai. Alasan wajib agar mahasiswa tahu yang harus diperbaiki.
+     */
+    public function tolak(Request $request, Logbook $logbook)
+    {
         $data = $request->validate([
-
-            'catatan_admin' => [
-                'nullable',
-                'string',
-                'max:2000',
-            ],
-
+            'catatan_admin' => ['required', 'string', 'min:5', 'max:2000'],
         ], [
-
-            'catatan_admin.max' =>
-                'Catatan Admin maksimal 2000 karakter.',
-
+            'catatan_admin.required' => 'Tuliskan alasan penolakan untuk mahasiswa.',
+            'catatan_admin.min' => 'Alasan penolakan minimal 5 karakter.',
+            'catatan_admin.max' => 'Alasan penolakan maksimal 2000 karakter.',
         ]);
 
-        DB::transaction(function () use (
-            $logbook,
-            $data
-        ) {
+        $this->ubahStatus($logbook, Logbook::DITOLAK, trim($data['catatan_admin']));
 
-            $logbookAktual = Logbook::query()
-                ->whereKey($logbook->id)
-                ->lockForUpdate()
-                ->firstOrFail();
+        return back()->with('success', 'Logbook ' . $logbook->rentang_label . ' ditolak. Mahasiswa dapat mengisi ulang tanggal tersebut.');
+    }
 
-            $pengajuan = Pengajuan::query()
-                ->whereKey($logbookAktual->pengajuan_id)
-                ->firstOrFail();
+    /**
+     * Hapus logbook palsu/asal-asalan sepenuhnya.
+     */
+    public function hapus(Logbook $logbook)
+    {
+        $label = $logbook->rentang_label;
+        $this->pastikanMilikPengajuanDiterima($logbook);
+        $logbook->delete();
 
-            // Validasi kepemilikan Logbook.
+        return back()->with('success', 'Logbook ' . $label . ' telah dihapus.');
+    }
 
-            abort_unless(
+    private function ubahStatus(Logbook $logbook, string $status, ?string $catatan): void
+    {
+        DB::transaction(function () use ($logbook, $status, $catatan) {
+            $aktual = Logbook::query()->whereKey($logbook->id)->lockForUpdate()->firstOrFail();
+            $this->pastikanMilikPengajuanDiterima($aktual);
 
-                $pengajuan->user_id !== null
-                && $logbookAktual->user_id !== null
-                && (int) $pengajuan->user_id ===
-                    (int) $logbookAktual->user_id,
-
-                403,
-
-                'Logbook tidak sesuai dengan pemilik pengajuan.'
-
-            );
-
-            // Validasi status pengajuan.
-
-            abort_unless(
-
-                $pengajuan->status === 'diterima',
-
-                403,
-
-                'Pengajuan magang belum diterima.'
-
-            );
-
-            // Mekanisme tinjauan lama dipertahankan
-            // sampai integrasi Approved dan Reject.
-
-            $logbookAktual->update([
-
-                'status' => 'ditinjau',
-
-                'catatan_admin' =>
-                    $data['catatan_admin'] ?? null,
-
+            $aktual->update([
+                'status' => $status,
+                'catatan_admin' => $catatan,
                 'ditinjau_at' => now(),
-
             ]);
-
         }, 3);
+    }
 
-        return back()->with(
+    private function pastikanMilikPengajuanDiterima(Logbook $logbook): void
+    {
+        $pengajuan = Pengajuan::query()->whereKey($logbook->pengajuan_id)->firstOrFail();
 
-            'success',
-
-            'Logbook mahasiswa berhasil ditinjau.'
-
+        abort_unless(
+            $pengajuan->user_id !== null && (int) $pengajuan->user_id === (int) $logbook->user_id,
+            403,
+            'Logbook tidak sesuai dengan pemilik pengajuan.'
         );
 
+        abort_unless($pengajuan->status === 'diterima', 403, 'Pengajuan magang belum diterima.');
+    }
+
+    /**
+     * Masa magang yang sudah berjalan: dimulai dari tanggal mulai aktual (diisi Admin
+     * saat menandai magang dimulai) sampai tanggal selesai aktual/rencana.
+     *
+     * @return array{0:?string, 1:?string}
+     */
+    private function periodeBerjalan(Pengajuan $pengajuan): array
+    {
+        $mulai = $pengajuan->tanggal_mulai_aktual;
+        $selesai = $pengajuan->tanggal_selesai_aktual ?: $pengajuan->periode_selesai;
+
+        return [
+            $mulai ? Carbon::parse($mulai)->toDateString() : null,
+            $selesai ? Carbon::parse($selesai)->toDateString() : null,
+        ];
+    }
+
+    /**
+     * Kelas dan ikon sel untuk tampilan Logbook (gabungan logbook + presensi).
+     *
+     * @return array{kelas:string, label:string, ikon:string, huruf:string}
+     */
+    private function selLogbook(?array $entry, array $presensi, array $tgl, bool $diPeriode): array
+    {
+        if ($entry) {
+            return $entry['status'] === Logbook::DITOLAK
+                ? ['kelas' => 'ml-rejected', 'label' => 'Logbook ditolak', 'ikon' => 'bi-x-lg', 'huruf' => '']
+                : ['kelas' => 'ml-done', 'label' => 'Logbook disetujui', 'ikon' => 'bi-check-lg', 'huruf' => ''];
+        }
+
+        return match ($presensi['kode']) {
+            'izin' => ['kelas' => 'ml-izin', 'label' => 'Izin', 'ikon' => '', 'huruf' => 'I'],
+            'sakit' => ['kelas' => 'ml-sakit', 'label' => 'Sakit', 'ikon' => '', 'huruf' => 'S'],
+            'tidak_hadir' => ['kelas' => 'ml-absent', 'label' => 'Tidak masuk (tanpa izin/sakit)', 'ikon' => '', 'huruf' => 'A'],
+            'hadir' => ['kelas' => 'ml-empty ml-present', 'label' => 'Hadir, belum mengisi logbook', 'ikon' => 'bi-dash-lg', 'huruf' => ''],
+            'belum_absen' => ['kelas' => 'ml-empty', 'label' => 'Belum absen hari ini', 'ikon' => 'bi-hourglass', 'huruf' => ''],
+            'libur' => ['kelas' => 'ml-holiday', 'label' => 'Sabtu / Minggu', 'ikon' => 'bi-dash', 'huruf' => ''],
+            'mendatang' => ['kelas' => 'ml-future', 'label' => 'Tanggal mendatang', 'ikon' => 'bi-dash', 'huruf' => ''],
+            'luar' => ['kelas' => 'ml-outside', 'label' => 'Di luar pelaksanaan', 'ikon' => 'bi-dash', 'huruf' => ''],
+            default => ['kelas' => 'ml-empty', 'label' => 'Belum mengisi logbook', 'ikon' => 'bi-dash-lg', 'huruf' => ''],
+        };
     }
 }

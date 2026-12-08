@@ -146,4 +146,27 @@ class Pengajuan extends Model
             'pengajuan_id'
         );
     }
+
+    // Satu laporan akhir per pengajuan (unique pengajuan_id).
+    public function laporanMagang(): HasOne
+    {
+        return $this->hasOne(
+            LaporanMagang::class,
+            'pengajuan_id'
+        );
+    }
+
+    public function suratKeterangans(): HasMany
+    {
+        return $this->hasMany(
+            SuratKeterangan::class,
+            'pengajuan_id'
+        );
+    }
+
+    // Nama penempatan: tim kerja (struktur baru), divisi sebagai cadangan data lama.
+    public function getNamaPenempatanAttribute(): ?string
+    {
+        return $this->timKerja?->nama ?? $this->divisi?->nama;
+    }
 }

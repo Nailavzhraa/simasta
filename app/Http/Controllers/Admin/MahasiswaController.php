@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Mahasiswa;
 use App\Models\Pengajuan;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -182,11 +183,11 @@ class MahasiswaController extends Controller
             $query->where(function ($builder) use ($q) {
 
                 $builder
-                    ->where('mahasiswas.nama', 'like', "%{$q}%")
-                    ->orWhere('mahasiswas.nim', 'like', "%{$q}%")
-                    ->orWhere('mahasiswas.email', 'like', "%{$q}%")
-                    ->orWhere('mahasiswas.perguruan_tinggi', 'like', "%{$q}%")
-                    ->orWhere('mahasiswas.program_studi', 'like', "%{$q}%");
+                    ->whereLike('mahasiswas.nama', "%{$q}%")
+                    ->orWhereLike('mahasiswas.nim', "%{$q}%")
+                    ->orWhereLike('mahasiswas.email', "%{$q}%")
+                    ->orWhereLike('mahasiswas.perguruan_tinggi', "%{$q}%")
+                    ->orWhereLike('mahasiswas.program_studi', "%{$q}%");
 
             });
         }
@@ -357,7 +358,8 @@ class MahasiswaController extends Controller
 
             'program_studi' => 'required|string|max:255',
 
-            'semester' => 'nullable|string|max:20',
+            // Kolom semester bertipe angka (SMALLINT di PostgreSQL); samakan dengan form profil.
+            'semester' => 'nullable|integer|min:1|max:14',
 
             'tahun_angkatan' => 'nullable|string|max:20',
 
@@ -501,6 +503,13 @@ class MahasiswaController extends Controller
             }
 
             $data->update($validated);
+
+            // Nama di profil dan akun harus sama: dipakai topbar, presensi, notifikasi, dan surat.
+            if ($data->user_id !== null) {
+                User::query()
+                    ->whereKey($data->user_id)
+                    ->update(['name' => $validated['nama']]);
+            }
 
         }, 3);
 

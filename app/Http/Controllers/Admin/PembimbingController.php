@@ -76,12 +76,12 @@ class PembimbingController extends Controller
 
             $query->where(function ($w) use ($q) {
 
-                $w->where('nama', 'like', "%{$q}%")
-                    ->orWhere('nip', 'like', "%{$q}%")
+                $w->whereLike('nama', "%{$q}%")
+                    ->orWhereLike('nip', "%{$q}%")
                     ->orWhereHas(
                         'timKerja',
                         fn ($tim) => $tim
-                            ->where('nama', 'like', "%{$q}%")
+                            ->whereLike('nama', "%{$q}%")
                     );
 
             });

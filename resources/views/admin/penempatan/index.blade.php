@@ -862,11 +862,7 @@
 
                                 <div class="sa-student">
 
-                                    <div class="sa-avatar">
-
-                                        {{ $inisial($nama) }}
-
-                                    </div>
+                                    <x-avatar class="sa-avatar" :mahasiswa="$profil" :nama="$nama" />
 
                                     <div>
 
@@ -1303,11 +1299,7 @@
 
             <div class="pn-profile">
 
-                <div class="sa-avatar">
-
-                    {{ $inisial($nama) }}
-
-                </div>
+                <x-avatar class="sa-avatar" :mahasiswa="$profil" :nama="$nama" />
 
                 <div class="pn-profile-info">
 

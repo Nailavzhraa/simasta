@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Support\Tautan;
 use App\Models\Pengajuan;
 use App\Models\Sertifikat;
 use Illuminate\Http\Request;
@@ -37,51 +38,8 @@ class SertifikatController extends Controller
 
     private function validGoogleDrive(string $url): bool
     {
-        $parts = parse_url($url);
-
-        if ($parts === false) {
-            return false;
-        }
-
-        $scheme = strtolower($parts['scheme'] ?? '');
-        $host = strtolower($parts['host'] ?? '');
-        $path = $parts['path'] ?? '';
-
-        if (
-            $scheme !== 'https'
-            || $host !== 'drive.google.com'
-            || isset($parts['user'])
-            || isset($parts['pass'])
-            || isset($parts['port'])
-        ) {
-            return false;
-        }
-
-        // Mendukung link file Google Drive:
-        // https://drive.google.com/file/d/FILE_ID/view
-
-        if (preg_match(
-            '~^/file/d/[A-Za-z0-9_-]+(?:/view|/preview)?/?$~D',
-            $path
-        )) {
-            return true;
-        }
-
-        // Mendukung link Google Drive:
-        // https://drive.google.com/open?id=FILE_ID
-
-        if ($path === '/open') {
-            parse_str($parts['query'] ?? '', $query);
-
-            return isset($query['id'])
-                && is_string($query['id'])
-                && preg_match(
-                    '/^[A-Za-z0-9_-]+$/D',
-                    $query['id']
-                ) === 1;
-        }
-
-        return false;
+        // Tidak lagi dibatasi Google Drive; cukup URL http/https yang aman.
+        return Tautan::valid($url);
     }
 
     // ==========================================
@@ -131,7 +89,7 @@ class SertifikatController extends Controller
                 function ($attribute, $value, $fail) {
                     if (!$this->validGoogleDrive($value)) {
                         $fail(
-                            'Link sertifikat harus berupa tautan file Google Drive yang valid.'
+                            'Masukkan tautan sertifikat yang valid (diawali http:// atau https://).'
                         );
                     }
                 },
@@ -161,10 +119,10 @@ class SertifikatController extends Controller
                 'Tanggal terbit tidak boleh melebihi hari ini.',
 
             'file_url.required' =>
-                'Link Google Drive sertifikat wajib diisi.',
+                'Tautan sertifikat wajib diisi.',
 
             'file_url.url' =>
-                'Format link Google Drive tidak valid.',
+                'Format tautan tidak valid.',
 
         ]);
     }

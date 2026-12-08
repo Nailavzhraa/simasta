@@ -93,67 +93,16 @@ class DashboardController extends Controller
 
         /*
         |--------------------------------------------------------------------------
-        | STATUS PELAKSANAAN MAGANG
-        |--------------------------------------------------------------------------
-        */
-
-        $pelaksanaan = Pengajuan::query()
-            ->where('status', 'diterima')
-            ->selectRaw('status_pelaksanaan, COUNT(*) as total')
-            ->groupBy('status_pelaksanaan')
-            ->pluck('total', 'status_pelaksanaan');
-
-        $belumMulai = (int) $pelaksanaan->get(
-            'belum_mulai',
-            0
-        );
-
-        $berlangsung = (int) $pelaksanaan->get(
-            'berlangsung',
-            0
-        );
-
-        $selesai = (int) $pelaksanaan->get(
-            'selesai',
-            0
-        );
-
-        $pelaksanaanLainnya = max(
-            0,
-            $diterima
-                - $belumMulai
-                - $berlangsung
-                - $selesai
-        );
-
-        /*
-        |--------------------------------------------------------------------------
-        | PENEMPATAN MAHASISWA
-        |--------------------------------------------------------------------------
-        */
-
-        $sudahDitempatkan = Pengajuan::query()
-            ->where('status', 'diterima')
-            ->whereNotNull('tim_kerja_id')
-            ->whereNotNull('pembimbing_id')
-            ->count();
-
-        $belumDitempatkan = max(
-            0,
-            $diterima - $sudahDitempatkan
-        );
-
-        /*
-        |--------------------------------------------------------------------------
         | GRAFIK PENGAJUAN PER BULAN
         |--------------------------------------------------------------------------
         */
 
+        // Dikelompokkan di PHP agar sama di MySQL, PostgreSQL, dan SQLite
+        // (MONTH()/YEAR() hanya ada di MySQL).
         $perBulan = Pengajuan::query()
             ->whereYear('created_at', $tahun)
-            ->selectRaw('MONTH(created_at) as bulan, COUNT(*) as total')
-            ->groupByRaw('MONTH(created_at)')
-            ->pluck('total', 'bulan');
+            ->pluck('created_at')
+            ->countBy(fn ($tanggal) => $tanggal->month);
 
         $namaBulan = [
             'Jan',
@@ -186,12 +135,12 @@ class DashboardController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        $daftarTahun = Pengajuan::query()
-            ->whereNotNull('created_at')
-            ->selectRaw('YEAR(created_at) as tahun')
-            ->distinct()
-            ->pluck('tahun')
-            ->map(fn ($nilai) => (int) $nilai)
+        $tahunPertama = Pengajuan::query()->min('created_at');
+        $tahunPertama = $tahunPertama
+            ? \Illuminate\Support\Carbon::parse($tahunPertama)->year
+            : $tahunSekarang;
+
+        $daftarTahun = collect(range(max(2000, $tahunPertama), $tahunSekarang))
             ->push($tahunSekarang)
             ->push($tahun)
             ->filter(fn ($nilai) =>
@@ -218,26 +167,6 @@ class DashboardController extends Controller
             ->orderByDesc('id')
             ->limit(5)
             ->get();
-
-        /*
-        |--------------------------------------------------------------------------
-        | DISTRIBUSI PERGURUAN TINGGI
-        |--------------------------------------------------------------------------
-        */
-
-        $distribusiKampus = Mahasiswa::query()
-            ->selectRaw('perguruan_tinggi, COUNT(*) as total')
-            ->whereNotNull('perguruan_tinggi')
-            ->whereRaw("TRIM(perguruan_tinggi) <> ''")
-            ->groupBy('perguruan_tinggi')
-            ->orderByDesc('total')
-            ->limit(5)
-            ->get();
-
-        $maksKampus = max(
-            1,
-            (int) $distribusiKampus->max('total')
-        );
 
         /*
         |--------------------------------------------------------------------------
@@ -273,19 +202,11 @@ class DashboardController extends Controller
             'diterima',
             'ditolak',
             'statusLainnya',
-            'belumMulai',
-            'berlangsung',
-            'selesai',
-            'pelaksanaanLainnya',
-            'sudahDitempatkan',
-            'belumDitempatkan',
             'namaBulan',
             'dataBulan',
             'totalTahunan',
             'maksGrafik',
             'terbaru',
-            'distribusiKampus',
-            'maksKampus',
             'statusLabels'
         ));
     }

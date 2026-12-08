@@ -25,25 +25,8 @@
 
     $sertifikatTerbit = $sertifikat?->status === 'terbit';
 
-    // Hanya tautan file Google Drive HTTPS yang boleh dibuka.
-    $linkSertifikatValid = false;
-    if ($sertifikatTerbit && is_string($sertifikat->file_url)) {
-        $parts = parse_url($sertifikat->file_url);
-        if (filter_var($sertifikat->file_url, FILTER_VALIDATE_URL)
-            && is_array($parts)
-            && strtolower($parts['scheme'] ?? '') === 'https'
-            && strtolower($parts['host'] ?? '') === 'drive.google.com'
-            && !isset($parts['user']) && !isset($parts['pass'])
-            && !isset($parts['port'])) {
-            $path = $parts['path'] ?? '';
-            $linkSertifikatValid = preg_match('~^/file/d/[A-Za-z0-9_-]+(?:/view|/preview)?/?$~D', $path) === 1;
-            if ($path === '/open') {
-                parse_str($parts['query'] ?? '', $query);
-                $linkSertifikatValid = isset($query['id']) && is_string($query['id'])
-                    && preg_match('/^[A-Za-z0-9_-]+$/D', $query['id']) === 1;
-            }
-        }
-    }
+    // Tautan apa pun boleh dibuka selama URL http/https yang aman (lihat App\Support\Tautan).
+    $linkSertifikatValid = $sertifikatTerbit && \App\Support\Tautan::valid($sertifikat->file_url);
 
     $tanggalTemplate = $berkas?->template_dikirim_at
         ? $berkas->template_dikirim_at->format('d/m/Y H:i')
@@ -678,9 +661,9 @@
     <!-- INFORMASI PENEMPATAN -->
     <div class="sp-info">
         <span>
-            Divisi:
+            Tim Kerja:
             <strong>
-                {{ $pengajuan->divisi?->nama ?? 'Belum ditentukan' }}
+                {{ $pengajuan->nama_penempatan ?? 'Belum ditentukan' }}
             </strong>
         </span>
 
@@ -808,7 +791,7 @@
                             name="template_url"
                             required
                             maxlength="2000"
-                            placeholder="https://drive.google.com/..."
+                            placeholder="https://..."
                             value="{{ old('template_url', $berkas?->template_url) }}"
                         >
 

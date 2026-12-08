@@ -9,8 +9,10 @@
 @php
     $profil = $mahasiswa->mahasiswa;
     $totalLogbook = (int) ($total ?? 0);
-    $totalMenunggu = (int) ($menunggu ?? 0);
-    $totalDitinjau = (int) ($ditinjau ?? max(0, $totalLogbook - $totalMenunggu));
+    $totalDisetujui = (int) ($disetujui ?? 0);
+    $totalDitolak = (int) ($ditolak ?? 0);
+    $presensiLogbook = $presensiLogbook ?? [];
+    $labelPresensi = ['hadir' => 'Hadir', 'izin' => 'Izin', 'sakit' => 'Sakit', 'tidak_hadir' => 'Tidak absen'];
     $namaMahasiswa = $profil?->nama ?: $mahasiswa->name;
     $inisial = mb_strtoupper(mb_substr(trim($namaMahasiswa), 0, 1));
     $mulai = $pengajuan->periode_mulai;
@@ -61,6 +63,22 @@
     .ld-badge { display:inline-flex; align-items:center; gap:6px; padding:6px 11px; border-radius:99px; font-size:10px; font-weight:800; white-space:nowrap; background:#fff4e7; color:#ae6a0d; }
     .ld-badge::before { content:''; background:currentColor; width:6px; height:6px; border-radius:50%; }
     .ld-badge-ok { background:#e4f9ed; color:#0a845a; }
+    .ld-badge-no { background:#fee2e2; color:#c62828; }
+    .ld-stat-icon.red { background:#fee2e2; color:#dc2626; }
+    .ld-attend { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:17px; }
+    .ld-attend span { padding:8px 12px; border-radius:10px; font-size:12px; font-weight:700; border:1px solid transparent; }
+    .ld-attend .hadir, .ld-chip.hadir { background:#e4f9ed; color:#0a845a; }
+    .ld-attend .izin, .ld-chip.izin { background:#fff1df; color:#b45309; }
+    .ld-attend .sakit, .ld-chip.sakit { background:#e0edff; color:#1d4ed8; }
+    .ld-attend .tidak_hadir, .ld-chip.tidak_hadir { background:#fee2e2; color:#c62828; }
+    .ld-attend .muted { background:#f8fafc; color:#94a3b8; border-color:#e2e8f0; font-weight:400; }
+    .ld-chips { display:flex; gap:6px; flex-wrap:wrap; }
+    .ld-chip { font-size:10.5px; font-weight:700; padding:4px 8px; border-radius:7px; }
+    .ld-actions { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    .ld-btn-approve { background:#16a34a; } .ld-btn-approve:hover { background:#15803d; }
+    .ld-btn-reject { background:#dc2626; } .ld-btn-reject:hover { background:#b91c1c; }
+    .ld-btn-delete { background:#fff; border-color:#fecaca; color:#b91c1c!important; } .ld-btn-delete:hover { background:#fef2f2; }
+    .ld-reject textarea { border-color:#fecaca; }
     .ld-fields { display:grid; grid-template-columns:1fr 1fr; gap:13px 18px; }
     .ld-content-main { grid-column:1/-1; }
     .ld-content strong { display:block; margin-bottom:6px; color:#315172; font-size:11px; }
@@ -86,7 +104,7 @@
     <header class="ld-hero">
         <a class="ld-back" href="{{ route('admin.logbook.index') }}">&larr; Kembali ke Monitoring Logbook</a>
         <div class="ld-hero-row">
-            <div class="ld-avatar" aria-hidden="true">{{ $inisial ?: 'M' }}</div>
+            <x-avatar class="ld-avatar" aria-hidden="true" :mahasiswa="$profil" :nama="$namaMahasiswa" />
             <div>
                 <p class="ld-eyebrow">Monitoring Logbook Mahasiswa</p>
                 <h1>{{ $namaMahasiswa }}</h1>
@@ -113,20 +131,35 @@
 
     <section class="ld-stats" aria-label="Statistik logbook mahasiswa">
         <div class="ld-stat"><div class="ld-stat-icon" aria-hidden="true">▤</div><div><p class="ld-stat-label">Total Logbook</p><div class="ld-stat-number">{{ number_format($totalLogbook, 0, ',', '.') }}</div></div></div>
-        <div class="ld-stat"><div class="ld-stat-icon orange" aria-hidden="true">◷</div><div><p class="ld-stat-label">Menunggu Tinjauan</p><div class="ld-stat-number">{{ number_format($totalMenunggu, 0, ',', '.') }}</div></div></div>
-        <div class="ld-stat"><div class="ld-stat-icon green" aria-hidden="true">✓</div><div><p class="ld-stat-label">Sudah Ditinjau</p><div class="ld-stat-number">{{ number_format($totalDitinjau, 0, ',', '.') }}</div></div></div>
+        <div class="ld-stat"><div class="ld-stat-icon green" aria-hidden="true">✓</div><div><p class="ld-stat-label">Disetujui</p><div class="ld-stat-number">{{ number_format($totalDisetujui, 0, ',', '.') }}</div></div></div>
+        <div class="ld-stat"><div class="ld-stat-icon red" aria-hidden="true">✕</div><div><p class="ld-stat-label">Ditolak</p><div class="ld-stat-number">{{ number_format($totalDitolak, 0, ',', '.') }}</div></div></div>
     </section>
+
+    <div class="ld-attend" aria-label="Kehadiran {{ $daftarBulan[$bulan] ?? '' }} {{ $tahun }}">
+        <span class="muted"><i class="bi bi-fingerprint"></i> Presensi {{ $daftarBulan[$bulan] ?? '' }} {{ $tahun }}</span>
+        @if($kehadiran)
+            <span class="hadir">Hadir: {{ $kehadiran['hadir'] }}</span>
+            <span class="izin">Izin: {{ $kehadiran['izin'] }}</span>
+            <span class="sakit">Sakit: {{ $kehadiran['sakit'] }}</span>
+            <span class="tidak_hadir">Tidak masuk: {{ $kehadiran['tidak_hadir'] }}</span>
+        @else
+            <span class="muted">Data presensi tidak dapat dibaca.</span>
+        @endif
+    </div>
 
     <section class="ld-panel">
         <div class="ld-panel-top">
-            <div><h2>Riwayat Kegiatan Harian</h2><p class="ld-panel-sub">Periksa kegiatan harian mahasiswa dan berikan catatan tinjauan yang dapat dibaca mahasiswa.</p></div>
+            <div><h2>Riwayat Kegiatan Harian</h2><p class="ld-panel-sub">Logbook otomatis disetujui. Tolak kegiatan yang tidak sesuai beserta alasannya, atau hapus jika palsu.</p></div>
             <form class="ld-filter" method="GET" action="{{ route('admin.logbook.show', $mahasiswa) }}">
                 <label for="ld-status" class="ld-hint">Status</label>
                 <select id="ld-status" class="ld-select" name="status">
                     <option value="">Semua status</option>
-                    <option value="menunggu" @selected(request('status') === 'menunggu')>Menunggu tinjauan</option>
-                    <option value="ditinjau" @selected(request('status') === 'ditinjau')>Sudah ditinjau</option>
+                    <option value="disetujui" @selected(request('status') === 'disetujui')>Disetujui</option>
+                    <option value="ditolak" @selected(request('status') === 'ditolak')>Ditolak</option>
                 </select>
+                @foreach(request()->only(['pengajuan_id', 'bulan', 'tahun', 'tanggal']) as $k => $v)
+                    <input type="hidden" name="{{ $k }}" value="{{ $v }}">
+                @endforeach
                 <button class="ld-btn" type="submit">Filter</button>
                 @if(request()->filled('status'))
                     <a class="ld-btn ld-btn-outline" href="{{ route('admin.logbook.show', $mahasiswa) }}">Reset</a>
@@ -135,41 +168,85 @@
         </div>
 
         @forelse($logbooks as $logbook)
-            <article class="ld-entry">
+            @php
+                $ditolakLb = $logbook->status === 'ditolak';
+                $hariPresensi = $presensiLogbook[$logbook->id] ?? null;
+            @endphp
+            <article class="ld-entry" id="logbook-{{ $logbook->id }}">
                 <div class="ld-entry-head">
                     <div>
-                        <div class="ld-date">{{ $logbook->tanggal ? $logbook->tanggal->translatedFormat('l, d F Y') : 'Tanggal tidak tersedia' }}</div>
+                        <div class="ld-date">
+                            @if($logbook->tanggal_selesai && !$logbook->tanggal_selesai->isSameDay($logbook->tanggal))
+                                {{ $logbook->rentang_label }} <span style="font-weight:400;color:#64748b">({{ count($logbook->daftarTanggal()) }} hari)</span>
+                            @else
+                                {{ $logbook->tanggal ? $logbook->tanggal->translatedFormat('l, d F Y') : 'Tanggal tidak tersedia' }}
+                            @endif
+                        </div>
                         <div class="ld-date-sub">Logbook #{{ $logbook->id }}@if($logbook->created_at) &middot; Dicatat {{ $logbook->created_at->format('d/m/Y H:i') }}@endif</div>
                     </div>
-                    <span class="ld-badge {{ $logbook->status === 'ditinjau' ? 'ld-badge-ok' : '' }}">{{ $logbook->status === 'ditinjau' ? 'Sudah Ditinjau' : 'Menunggu Tinjauan' }}</span>
+                    <span class="ld-badge {{ $ditolakLb ? 'ld-badge-no' : 'ld-badge-ok' }}">{{ $ditolakLb ? 'Ditolak' : 'Disetujui' }}</span>
                 </div>
                 <div class="ld-fields">
+                    <div class="ld-content ld-content-main"><strong>Presensi</strong>
+                        @if($hariPresensi === null)
+                            <p>Data presensi tidak dapat dibaca.</p>
+                        @else
+                            <div class="ld-chips">
+                                @foreach($hariPresensi as $hp)
+                                    <span class="ld-chip {{ $hp['status'] }}">{{ \Carbon\Carbon::parse($hp['tanggal'])->translatedFormat('D d/m') }}: {{ $labelPresensi[$hp['status']] ?? $hp['status'] }}@if(!empty($hp['jam_masuk'])) {{ $hp['jam_masuk'] }}@endif</span>
+                                @endforeach
+                            </div>
+                        @endif
+                    </div>
                     <div class="ld-content ld-content-main"><strong>Deskripsi Aktivitas</strong><p>{{ $logbook->kegiatan }}</p></div>
                     <div class="ld-content ld-content-main"><strong>Capaian</strong><p>{{ $logbook->capaian ?: '—' }}</p></div>
-                    <div class="ld-content ld-content-main"><strong>Bukti Foto Google Drive</strong>
-                        @php $hostBukti = strtolower((string) parse_url($logbook->link_bukti ?? '', PHP_URL_HOST)); @endphp
-                        @if(in_array($hostBukti, ['drive.google.com', 'docs.google.com'], true) && str_starts_with($logbook->link_bukti, 'https://'))
-                            <p><a href="{{ $logbook->link_bukti }}" target="_blank" rel="noopener noreferrer" style="color:#1d5fa8;font-weight:700">Buka Bukti Kegiatan di Google Drive ↗</a></p>
+                    <div class="ld-content ld-content-main"><strong>Bukti Kegiatan</strong>
+                        @if(\App\Support\Tautan::valid($logbook->link_bukti))
+                            <p><a href="{{ $logbook->link_bukti }}" target="_blank" rel="noopener noreferrer" style="color:#1d5fa8;font-weight:700">{{ $logbook->link_bukti }} ↗</a></p>
                         @else
-                            <p>— (logbook lama tanpa link bukti)</p>
+                            <p>— (tidak ada tautan bukti)</p>
                         @endif
                     </div>
+                    @if($logbook->catatan_admin)
+                        <div class="ld-content ld-content-main"><strong>Catatan Admin</strong><p>{{ $logbook->catatan_admin }}</p></div>
+                    @endif
                 </div>
-                <form class="ld-review" method="POST" action="{{ route('admin.logbook.tinjau', $logbook) }}">
-                    @csrf
+
+                <div class="ld-review">
                     <div class="ld-review-top">
-                        <span class="ld-review-title">Peninjauan Admin</span>
+                        <span class="ld-review-title">Tindakan Admin</span>
                         @if($logbook->ditinjau_at)
-                            <span class="ld-review-date">Ditinjau pada {{ $logbook->ditinjau_at->translatedFormat('d M Y, H:i') }}</span>
+                            <span class="ld-review-date">Diubah Admin {{ $logbook->ditinjau_at->translatedFormat('d M Y, H:i') }}</span>
                         @endif
                     </div>
-                    <label for="ld-note-{{ $logbook->id }}">Catatan atau masukan untuk mahasiswa (opsional)</label>
-                    <textarea id="ld-note-{{ $logbook->id }}" name="catatan_admin" maxlength="2000" placeholder="Contoh: Kegiatan sudah sesuai. Harap tambahkan detail hasil pekerjaan pada hari berikutnya.">{{ $logbook->catatan_admin }}</textarea>
-                    <div class="ld-review-foot">
-                        <span class="ld-hint">Maksimal 2.000 karakter. Menyimpan akan menandai kegiatan sebagai ditinjau.</span>
-                        <button class="ld-btn" type="submit">{{ $logbook->status === 'ditinjau' ? 'Perbarui Catatan' : 'Tandai Sudah Ditinjau' }}</button>
+                    <div class="ld-actions">
+                        @if($ditolakLb)
+                            <form method="POST" action="{{ route('admin.logbook.setujui', $logbook) }}">
+                                @csrf
+                                <button class="ld-btn ld-btn-approve" type="submit">✓ Setujui</button>
+                            </form>
+                        @else
+                            <button class="ld-btn ld-btn-reject" type="button" data-toggle-reject="{{ $logbook->id }}">✕ Tolak</button>
+                        @endif
+                        <form method="POST" action="{{ route('admin.logbook.hapus', $logbook) }}" onsubmit="return confirm('Hapus logbook ini secara permanen?')">
+                            @csrf
+                            @method('DELETE')
+                            <button class="ld-btn ld-btn-delete" type="submit">Hapus</button>
+                        </form>
                     </div>
-                </form>
+                    @unless($ditolakLb)
+                        <form class="ld-reject" method="POST" action="{{ route('admin.logbook.tolak', $logbook) }}" id="ld-reject-{{ $logbook->id }}" style="margin-top:12px" @if(old('_tolak') != $logbook->id) hidden @endif>
+                            @csrf
+                            <input type="hidden" name="_tolak" value="{{ $logbook->id }}">
+                            <label for="ld-note-{{ $logbook->id }}">Alasan penolakan (dibaca mahasiswa) *</label>
+                            <textarea id="ld-note-{{ $logbook->id }}" name="catatan_admin" minlength="5" maxlength="2000" required placeholder="Contoh: Deskripsi tidak sesuai dengan bukti kegiatan. Mohon isi ulang dengan rincian pekerjaan.">{{ old('_tolak') == $logbook->id ? old('catatan_admin') : '' }}</textarea>
+                            <div class="ld-review-foot">
+                                <span class="ld-hint">Mahasiswa dapat mengisi ulang tanggal yang ditolak.</span>
+                                <button class="ld-btn ld-btn-reject" type="submit">Tolak Logbook</button>
+                            </div>
+                        </form>
+                    @endunless
+                </div>
             </article>
         @empty
             <div class="ld-empty"><strong>Belum ada logbook</strong>Tidak ada kegiatan yang sesuai dengan filter saat ini.</div>
@@ -180,4 +257,13 @@
         @endif
     </section>
 </div>
+
+<script>
+document.querySelectorAll('[data-toggle-reject]').forEach(btn => btn.addEventListener('click', () => {
+    const form = document.getElementById('ld-reject-' + btn.dataset.toggleReject);
+    if (!form) return;
+    form.hidden = !form.hidden;
+    if (!form.hidden) form.querySelector('textarea').focus();
+}));
+</script>
 @endsection

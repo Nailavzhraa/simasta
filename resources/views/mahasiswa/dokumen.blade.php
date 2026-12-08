@@ -267,14 +267,14 @@
                 return false;
             }
             if (input.type === 'url' && input.value.trim() && !isGoogleDocLink(input.value)) {
-                if (announce) { setStep(step); input.setCustomValidity('Gunakan link HTTPS Google Drive atau Google Docs.'); input.reportValidity(); input.setCustomValidity(''); input.focus(); }
+                if (announce) { setStep(step); input.setCustomValidity('Masukkan tautan yang valid (diawali http:// atau https://).'); input.reportValidity(); input.setCustomValidity(''); input.focus(); }
                 return false;
             }
         }
         return true;
     }
     function isGoogleDocLink(value) {
-        try { const u = new URL(value); return u.protocol === 'https:' && ['drive.google.com','docs.google.com'].includes(u.hostname.toLowerCase()); }
+        try { const u = new URL(value); return ['https:', 'http:'].includes(u.protocol) && Boolean(u.hostname); }
         catch (_) { return false; }
     }
     function setSaveMessage(message, state = '') {

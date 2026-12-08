@@ -30,7 +30,7 @@
 
     $v    = fn ($k) => old($k, $m->$k ?? '');
 
-    $foto = !empty($m->foto) ? asset('storage/'.$m->foto) : null;
+    $foto = $m?->foto_url;
 
     // kolom yang dihitung untuk kelengkapan profil
 

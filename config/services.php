@@ -5,6 +5,16 @@ return [
     'presensi' => [
         'url' => env('PRESENSI_URL', 'https://presensi-simasta.bpskotabatu.com'),
         'node_binary' => env('PRESENSI_NODE_BINARY', 'node'),
+
+        // Data kehadiran dibaca langsung dari schema aplikasi presensi
+        // (db_magang.presensi) memakai koneksi database SIMASTA.
+        // Role database SIMASTA butuh izin SELECT: lihat deploy/presensi-read-grants.sql.
+        'db_connection' => env('PRESENSI_DB_CONNECTION'),
+        'db_schema' => env('PRESENSI_DB_SCHEMA', 'presensi'),
+
+        // true  = logbook pada suatu hari baru bisa diisi setelah mahasiswa absen masuk hari itu.
+        // false = logbook tidak mensyaratkan absen (mis. pengembangan lokal tanpa data presensi).
+        'wajib_absen' => (bool) env('PRESENSI_WAJIB_ABSEN', true),
     ],
 
     /*

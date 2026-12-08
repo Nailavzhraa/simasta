@@ -749,11 +749,7 @@
 
                                 <div class="sa-student">
 
-                                    <div class="sa-avatar">
-
-                                        {{ $inisial }}
-
-                                    </div>
+                                    <x-avatar class="sa-avatar" :mahasiswa="$m" :nama="$m->nama" />
 
                                     <div>
 

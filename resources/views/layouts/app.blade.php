@@ -19,6 +19,12 @@
             box-sizing: border-box;
         }
 
+        /* Reset di atas menghapus margin:auto bawaan <dialog>, yang membuat
+           modal native tidak berada di tengah layar. Kembalikan di sini. */
+        dialog:modal {
+            margin: auto;
+        }
+
         body {
             font-family: Arial, sans-serif;
             background: #f8fafc;
@@ -1473,7 +1479,7 @@ table tbody tr:hover {
             $simPhotoPath = is_string($simPhotoPath) ? ltrim($simPhotoPath, '/') : null;
             $simPhotoUrl = null;
             if ($simPhotoPath && \Illuminate\Support\Facades\Storage::disk('public')->exists($simPhotoPath)) {
-                $simPhotoUrl = \Illuminate\Support\Facades\Storage::disk('public')->url($simPhotoPath);
+                $simPhotoUrl = $simMahasiswa->foto_url;
             }
         @endphp
         <header class="topbar">

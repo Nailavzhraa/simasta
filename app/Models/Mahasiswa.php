@@ -44,4 +44,26 @@ class Mahasiswa extends Model
     {
         return $this->belongsTo(User::class);
     }
+
+    /**
+     * URL foto profil, satu-satunya sumber untuk semua halaman.
+     *
+     * Memakai asset() (host permintaan saat ini), bukan APP_URL,
+     * agar foto tetap tampil di alamat lokal maupun domain produksi.
+     * Path yang mencurigakan diabaikan.
+     */
+    public function getFotoUrlAttribute(): ?string
+    {
+        $path = ltrim(str_replace('\\', '/', trim((string) $this->foto)), '/');
+
+        if (str_starts_with($path, 'storage/')) {
+            $path = substr($path, strlen('storage/'));
+        }
+
+        if ($path === '' || str_contains($path, '..') || str_contains($path, ':')) {
+            return null;
+        }
+
+        return asset('storage/' . $path);
+    }
 }

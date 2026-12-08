@@ -115,6 +115,20 @@ class User extends Authenticatable
         return $this->pengajuan->status ?? 'belum_diajukan';
     }
 
+    /**
+     * Pengajuan yang memberi akses fitur magang (logbook, penilaian, surat, presensi).
+     *
+     * Aturan tunggal yang juga dipakai middleware magang.diterima dan integrasi presensi:
+     * hanya pengajuan TERBARU yang dihitung, dan statusnya harus "diterima".
+     * Pengajuan lama yang pernah diterima tidak membuka akses jika ada pengajuan lebih baru.
+     */
+    public function pengajuanDiterima(): ?Pengajuan
+    {
+        $pengajuan = $this->pengajuan;
+
+        return $pengajuan?->status === 'diterima' ? $pengajuan : null;
+    }
+
     public function dashboardUrl(): string
     {
         return match ($this->role) {

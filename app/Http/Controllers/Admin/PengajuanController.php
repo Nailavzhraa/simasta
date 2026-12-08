@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Support\Tautan;
 use App\Models\Pembimbing;
 use App\Models\Pengajuan;
 use App\Models\TimKerja;
@@ -79,14 +80,14 @@ class PengajuanController extends Controller
 
                 $builder->whereHas('user', function ($user) use ($q) {
 
-                    $user->where('name', 'like', "%{$q}%")
-                        ->orWhere('email', 'like', "%{$q}%")
+                    $user->whereLike('name', "%{$q}%")
+                        ->orWhereLike('email', "%{$q}%")
                         ->orWhereHas('mahasiswa', function ($mhs) use ($q) {
 
-                            $mhs->where('nama', 'like', "%{$q}%")
-                                ->orWhere('nim', 'like', "%{$q}%")
-                                ->orWhere('perguruan_tinggi', 'like', "%{$q}%")
-                                ->orWhere('program_studi', 'like', "%{$q}%");
+                            $mhs->whereLike('nama', "%{$q}%")
+                                ->orWhereLike('nim', "%{$q}%")
+                                ->orWhereLike('perguruan_tinggi', "%{$q}%")
+                                ->orWhereLike('program_studi', "%{$q}%");
 
                         });
 
@@ -159,31 +160,8 @@ class PengajuanController extends Controller
 
     private function isValidGoogleDocumentUrl(string $url): bool
     {
-        $url = trim($url);
-
-        if (
-            $url === ''
-            || strlen($url) > 2048
-            || !filter_var($url, FILTER_VALIDATE_URL)
-        ) {
-            return false;
-        }
-
-        $parts = parse_url($url);
-
-        return is_array($parts)
-            && strtolower($parts['scheme'] ?? '') === 'https'
-            && in_array(
-                strtolower($parts['host'] ?? ''),
-                [
-                    'drive.google.com',
-                    'docs.google.com',
-                ],
-                true
-            )
-            && !isset($parts['user'])
-            && !isset($parts['pass'])
-            && !isset($parts['port']);
+        // Tidak lagi dibatasi Google Drive; cukup URL http/https yang aman.
+        return Tautan::valid($url);
     }
 
     /*
@@ -266,9 +244,9 @@ class PengajuanController extends Controller
                     'tersedia' => $drive || $pdf,
 
                     'status' => match (true) {
-                        $drive => 'Link Google Drive tersedia',
+                        $drive => 'Tautan dokumen tersedia',
                         $pdf => 'Dokumen arsip PDF tersedia',
-                        $link !== '' => 'Tautan Google Drive tidak valid',
+                        $link !== '' => 'Tautan dokumen tidak valid',
                         default => 'Dokumen belum tersedia',
                     },
 
@@ -276,7 +254,7 @@ class PengajuanController extends Controller
                         $drive => $link,
                         $pdf => 'Dokumen tersimpan di arsip SIMASTA',
                         $link !== '' => 'Tautan dokumen tidak valid',
-                        default => 'Belum ada link Google Drive',
+                        default => 'Belum ada tautan dokumen',
                     },
                 ];
 
@@ -333,7 +311,7 @@ class PengajuanController extends Controller
             abort_unless(
                 $this->isValidGoogleDocumentUrl($link),
                 403,
-                'Tautan Google Drive tidak valid.'
+                'Tautan dokumen tidak valid.'
             );
 
             return redirect()->away($link);

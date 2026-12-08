@@ -1,126 +1,263 @@
-{{-- Partial: resources/views/admin/surat/content.blade.php --}}
-<style>
-    .su-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:18px}
-    .su-stat{background:#fff;border:1px solid #e2e8f0;border-radius:13px;padding:17px}
-    .su-stat small{display:block;color:#64748b;font-size:11px;margin-bottom:8px}
-    .su-stat strong{font-size:23px;color:#163f71}
-    .su-filters{display:grid;grid-template-columns:minmax(180px,1fr) 180px 150px auto;gap:10px;align-items:end}
-    .su-record{border:1px solid #e2e8f0;border-radius:11px;margin:13px 0;overflow:hidden}
-    .su-top{padding:15px;display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px}
-    .su-name{color:#163f71;font-weight:700;font-size:13px}
-    .su-muted{color:#64748b;font-size:11px;line-height:1.7;margin-top:5px}
-    .su-detail summary{cursor:pointer;background:#f8fafc;color:#2563eb;padding:12px 15px;font-weight:700}
-    .su-body{padding:16px;border-top:1px solid #e2e8f0}
-    .su-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
-    .su-field{margin-bottom:13px}
-    .su-field label{display:block;font-size:11px;font-weight:700;color:#475569;margin-bottom:6px}
-    .su-field input,.su-field textarea,.su-field select{width:100%;border:1px solid #dbe3ee;border-radius:8px;background:#fff;padding:10px 12px;font:12px Arial,sans-serif;color:#334155;min-height:39px}
-    .su-field textarea{min-height:74px;resize:vertical;line-height:1.6}
-    .su-description{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7;color:#475569;background:#f8fafc;padding:12px;border-radius:9px;border:1px solid #e2e8f0;margin:8px 0 18px}
-    .su-status{display:inline-flex;border-radius:20px;padding:6px 10px;font-size:10px;font-weight:700;color:#b45309;background:#fff7ed}
-    .su-status.done{color:#047857;background:#ecfdf5}
-    .su-green{background:#059669}.su-green:hover{background:#047857}
-    .su-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}
-    .su-help{font-size:11px;color:#64748b;line-height:1.6;margin-top:7px}
-    .su-section{margin-top:16px;padding-top:15px;border-top:1px solid #e2e8f0}
-    @media(max-width:950px){.su-summary{grid-template-columns:repeat(2,1fr)}.su-filters{grid-template-columns:1fr 1fr}}
-    @media(max-width:650px){.su-summary,.su-filters,.su-grid{grid-template-columns:1fr}}
-</style>
+{{-- Partial tab "Surat Keterangan" pada halaman Penilaian & Sertifikat.
+     Memakai komponen .ps-* dari admin/penilaian/index agar tampilan seragam. --}}
+@php
+    $labelPelaksanaan = ['belum_mulai' => 'Belum Mulai', 'berlangsung' => 'Berlangsung', 'selesai' => 'Selesai'];
 
-<div class="su-summary">
-    <div class="su-stat"><small>Total Surat</small><strong>{{ $suratStats['total'] ?? 0 }}</strong></div>
-    <div class="su-stat"><small>Permintaan LoA Menunggu</small><strong>{{ $suratStats['loa_menunggu'] ?? 0 }}</strong></div>
-    <div class="su-stat"><small>Surat Selesai Magang</small><strong>{{ $suratStats['selesai'] ?? 0 }}</strong></div>
-    <div class="su-stat"><small>Dokumen Terbit</small><strong>{{ $suratStats['terbit'] ?? 0 }}</strong></div>
-</div>
+    // Tautan apa pun selama URL http/https yang aman (lihat App\Support\Tautan).
+    $linkAman = fn (?string $url): bool => \App\Support\Tautan::valid($url);
+@endphp
 
 <div class="ps-panel">
-    <div class="ps-panel-head"><div>
-        <h2>Surat Keterangan Magang</h2>
-        <p>Kelola permintaan LoA dan penerbitan Surat Selesai Magang melalui link Google Drive.</p>
-    </div><span class="ps-badge ps-done">Terhubung Database</span></div>
-    <form method="GET" action="{{ route('admin.penilaian.index') }}" class="su-filters">
-        <input type="hidden" name="tab" value="surat">
-        <div class="su-field"><label for="su-q">Cari Mahasiswa</label><input id="su-q" type="search" name="surat_q" value="{{ request('surat_q') }}" placeholder="Nama, NIM, kampus, nomor surat"></div>
-        <div class="su-field"><label for="su-jenis">Jenis Surat</label><select id="su-jenis" name="surat_jenis">
-            <option value="semua">Semua Jenis</option>
-            <option value="loa" @selected(request('surat_jenis') === 'loa')>Surat Diterima (LoA)</option>
-            <option value="selesai_magang" @selected(request('surat_jenis') === 'selesai_magang')>Surat Selesai Magang</option>
-        </select></div>
-        <div class="su-field"><label for="su-status">Status</label><select id="su-status" name="surat_status">
-            <option value="semua">Semua Status</option>
-            <option value="draft" @selected(request('surat_status') === 'draft')>Menunggu Admin</option>
-            <option value="terbit" @selected(request('surat_status') === 'terbit')>Terbit</option>
-        </select></div>
-        <div class="ps-buttons"><button type="submit" class="ps-btn">Cari / Filter</button><a href="{{ route('admin.penilaian.index',['tab'=>'surat']) }}" class="ps-btn ps-btn-light">Reset</a></div>
-    </form>
-</div>
-
-<div class="ps-panel">
-    <div class="ps-panel-head"><div><h2>Daftar Permintaan dan Dokumen</h2><p>Permintaan LoA mahasiswa yang sudah diterima akan muncul di sini.</p></div></div>
-    @forelse($suratRows as $item)
-        <div class="su-record">
-            <div class="su-top">
-                <div><div class="su-name">{{ $item->nama_mahasiswa }}</div>
-                    <div class="su-muted">{{ $item->nim ?: 'NIM belum tersedia' }} · {{ $item->nama_kampus ?: 'Kampus belum tersedia' }}</div>
-                    <div style="margin-top:7px"><span class="ps-badge ps-empty-status">{{ $item->jenis_surat === 'loa' ? 'Surat Diterima Magang (LoA)' : 'Surat Selesai Magang' }}</span></div>
-                </div>
-                <div><span class="su-status {{ $item->status === 'terbit' ? 'done' : '' }}">{{ $item->status === 'terbit' ? 'Sudah Terbit' : 'Menunggu Admin' }}</span>
-                    <div class="su-muted">{{ $item->created_at?->format('d/m/Y H:i') ?? '-' }}</div></div>
-            </div>
-            <details class="su-detail">
-                <summary>Lihat Detail & Kelola Surat</summary>
-                <div class="su-body">
-                    <strong style="color:#163f71">Keperluan / Deskripsi</strong>
-                    <div class="su-description">{{ $item->deskripsi ?: 'Belum ada deskripsi.' }}</div>
-                    @if($item->status === 'draft')
-                        <form method="POST" action="{{ route('admin.surat.terbitkan', $item->pengajuan_id) }}" onsubmit="return confirm('Kirim link surat ke mahasiswa dan terbitkan sekarang?')">
-                            @csrf
-                            <input type="hidden" name="jenis_surat" value="{{ $item->jenis_surat }}">
-                            <div class="su-field">
-                                <label for="su-link-{{ $item->id }}">Link Google Drive Surat</label>
-                                <input id="su-link-{{ $item->id }}" type="url" name="file_url" value="{{ old('file_url', $item->file_url) }}" placeholder="https://drive.google.com/file/d/..." maxlength="2000" required>
-                                <div class="su-help">Pastikan file sudah final dan mahasiswa memiliki izin untuk membukanya.</div>
-                            </div>
-                            <div class="su-actions">
-                                <button class="ps-btn su-green" type="submit">Kirim Link ke Mahasiswa</button>
-                            </div>
-                        </form>
-                    @else
-                        @if($item->file_url)
-                            <a class="ps-btn su-green" href="{{ $item->file_url }}" target="_blank" rel="noopener noreferrer">Buka Dokumen Google Drive</a>
-                        @endif
-                    @endif
-                </div>
-            </details>
+    <div class="ps-panel-head">
+        <div>
+            <h2>Daftar Surat Keterangan Mahasiswa</h2>
+            <p>Terbitkan Surat Diterima Magang (LoA) atas permintaan mahasiswa dan Surat Selesai Magang setelah magang selesai.</p>
         </div>
-    @empty
-        <div class="ps-empty"><strong>Belum Ada Surat</strong>Permintaan LoA atau surat selesai magang akan tampil di sini.</div>
-    @endforelse
-    @if($suratRows->hasPages())<div class="ps-footer">{{ $suratRows->links() }}</div>@endif
+        <a class="ps-btn" href="{{ route('admin.penilaian.index', ['tab' => 'surat', 'surat_status' => 'loa_menunggu']) }}"><i class="bi bi-funnel"></i> Lihat LoA Menunggu</a>
+    </div>
+
+    <form class="ps-filter" method="GET" action="{{ route('admin.penilaian.index') }}">
+        <input type="hidden" name="tab" value="surat">
+        <div class="ps-field">
+            <label for="su-q">Cari Mahasiswa</label>
+            <input id="su-q" type="search" name="surat_q" class="ps-input" placeholder="Nama, NIM, kampus, atau nomor surat..." value="{{ request('surat_q') }}">
+        </div>
+        <div class="ps-field">
+            <label for="su-status">Status Surat</label>
+            <select id="su-status" name="surat_status" class="ps-select">
+                <option value="">Semua Status</option>
+                @foreach(['loa_menunggu' => 'Permintaan LoA Menunggu', 'siap_selesai' => 'Siap Surat Selesai Magang', 'terbit' => 'Ada Surat Terbit', 'belum' => 'Belum Ada Surat'] as $value => $label)
+                    <option value="{{ $value }}" @selected(request('surat_status') === $value)>{{ $label }}</option>
+                @endforeach
+            </select>
+        </div>
+        <div class="ps-buttons">
+            <button type="submit" class="ps-btn">Cari / Filter</button>
+            <a class="ps-btn ps-btn-light" href="{{ route('admin.penilaian.index', ['tab' => 'surat']) }}">Reset</a>
+        </div>
+    </form>
+
+    <div class="ps-table-wrap">
+        <table class="ps-table">
+            <thead>
+                <tr>
+                    <th>No.</th>
+                    <th>Mahasiswa</th>
+                    <th>Tim Kerja</th>
+                    <th>Status Magang</th>
+                    <th>Surat Diterima (LoA)</th>
+                    <th>Surat Selesai Magang</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+            @forelse($suratRows as $pengajuan)
+                @php
+                    $akun = $pengajuan->user;
+                    $nama = $akun?->mahasiswa?->nama ?: ($akun?->name ?? 'Mahasiswa tidak ditemukan');
+                    $inisial = collect(preg_split('/\s+/', trim($nama)))->filter()->take(2)
+                        ->map(fn ($kata) => mb_strtoupper(mb_substr($kata, 0, 1)))->implode('');
+                    $loa = $pengajuan->suratKeterangans->firstWhere('jenis_surat', 'loa');
+                    $selesai = $pengajuan->suratKeterangans->firstWhere('jenis_surat', 'selesai_magang');
+                    $magangSelesai = $pengajuan->status_pelaksanaan === 'selesai';
+                    $bisaLoa = $loa && $loa->status === 'draft';
+                    $bisaSelesai = $magangSelesai && $selesai?->status !== 'terbit';
+                @endphp
+                <tr>
+                    <td>{{ ($suratRows->firstItem() ?? 1) + $loop->index }}</td>
+                    <td>
+                        <div class="ps-student">
+                            <x-avatar class="ps-avatar" :mahasiswa="$akun?->mahasiswa" :nama="$nama" />
+                            <div>
+                                <div class="ps-name">{{ $nama }}</div>
+                                <div class="ps-sub">{{ $akun?->mahasiswa?->nim ?: ($akun?->email ?? '-') }}</div>
+                                @if($akun?->mahasiswa?->perguruan_tinggi)
+                                    <div class="ps-sub">{{ $akun->mahasiswa->perguruan_tinggi }}</div>
+                                @endif
+                            </div>
+                        </div>
+                    </td>
+                    <td>{{ $pengajuan->nama_penempatan ?? 'Belum ditentukan' }}</td>
+                    <td>
+                        <span class="ps-badge {{ $magangSelesai ? 'ps-done' : 'ps-wait' }}">{{ $labelPelaksanaan[$pengajuan->status_pelaksanaan] ?? '-' }}</span>
+                    </td>
+
+                    {{-- LoA --}}
+                    <td>
+                        @if(!$loa)
+                            <span class="ps-badge ps-empty-status">Belum Diminta</span>
+                        @elseif($loa->status === 'terbit')
+                            <span class="ps-badge ps-done">Terbit</span>
+                            @if($loa->nomor_surat)<div class="ps-sub" style="margin-top:6px">{{ $loa->nomor_surat }}</div>@endif
+                            @if($linkAman($loa->file_url))<div style="margin-top:5px"><a class="ps-link" href="{{ $loa->file_url }}" target="_blank" rel="noopener noreferrer">Buka Dokumen</a></div>@endif
+                            @if($loa->diterbitkan_at)<div class="ps-date">{{ $loa->diterbitkan_at->format('d/m/Y H:i') }}</div>@endif
+                        @else
+                            <span class="ps-badge ps-wait">Menunggu Admin</span>
+                            @if($loa->deskripsi)<div class="ps-description"><strong>Keperluan:</strong> {{ $loa->deskripsi }}</div>@endif
+                            <div class="ps-date">Diminta {{ $loa->created_at?->format('d/m/Y H:i') ?? '-' }}</div>
+                        @endif
+                    </td>
+
+                    {{-- Surat selesai magang --}}
+                    <td>
+                        @if($selesai?->status === 'terbit')
+                            <span class="ps-badge ps-done">Terbit</span>
+                            @if($selesai->nomor_surat)<div class="ps-sub" style="margin-top:6px">{{ $selesai->nomor_surat }}</div>@endif
+                            @if($linkAman($selesai->file_url))<div style="margin-top:5px"><a class="ps-link" href="{{ $selesai->file_url }}" target="_blank" rel="noopener noreferrer">Buka Dokumen</a></div>@endif
+                            @if($selesai->diterbitkan_at)<div class="ps-date">{{ $selesai->diterbitkan_at->format('d/m/Y H:i') }}</div>@endif
+                        @elseif($magangSelesai)
+                            <span class="ps-badge ps-wait">Siap Diterbitkan</span>
+                        @else
+                            <span class="ps-sub"><i class="bi bi-lock"></i> Menunggu magang selesai</span>
+                        @endif
+                    </td>
+
+                    <td>
+                        <div class="ps-buttons">
+                            @if($bisaLoa)
+                                <button type="button" class="ps-btn ps-open-surat"
+                                    data-action="{{ route('admin.surat.terbitkan', $pengajuan->id) }}"
+                                    data-id="{{ $pengajuan->id }}"
+                                    data-jenis="loa"
+                                    data-nama="{{ $nama }}"
+                                    data-url="{{ $loa->file_url ?? '' }}"
+                                    data-nomor="{{ $loa->nomor_surat ?? '' }}"
+                                    data-catatan="{{ $loa->catatan_admin ?? '' }}">Terbitkan LoA</button>
+                            @endif
+                            @if($bisaSelesai)
+                                <button type="button" class="ps-btn ps-btn-outline ps-open-surat"
+                                    data-action="{{ route('admin.surat.terbitkan', $pengajuan->id) }}"
+                                    data-id="{{ $pengajuan->id }}"
+                                    data-jenis="selesai_magang"
+                                    data-nama="{{ $nama }}"
+                                    data-url="{{ $selesai->file_url ?? '' }}"
+                                    data-nomor="{{ $selesai->nomor_surat ?? '' }}"
+                                    data-catatan="{{ $selesai->catatan_admin ?? '' }}">Terbitkan Surat Selesai</button>
+                            @endif
+                            @if(!$bisaLoa && !$bisaSelesai)
+                                <span class="ps-sub">Tidak ada tindakan</span>
+                            @endif
+                        </div>
+                    </td>
+                </tr>
+            @empty
+                <tr><td colspan="7"><div class="ps-empty"><strong>Belum Ada Data</strong>Belum ada mahasiswa diterima yang sesuai dengan pencarian atau filter.</div></td></tr>
+            @endforelse
+            </tbody>
+        </table>
+    </div>
+
+    @if($suratRows->total() > 0)
+        <div class="ps-footer">
+            <span>Menampilkan {{ $suratRows->firstItem() }}–{{ $suratRows->lastItem() }} dari {{ $suratRows->total() }} data</span>
+            @if($suratRows->hasPages())<div>{{ $suratRows->links() }}</div>@endif
+        </div>
+    @endif
 </div>
 
 <div class="ps-panel">
-    <div class="ps-panel-head"><div><h2>Kirim Surat Keterangan Selesai Magang</h2><p>Surat ini dibuat Admin, bukan diajukan Mahasiswa. Hanya terbitkan setelah magang benar-benar selesai.</p></div></div>
-    @forelse($suratPengajuans as $pengajuan)
-        @php $mhs = $pengajuan->user?->mahasiswa; @endphp
-        <details class="su-detail su-record">
-            <summary>{{ $mhs?->nama ?: ($pengajuan->user?->name ?: 'Mahasiswa') }} — Kirim Surat Selesai Magang</summary>
-            <div class="su-body">
-                <form method="POST" action="{{ route('admin.surat.terbitkan', $pengajuan->id) }}" onsubmit="return confirm('Terbitkan Surat Selesai Magang dan kirim link kepada mahasiswa? Pastikan mahasiswa sudah menyelesaikan magang.')">
-                    @csrf
-                    <input type="hidden" name="jenis_surat" value="selesai_magang">
-                    <div class="su-field">
-                        <label>Link Google Drive Surat Selesai Magang</label>
-                        <input type="url" name="file_url" placeholder="https://drive.google.com/file/d/..." maxlength="2000" required>
-                        <div class="su-help">Surat harus sudah final dan masa magang mahasiswa sudah selesai.</div>
-                    </div>
-                    <button class="ps-btn su-green" type="submit">Kirim Link Surat Selesai Magang</button>
-                </form>
-                <p class="su-help">Setelah dikirim, surat langsung berstatus Terbit dan dapat dibuka mahasiswa.</p>
-            </div>
-        </details>
-    @empty
-        <p class="su-help">Tidak ada pengajuan magang diterima yang membutuhkan draft baru.</p>
-    @endforelse
+    <div class="ps-panel-head">
+        <div>
+            <h2>Alur Penerbitan Surat</h2>
+            <p>LoA diterbitkan setelah mahasiswa mengajukan permintaan. Surat Selesai Magang dibuat Admin dan baru dapat diterbitkan setelah magang ditandai selesai di menu Penempatan. Siapkan PDF final di Google Drive resmi BPS dan beri akses kepada mahasiswa terkait.</p>
+        </div>
+        <span class="ps-badge ps-done">Berbasis Tautan</span>
+    </div>
 </div>
+
+{{-- MODAL TERBITKAN SURAT --}}
+<div id="ps-surat-modal" class="ps-modal" role="dialog" aria-modal="true" aria-labelledby="ps-surat-title" aria-hidden="true">
+    <div class="ps-modal-card">
+        <div class="ps-modal-head">
+            <div><h3 id="ps-surat-title">Terbitkan Surat</h3><p id="ps-surat-student"></p></div>
+            <button type="button" class="ps-close ps-surat-close" aria-label="Tutup modal">&times;</button>
+        </div>
+        <form id="ps-surat-form" method="POST">
+            @csrf
+            <input type="hidden" name="surat_form_id" id="ps-surat-id">
+            <input type="hidden" name="jenis_surat" id="ps-surat-jenis">
+            <div class="ps-modal-body">
+                <div class="ps-info-item" style="margin-bottom:16px">Setelah diterbitkan, tautan langsung tersedia di akun mahasiswa dan status surat tidak dapat diubah dari halaman ini.</div>
+                <div class="ps-field">
+                    <label for="ps-surat-nomor">Nomor Surat (opsional)</label>
+                    <input class="ps-input" id="ps-surat-nomor" name="nomor_surat" maxlength="255" placeholder="Contoh: B-123/35790/KP.650/2026">
+                </div>
+                <div class="ps-field">
+                    <label for="ps-surat-url">Tautan Dokumen Surat *</label>
+                    <input class="ps-input" id="ps-surat-url" name="file_url" type="url" required maxlength="2000" placeholder="https://drive.google.com/file/d/.../view">
+                    <div class="ps-hint">Boleh dari Google Drive, OneDrive, atau layanan lain. Pastikan mahasiswa memiliki akses.</div>
+                </div>
+                <div class="ps-field">
+                    <label for="ps-surat-catatan">Catatan untuk Mahasiswa (opsional)</label>
+                    <textarea class="ps-textarea" id="ps-surat-catatan" name="catatan_admin" maxlength="2000"></textarea>
+                </div>
+                <div class="ps-modal-actions">
+                    <button type="button" class="ps-btn ps-btn-light ps-surat-close">Batal</button>
+                    <button type="submit" class="ps-btn" id="ps-surat-submit">Terbitkan Surat</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const modal = document.getElementById('ps-surat-modal');
+    const form = document.getElementById('ps-surat-form');
+    if (!modal || !form) return;
+
+    const field = id => document.getElementById('ps-surat-' + id);
+    const judul = { loa: 'Terbitkan Surat Diterima (LoA)', selesai_magang: 'Terbitkan Surat Selesai Magang' };
+    const old = {{ \Illuminate\Support\Js::from([
+        'id' => old('surat_form_id'),
+        'jenis' => old('jenis_surat'),
+        'url' => old('file_url'),
+        'nomor' => old('nomor_surat'),
+        'catatan' => old('catatan_admin'),
+        'errors' => $errors->any(),
+    ]) }};
+    let previousFocus = null;
+
+    function openModal(button, restore = false) {
+        previousFocus = button;
+        form.reset();
+        form.action = button.dataset.action;
+        field('id').value = button.dataset.id;
+        field('jenis').value = button.dataset.jenis;
+        field('title').textContent = judul[button.dataset.jenis] || 'Terbitkan Surat';
+        field('submit').textContent = field('title').textContent;
+        field('student').textContent = button.dataset.nama;
+        for (const key of ['url', 'nomor', 'catatan']) {
+            field(key).value = restore ? (old[key] ?? '') : (button.dataset[key] ?? '');
+        }
+        modal.classList.add('open');
+        modal.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+        field('url').focus();
+    }
+
+    function closeModal() {
+        modal.classList.remove('open');
+        modal.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+        if (previousFocus) previousFocus.focus();
+    }
+
+    const buttons = Array.from(document.querySelectorAll('.ps-open-surat'));
+    buttons.forEach(button => button.addEventListener('click', () => openModal(button)));
+    document.querySelectorAll('.ps-surat-close').forEach(button => button.addEventListener('click', closeModal));
+    modal.addEventListener('click', event => { if (event.target === modal) closeModal(); });
+    document.addEventListener('keydown', event => {
+        if (modal.classList.contains('open') && event.key === 'Escape') closeModal();
+    });
+    form.addEventListener('submit', event => {
+        if (!confirm('Terbitkan surat dan kirim tautan kepada mahasiswa? Pastikan dokumen sudah final.')) event.preventDefault();
+    });
+
+    // Buka kembali modal yang gagal divalidasi beserta isiannya.
+    if (old.errors && old.id && old.jenis) {
+        const target = buttons.find(b => b.dataset.id === String(old.id) && b.dataset.jenis === old.jenis);
+        if (target) openModal(target, true);
+    }
+});
+</script>

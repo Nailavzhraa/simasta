@@ -27,6 +27,12 @@
             box-sizing: border-box;
         }
 
+        /* Reset di atas menghapus margin:auto bawaan <dialog>, yang membuat
+           modal native tidak berada di tengah layar. Kembalikan di sini. */
+        dialog:modal {
+            margin: auto;
+        }
+
         :root {
 
             /* WARNA UTAMA */
@@ -3407,9 +3413,8 @@
                 ->exists($path)
         ) {
 
-            $adminPhotoUrl =
-                \Illuminate\Support\Facades\Storage::disk('public')
-                    ->url($path);
+            // asset() memakai host permintaan, bukan APP_URL.
+            $adminPhotoUrl = asset('storage/' . $path);
 
         }
     }

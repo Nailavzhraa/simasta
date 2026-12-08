@@ -707,11 +707,7 @@
 
         <div class="ds-profile">
 
-            <div class="sa-avatar">
-
-                {{ $inisial }}
-
-            </div>
+            <x-avatar class="sa-avatar" :mahasiswa="$mahasiswa" :nama="$mahasiswa->nama" />
 
             <div class="ds-profile-info">
 

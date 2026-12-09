@@ -5,9 +5,11 @@
 #   3. php artisan migrate (logbook tanpa approval + tanggal_selesai)
 #   4. hak baca SIMASTA ke schema presensi (logbook wajib absen, monitoring)
 #   5. akun uji Aiska (diterima magang -> bisa login SIMASTA & Presensi)
+#   6. akun Admin (opsional, sama untuk SIMASTA & Presensi)
 #
 # Pemakaian:  sudo bash update-server.sh [branch/tag/commit]   (default: main)
 # Buat/atur ulang akun uji Aiska: sudo DUMMY_PASSWORD='...' bash update-server.sh
+# Buat/atur ulang akun Admin (admin@bpskotabatu.com): sudo ADMIN_PASSWORD='...' bash update-server.sh
 # Password akun uji sengaja tidak ditulis di sini karena repositori GitHub publik.
 set -Eeuo pipefail
 umask 027
@@ -71,7 +73,7 @@ if [[ -f $target/composer.lock ]] && ! cmp -s "$src/composer.lock" "$target/comp
     exit 1
 fi
 shopt -s globstar
-for f in "$src"/app/**/*.php "$src"/routes/*.php "$src"/config/*.php "$src"/database/migrations/*.php "$src"/deploy/dummy-aiska.php; do
+for f in "$src"/app/**/*.php "$src"/routes/*.php "$src"/config/*.php "$src"/database/migrations/*.php "$src"/deploy/dummy-aiska.php "$src"/deploy/admin-akun.php; do
     "$php" -n -l "$f" >/dev/null || { echo "Sintaks PHP salah: $f"; exit 1; }
 done
 
@@ -130,6 +132,11 @@ else
     echo; echo '(Akun uji dilewati: DUMMY_PASSWORD tidak diisi.)'
 fi
 
+if [[ -n ${ADMIN_PASSWORD:-} ]]; then
+langkah 'Akun Admin'
+(cd "$target" && runuser -u simasta -- env PHP_INI_SCAN_DIR= ADMIN_EMAIL="${ADMIN_EMAIL:-admin@bpskotabatu.com}" ADMIN_PASSWORD="$ADMIN_PASSWORD" "$php" -c /etc/simasta/php.ini deploy/admin-akun.php)
+fi
+
 langkah 'Optimasi & nyalakan kembali'
 artisan optimize
 systemctl restart simasta-php
@@ -155,7 +162,8 @@ if [[ $identitas == 1 ]]; then
                          (p.id IS NOT NULL) AS akun_presensi_ada
                   FROM simasta.presensi_accounts a
                   LEFT JOIN presensi.users p ON p.simasta_user_id = a.id
-                  WHERE a.email = 'aiskan@gmail.com'"
+                  WHERE a.email = 'aiskan@gmail.com' OR a.role = 'admin'
+                  ORDER BY a.role, a.email"
 else
     echo 'PERINGATAN: integrasi akun bersama SIMASTA-Presensi belum aktif (view simasta.presensi_accounts tidak ada).'
     echo '            Aiska bisa login SIMASTA, tapi login Presensi butuh deploy/activate-release.sh lebih dulu.'
@@ -167,4 +175,5 @@ done
 echo
 echo 'SELESAI. SIMASTA diperbarui dan database tersinkron.'
 [[ -n ${DUMMY_PASSWORD:-} ]] && echo 'Akun uji  : aiskan@gmail.com (password sesuai DUMMY_PASSWORD; sama untuk SIMASTA dan Presensi)'
+[[ -n ${ADMIN_PASSWORD:-} ]] && echo "Admin     : ${ADMIN_EMAIL:-admin@bpskotabatu.com} (password sesuai ADMIN_PASSWORD; sama untuk SIMASTA dan Presensi)"
 echo "Backup    : $backup"

@@ -30,7 +30,15 @@ class GitHubNotificationsIntegrationTest extends TestCase
         $supervisor = Pembimbing::create(['nama' => 'Pembimbing Uji', 'tim_kerja_id' => $team->id]);
         $fields = ['tim_kerja_id' => $team->id, 'pembimbing_id' => $supervisor->id, 'jobdesk' => 'Pengolahan data'];
 
-        $this->actingAs($admin)->post(route('admin.pengajuan.terima', $application), $fields)->assertRedirect();
+        // Satu tombol per tahap: belum bisa diterima sebelum berkas diverifikasi.
+        $this->actingAs($admin)->post(route('admin.pengajuan.terima', $application), $fields)->assertSessionHasErrors('status');
+        $this->assertSame('diproses', $application->fresh()->status);
+
+        $this->post(route('admin.pengajuan.verifikasi', $application))->assertSessionHasNoErrors();
+        $this->assertSame('diverifikasi', $application->fresh()->status);
+        $student->notifications()->delete();
+
+        $this->post(route('admin.pengajuan.terima', $application), $fields)->assertRedirect();
         $this->assertSame('diterima', $application->fresh()->status);
         $notification = $student->notifications()->sole();
         $this->assertSame('diterima', $notification->data['status']);

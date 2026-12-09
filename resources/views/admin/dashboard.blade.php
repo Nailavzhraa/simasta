@@ -24,7 +24,6 @@
     $statusPengajuan = [
         ['diproses', 'Menunggu Verifikasi', $menunggu, '#f97316'],
         ['diverifikasi', 'Diverifikasi', $diverifikasi, '#3b82f6'],
-        ['perlu_revisi', 'Perlu Revisi', $perluRevisi, '#eab308'],
         ['diterima', 'Diterima', $diterima, '#10b981'],
         ['ditolak', 'Ditolak', $ditolak, '#dc2626'],
     ];

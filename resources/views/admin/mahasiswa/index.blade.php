@@ -891,33 +891,7 @@
 
                                         </form>
 
-                                    @else
-
-                                        {{-- 
-                                            Ikon tetap berupa tempat sampah.
-
-                                            Tombol dinonaktifkan karena
-                                            mahasiswa memiliki akun atau
-                                            riwayat yang perlu dilindungi.
-                                        --}}
-
-                                        <span class="dm-action-wrapper"
-
-                                              title="Mahasiswa terhubung ke akun atau riwayat magang. Data tidak dapat dihapus.">
-
-                                            <button type="button"
-
-                                                    class="dm-action dm-action-delete"
-
-                                                    aria-label="Hapus tidak tersedia untuk {{ $m->nama }}"
-
-                                                    disabled>
-
-                                                <i class="bi bi-trash"></i>
-
-                                            </button>
-
-                                        </span>
+                                    {{-- Mahasiswa yang terhubung ke akun/riwayat magang tidak bisa dihapus: tombol tidak ditampilkan. --}}
 
                                     @endif
 

@@ -221,11 +221,15 @@
                         @endif
                     </div>
                     <div class="ld-actions">
-                        <form method="POST" action="{{ route('admin.logbook.setujui', $logbook) }}">
-                            @csrf
-                            <button class="ld-btn ld-btn-approve" type="submit" @disabled(!$ditolakLb) title="{{ $ditolakLb ? 'Terima logbook ini' : 'Logbook sudah diterima' }}">✓ {{ $ditolakLb ? 'Terima' : 'Diterima' }}</button>
-                        </form>
-                        <button class="ld-btn ld-btn-reject" type="button" data-toggle-reject="{{ $logbook->id }}">✕ {{ $ditolakLb ? 'Ubah Alasan Tolak' : 'Tolak' }}</button>
+                        {{-- Satu tindakan sesuai status: diterima -> Tolak, ditolak -> Terima Kembali. --}}
+                        @if($ditolakLb)
+                            <form method="POST" action="{{ route('admin.logbook.setujui', $logbook) }}">
+                                @csrf
+                                <button class="ld-btn ld-btn-approve" type="submit">✓ Terima Kembali</button>
+                            </form>
+                        @else
+                            <button class="ld-btn ld-btn-reject" type="button" data-toggle-reject="{{ $logbook->id }}">✕ Tolak</button>
+                        @endif
                         <form method="POST" action="{{ route('admin.logbook.hapus', $logbook) }}" onsubmit="return confirm('Hapus logbook ini secara permanen?')">
                             @csrf
                             @method('DELETE')

@@ -562,7 +562,8 @@ body.lkc-modal-open{overflow:hidden}
         ulang.hidden = !(lb.status === 'ditolak' && days[tglUlang]?.bisa_isi);
         ulang.onclick = () => { showForm(tglUlang); gantiInput.value = lb.id; title.textContent = 'Isi Ulang Kegiatan'; };
         const lain = $('lkcTambahLain');
-        lain.hidden = !(days[date]?.bisa_isi);
+        // Satu tindakan utama: kegiatan ditolak -> Isi Ulang; selain itu -> Tambah Kegiatan Lain.
+        lain.hidden = !(days[date]?.bisa_isi) || !ulang.hidden;
         lain.onclick = () => showForm(date);
         open();
     };

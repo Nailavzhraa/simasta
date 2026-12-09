@@ -484,13 +484,17 @@ class PengajuanController extends Controller
                 ->lockForUpdate()
                 ->findOrFail($pengajuan->id);
 
-            if (
-                !in_array(
-                    $p->status,
-                    ['diproses', 'diverifikasi'],
-                    true
-                )
-            ) {
+            // Alur satu arah: diproses -> diverifikasi -> diterima.
+            if ($p->status === 'diproses') {
+
+                throw ValidationException::withMessages([
+                    'status' => 'Verifikasi berkas terlebih dahulu '
+                        . 'sebelum menerima pengajuan.',
+                ]);
+
+            }
+
+            if ($p->status !== 'diverifikasi') {
 
                 throw ValidationException::withMessages([
                     'status' => 'Pengajuan sudah diputuskan '

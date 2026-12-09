@@ -1110,11 +1110,11 @@
 
     <div class="ml-actions" id="mlActions" hidden>
         <p class="ml-actions-title">Tindakan Admin</p>
-        <p class="ml-actions-hint">Logbook otomatis diterima saat dikirim. Terima atau tolak setiap kegiatan (mahasiswa dapat mengisi ulang yang ditolak), atau hapus jika palsu.</p>
+        <p class="ml-actions-hint">Logbook otomatis diterima saat dikirim. Tolak jika tidak sesuai (mahasiswa dapat mengisi ulang), terima kembali bila penolakan keliru, atau hapus jika palsu.</p>
         <div class="ml-actions-row">
             <form method="POST" id="mlFormSetujui">
                 @csrf
-                <button type="submit" class="ml-btn ml-btn-approve" id="mlBtnSetujui"><i class="bi bi-check-circle"></i> <span id="mlLabelTerima">Terima</span></button>
+                <button type="submit" class="ml-btn ml-btn-approve" id="mlBtnSetujui"><i class="bi bi-check-circle"></i> <span id="mlLabelTerima">Terima Kembali</span></button>
             </form>
             <button type="button" class="ml-btn ml-btn-reject" id="mlBtnTolak"><i class="bi bi-x-circle"></i> Tolak</button>
             <form method="POST" id="mlFormHapus" onsubmit="return confirm('Hapus logbook ini secara permanen?')">
@@ -1229,12 +1229,9 @@ document.addEventListener('DOMContentLoaded', function () {
                 $('mlFormTolak').action = entry.url_tolak;
                 $('mlFormHapus').action = entry.url_hapus;
                 const ditolak = entry.status === 'ditolak';
-                $('mlBtnSetujui').disabled = !ditolak;
-                $('mlLabelTerima').textContent = ditolak ? 'Terima' : 'Diterima';
-                $('mlBtnSetujui').title = ditolak ? 'Terima logbook ini' : 'Logbook sudah diterima';
-                $('mlBtnTolak').disabled = false;
-                $('mlBtnTolak').lastChild.textContent = ditolak ? ' Ubah Alasan Tolak' : ' Tolak';
-                $('mlCatatanTolak').value = ditolak ? (entry.catatan_admin || '') : '';
+                // Satu tindakan sesuai status: diterima -> Tolak, ditolak -> Terima Kembali.
+                $('mlFormSetujui').hidden = !ditolak;
+                $('mlBtnTolak').hidden = ditolak;
             }
 
         };

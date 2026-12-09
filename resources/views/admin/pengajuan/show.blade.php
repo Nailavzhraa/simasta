@@ -659,7 +659,9 @@
 
                     @endif
 
-                    {{-- TERIMA PENGAJUAN --}}
+                    {{-- TERIMA PENGAJUAN: hanya setelah berkas diverifikasi (satu tombol per tahap) --}}
+
+                    @if($pengajuan->status === 'diverifikasi')
 
                     <form method="POST"
                           action="{{ route('admin.pengajuan.terima', $pengajuan) }}"
@@ -800,6 +802,15 @@
 
                     </form>
 
+                    @else
+
+                        <p class="pd-hint" style="margin-top:10px">
+                            Setelah berkas diverifikasi, formulir penerimaan
+                            (tim kerja, pembimbing, dan jobdesk) akan muncul di sini.
+                        </p>
+
+                    @endif
+
                     {{-- TOLAK PENGAJUAN --}}
 
                     <form method="POST"
@@ -844,16 +855,6 @@
                         </button>
 
                     </form>
-
-                @elseif($pengajuan->status === 'perlu_revisi')
-
-                    <div class="sa-alert sa-alert-info"
-                         style="margin-top:18px">
-
-                        Pengajuan berstatus perlu revisi.
-                        Belum dapat diberikan keputusan penerimaan.
-
-                    </div>
 
                 @endif
 

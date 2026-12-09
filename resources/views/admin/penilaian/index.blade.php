@@ -148,7 +148,7 @@
                                 @elseif($adaTemplate)<span class="ps-badge ps-wait">Menunggu BPS</span>
                                 @else<span class="ps-badge ps-empty-status">Menunggu Mahasiswa</span>@endif
                             </td>
-                            <td><button type="button" class="ps-btn ps-btn-outline ps-open-modal" data-action="{{ route('admin.penilaian.hasil.kirim', $pengajuan->id) }}" data-mahasiswa="{{ $nama }}" data-hasil-url="{{ $berkas?->hasil_url ?? '' }}" data-deskripsi-hasil="{{ $berkas?->deskripsi_hasil ?? '' }}" data-catatan-admin="{{ $berkas?->catatan_admin ?? '' }}" @disabled(!$adaTemplate)>{{ $berkas?->status === 'selesai' ? 'Perbarui Hasil' : 'Kirim Hasil' }}</button></td>
+                            <td>@if(!$adaTemplate)<span class="ps-sub">Menunggu mahasiswa mengirim form penilaian</span>@else<button type="button" class="ps-btn ps-btn-outline ps-open-modal" data-action="{{ route('admin.penilaian.hasil.kirim', $pengajuan->id) }}" data-mahasiswa="{{ $nama }}" data-hasil-url="{{ $berkas?->hasil_url ?? '' }}" data-deskripsi-hasil="{{ $berkas?->deskripsi_hasil ?? '' }}" data-catatan-admin="{{ $berkas?->catatan_admin ?? '' }}">{{ $berkas?->status === 'selesai' ? 'Perbarui Hasil' : 'Kirim Hasil' }}</button>@endif</td>
                         @else
                             <td><span class="ps-badge {{ $pengajuan->status_pelaksanaan === 'selesai' ? 'ps-done' : 'ps-wait' }}">{{ ['belum_mulai'=>'Belum Mulai','berlangsung'=>'Berlangsung','selesai'=>'Selesai'][$pengajuan->status_pelaksanaan] ?? '-' }}</span></td>
                             <td>{{ $sertifikat?->nomor_sertifikat ?? '-' }}</td>

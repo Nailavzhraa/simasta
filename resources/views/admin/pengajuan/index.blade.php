@@ -853,23 +853,26 @@
                                         @disabled(!$lengkap)>
 
                                     <i class="bi bi-check2-circle"></i>
-                                    Verifikasi
+                                    Verifikasi Berkas
 
                                 </button>
 
                             </form>
 
+                        @else
+
+                            {{-- Satu tombol persetujuan per tahap: verifikasi dulu, baru terima. --}}
+                            <button type="button"
+                                    class="sa-btn sa-btn-primary"
+                                    data-pg-open="pg-terima-{{ $p->id }}"
+                                    @disabled(!$lengkap)>
+
+                                <i class="bi bi-check-lg"></i>
+                                Terima
+
+                            </button>
+
                         @endif
-
-                        <button type="button"
-                                class="sa-btn sa-btn-primary"
-                                data-pg-open="pg-terima-{{ $p->id }}"
-                                @disabled(!$lengkap)>
-
-                            <i class="bi bi-check-lg"></i>
-                            Terima
-
-                        </button>
 
                         <button type="button"
                                 class="sa-btn sa-btn-danger"

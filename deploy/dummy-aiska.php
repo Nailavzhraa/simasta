@@ -10,7 +10,7 @@
  *
  * Pemakaian (di server, dari folder aplikasi):
  *   php deploy/dummy-aiska.php
- * Wajib: DUMMY_PASSWORD (tidak disimpan di repositori karena repo publik).
+ * Password default 123456; bisa diganti dengan DUMMY_PASSWORD='...'.
  * Opsional: DUMMY_EMAIL, DUMMY_NAMA.
  */
 
@@ -29,13 +29,9 @@ $app = require __DIR__.'/../bootstrap/app.php';
 $app->make(Kernel::class)->bootstrap();
 
 $email = strtolower(trim(getenv('DUMMY_EMAIL') ?: 'aiskan@gmail.com'));
-$password = (string) getenv('DUMMY_PASSWORD');
+// Password default akun contoh: 123456 (bisa diganti lewat DUMMY_PASSWORD).
+$password = (string) (getenv('DUMMY_PASSWORD') ?: '123456');
 
-if ($password === '') {
-    fwrite(STDERR, "Isi DUMMY_PASSWORD, contoh: DUMMY_PASSWORD='rahasia' php deploy/dummy-aiska.php
-");
-    exit(1);
-}
 $nama = getenv('DUMMY_NAMA') ?: 'Aiska Nur Azizah';
 
 $hasil = DB::transaction(function () use ($email, $password, $nama) {
@@ -154,8 +150,15 @@ SVG);
     $dibuat = 0;
     $sebelumnya = []; // kegiatan => logbook pertama dari rangkaian (kegiatan yang dilanjutkan)
     foreach ($contoh as $i => [$tgl, $selesai, $kegiatan, $capaian, $status, $catatan]) {
-        $ada = Logbook::query()->where('user_id', $user->id)->where('pengajuan_id', $pengajuan->id)
-            ->whereDate('tanggal', $tgl->toDateString())->where('kegiatan', $kegiatan)->first();
+        // Contoh dikenali dari isinya (bukan tanggal): dijalankan di hari lain tidak menggandakan.
+        $sama = Logbook::query()->where('user_id', $user->id)->where('pengajuan_id', $pengajuan->id)
+            ->where('kegiatan', $kegiatan)->where('capaian', $capaian)->orderBy('id')->get();
+        $ada = $sama->first();
+
+        // Bersihkan duplikat dari versi script sebelumnya (simpan yang paling awal).
+        if ($sama->count() > 1) {
+            Logbook::query()->whereIn('id', $sama->slice(1)->pluck('id'))->delete();
+        }
 
         if (!$ada) {
             $ada = Logbook::create([

@@ -18,8 +18,8 @@
  * sama (identitas bersama). Aman dijalankan berulang: data diperbarui, tidak digandakan.
  *
  * Pemakaian (di server, dari folder aplikasi):
- *   DUMMY_PASSWORD='...' php deploy/dummy-mahasiswa.php
- * Password tidak disimpan di repositori karena repo publik.
+ *   php deploy/dummy-mahasiswa.php
+ * Password default 123456; bisa diganti dengan DUMMY_PASSWORD='...'.
  */
 
 use App\Models\LaporanMagang;
@@ -41,12 +41,9 @@ require __DIR__.'/../vendor/autoload.php';
 $app = require __DIR__.'/../bootstrap/app.php';
 $app->make(Kernel::class)->bootstrap();
 
-$password = (string) getenv('DUMMY_PASSWORD');
+// Password default akun contoh: 123456 (bisa diganti lewat DUMMY_PASSWORD).
+$password = (string) (getenv('DUMMY_PASSWORD') ?: '123456');
 
-if ($password === '') {
-    fwrite(STDERR, "Isi DUMMY_PASSWORD, contoh: DUMMY_PASSWORD='rahasia' php deploy/dummy-mahasiswa.php\n");
-    exit(1);
-}
 
 $domain = 'mahasiswa.test'; // domain contoh, bukan alamat email sungguhan
 $hariIni = today();
@@ -212,10 +209,19 @@ foreach ($daftar as $urutan => $d) {
                 while ($t->isWeekend()) {
                     $t->subDay();
                 }
-                Logbook::query()->firstOrCreate(
-                    ['user_id' => $user->id, 'pengajuan_id' => $pengajuan->id, 'tanggal' => $t->toDateString(), 'kegiatan' => $isi],
-                    ['capaian' => $capaian, 'link_bukti' => "https://drive.google.com/file/d/dummy-logbook-{$d['slug']}-" . ($i + 1) . '/view', 'status' => Logbook::DISETUJUI]
-                );
+                // Dikenali dari isinya (bukan tanggal) agar dijalankan di hari lain tidak menggandakan.
+                $sama = Logbook::query()->where('user_id', $user->id)->where('pengajuan_id', $pengajuan->id)
+                    ->where('kegiatan', $isi)->orderBy('id')->pluck('id');
+                if ($sama->count() > 1) {
+                    Logbook::query()->whereIn('id', $sama->slice(1))->delete();
+                }
+                if ($sama->isEmpty()) {
+                    Logbook::query()->create([
+                        'user_id' => $user->id, 'pengajuan_id' => $pengajuan->id, 'tanggal' => $t->toDateString(), 'kegiatan' => $isi,
+                        'capaian' => $capaian, 'link_bukti' => "https://drive.google.com/file/d/dummy-logbook-{$d['slug']}-" . ($i + 1) . '/view',
+                        'status' => Logbook::DISETUJUI,
+                    ]);
+                }
                 $t->subDay();
             }
         }
@@ -267,7 +273,7 @@ foreach ($daftar as $urutan => $d) {
     });
 }
 
-echo "Data contoh mahasiswa siap (password sama untuk semua, sesuai DUMMY_PASSWORD):\n";
+echo "Data contoh mahasiswa siap (password sama untuk semua: " . (getenv('DUMMY_PASSWORD') ? 'sesuai DUMMY_PASSWORD' : '123456') . "):\n";
 foreach ($ringkasan as [$email, $label]) {
     printf("  %-30s %s\n", $email, $label);
 }

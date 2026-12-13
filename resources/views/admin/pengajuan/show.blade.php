@@ -347,6 +347,9 @@
                         'Dosen Pembimbing Kampus' =>
                             $mhs?->dosen_pembimbing ?: '—',
 
+                        'No. HP Dosen Pembimbing' =>
+                            $mhs?->no_wa_dosen ?: ($mhs?->no_telp_dosen ?: '—'),
+
                     ] as $label => $value)
 
                         <div class="pd-field">
@@ -392,9 +395,6 @@
                             $pengajuan->durasi_bulan
                                 ? $pengajuan->durasi_bulan.' bulan'
                                 : '—',
-
-                        'Jenis Pendaftaran' =>
-                            ucfirst($pengajuan->jenis_pendaftaran ?: 'reguler'),
 
                         'Status Pelaksanaan' =>
                             $pengajuan->status === 'diterima'
@@ -923,7 +923,7 @@
                         <a href="{{ route('admin.penempatan.index', ['q' => $nama]) }}"
                            class="sa-btn sa-btn-primary">
 
-                            <i class="bi bi-geo-alt"></i>
+                            <i class="bi bi-briefcase"></i>
                             Lihat Penempatan
 
                         </a>

@@ -977,11 +977,6 @@
                             ? $p->durasi_bulan.' bulan'
                             : '—',
 
-                    'Jenis Pendaftaran' =>
-                        ucfirst(
-                            $p->jenis_pendaftaran ?: 'reguler'
-                        ),
-
                     'Status Pengajuan' =>
                         $labelPengajuan[$p->status]
                         ?? 'Tidak diketahui',
@@ -1181,7 +1176,7 @@
 
                    class="sa-btn sa-btn-primary sa-btn-small">
 
-                    <i class="bi bi-geo-alt"></i>
+                    <i class="bi bi-briefcase"></i>
 
                     Lihat Penempatan
 

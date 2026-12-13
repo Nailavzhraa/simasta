@@ -128,7 +128,7 @@ class DokumenController extends Controller
             ],
 
             'jenis_pendaftaran' => [
-                'required',
+                'nullable',
                 Rule::in([
                     'reguler',
                     'susulan',
@@ -320,7 +320,7 @@ class DokumenController extends Controller
                 'durasi_bulan' => $durasiBulan,
 
                 'jenis_pendaftaran' =>
-                    $validated['jenis_pendaftaran'],
+                    $validated['jenis_pendaftaran'] ?? 'reguler',
 
                 'link_cv' =>
                     $validated['link_cv'],

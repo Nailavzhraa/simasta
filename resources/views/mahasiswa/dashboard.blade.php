@@ -58,18 +58,19 @@
     $tahapan = [
         ['judul' => 'Isi Form Pengajuan', 'detail' => 'Identitas, akademik, dan periode', 'ikon' => 'bi-pencil-square'],
         ['judul' => 'Dokumen Persyaratan', 'detail' => 'Tautan dokumen Google Drive', 'ikon' => 'bi-folder2-open'],
-        ['judul' => 'Verifikasi Berkas', 'detail' => 'Pemeriksaan oleh Admin BPS', 'ikon' => 'bi-patch-check'],
-        ['judul' => 'Peninjauan Pengajuan', 'detail' => 'Menunggu keputusan BPS', 'ikon' => 'bi-clipboard-check'],
+        ['judul' => 'Peninjauan & Verifikasi Berkas', 'detail' => 'Pemeriksaan oleh Admin BPS', 'ikon' => 'bi-patch-check'],
         ['judul' => 'Keputusan Pengajuan', 'detail' => $diterima ? 'Pengajuan diterima' : ($ditolak ? 'Pengajuan ditolak' : 'Diterima atau ditolak'), 'ikon' => 'bi-megaphone'],
     ];
 
     // Dua tahap pengisian hanya dinilai lengkap jika field draft benar-benar ada.
-    $isianDasar = ['nama', 'nim', 'perguruan_tinggi', 'program_studi', 'tahun_angkatan', 'semester', 'tanggal_mulai', 'durasi_bulan', 'tujuan_magang'];
+    // Tujuan magang diisi di langkah terakhir formulir (setelah dokumen), jadi
+    // tidak ikut menentukan tahap 1; kalau ikut, tahap 1 dan 2 tidak pernah menyala.
+    $isianDasar = ['nama', 'nim', 'perguruan_tinggi', 'program_studi', 'tahun_angkatan', 'semester', 'tanggal_mulai', 'durasi_bulan'];
     $draftFormLengkap = collect($isianDasar)->every(fn ($field) => filled($draftData[$field] ?? null));
     $draftDokumenLengkap = collect(['link_cv', 'link_surat', 'link_proposal'])
         ->every(fn ($field) => filled($draftData[$field] ?? null));
 
-    // 0=belum selesai; 1-5=jumlah tahap yang tuntas. Tahap 3 tidak menyala
+    // 0=belum selesai; 1-4=jumlah tahap yang tuntas. Tahap 3 tidak menyala
     // sebelum submit resmi meskipun form dan dokumen draft sudah lengkap.
     $tahapSelesai = 0;
     $tahapBerlangsung = 1;
@@ -77,7 +78,7 @@
         $tahapSelesai = match ($status) {
             'diproses' => 2,
             'diverifikasi' => 3,
-            'diterima', 'ditolak' => 5,
+            'diterima', 'ditolak' => 4,
             default => 0,
         };
         $tahapBerlangsung = match ($status) {
@@ -133,7 +134,7 @@
     .sd-apply-content{position:relative;z-index:1}.sd-apply-kicker{font-size:10px;font-weight:750;letter-spacing:.8px;opacity:.85;text-transform:uppercase}.sd-apply h2{color:#fff;font-size:18px;margin:6px 0}.sd-apply p{font-size:12px;opacity:.91;line-height:1.65;margin:0;max-width:600px}
     .sd-apply-link{position:relative;z-index:1;flex-shrink:0;display:inline-flex;align-items:center;gap:7px;padding:11px 15px;border-radius:9px;background:#fff;color:#1e5e9e;font-size:12px;font-weight:750;text-decoration:none}.sd-apply-link:hover{background:#edf6ff}
     .sd-panel{background:#fff;border:1px solid var(--sd-border);border-radius:16px;padding:20px 22px;box-shadow:0 3px 12px rgba(25,67,102,.025)}
-    .sd-steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;padding:13px 0 5px}
+    .sd-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;padding:13px 0 5px}
     .sd-step{position:relative;min-width:0;text-align:center;padding:0 8px}
     .sd-step:not(:last-child):before{content:"";position:absolute;top:21px;left:50%;width:100%;height:4px;background:#e7edf3;z-index:0}
     .sd-step.is-done:not(:last-child):before{background:#21a479}

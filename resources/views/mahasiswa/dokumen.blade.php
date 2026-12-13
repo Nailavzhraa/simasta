@@ -182,11 +182,10 @@
                 </section>
 
                 <section class="pmw-panel" data-panel="3" hidden>
-                    <div class="pmw-panel-title"><div class="pmw-panel-icon"><i class="bi bi-calendar3"></i></div><div><h3>Periode Magang</h3><p>Boleh memilih tanggal lampau untuk pendaftaran susulan.</p></div></div>
+                    <div class="pmw-panel-title"><div class="pmw-panel-icon"><i class="bi bi-calendar3"></i></div><div><h3>Periode Magang</h3><p>Pilih tanggal mulai dan lama magang.</p></div></div>
                     <div class="pmw-grid">
                         <div class="pmw-field"><label for="tanggal_mulai">Tanggal mulai <span class="pmw-req">*</span></label><input id="tanggal_mulai" name="tanggal_mulai" type="date" required value="{{ $prefill('tanggal_mulai') }}"><p class="pmw-help">Pilih tanggal sesuai awal magang, termasuk tanggal sebelumnya.</p></div>
                         <div class="pmw-field"><label for="durasi_bulan">Durasi magang <span class="pmw-req">*</span></label><select id="durasi_bulan" name="durasi_bulan" required><option value="">Pilih durasi</option>@for($m = 1; $m <= 12; $m++)<option value="{{ $m }}" {{ (string) $prefill('durasi_bulan', '3') === (string) $m ? 'selected' : '' }}>{{ $m }} bulan</option>@endfor</select></div>
-                        <div class="pmw-field pmw-full"><label for="jenis_pendaftaran">Jenis pendaftaran <span class="pmw-req">*</span></label><select id="jenis_pendaftaran" name="jenis_pendaftaran" required><option value="reguler" {{ $prefill('jenis_pendaftaran', 'reguler') === 'reguler' ? 'selected' : '' }}>Reguler (pengajuan baru)</option><option value="susulan" {{ $prefill('jenis_pendaftaran', 'reguler') === 'susulan' ? 'selected' : '' }}>Susulan (sebelumnya mendaftar secara manual)</option></select></div>
                         <div class="pmw-period-result" aria-live="polite"><small>Estimasi tanggal selesai (dihitung otomatis)</small><strong id="tanggalSelesaiHasil">Pilih tanggal mulai dan durasi</strong><p class="pmw-help">Tanggal selesai aktual ditetapkan terpisah oleh Admin jika masa magang berubah.</p></div>
                     </div>
                 </section>
@@ -300,7 +299,6 @@
             ['Kampus / Prodi', [get('perguruan_tinggi'), get('program_studi')].filter(Boolean).join(' · ')],
             ['Angkatan / Semester', [get('tahun_angkatan'), get('semester')].filter(Boolean).join(' · ')],
             ['Tanggal mulai / durasi', [get('tanggal_mulai'), get('durasi_bulan') ? get('durasi_bulan') + ' bulan' : ''].filter(Boolean).join(' · ')],
-            ['Jenis pendaftaran', get('jenis_pendaftaran')],
             ['Dokumen', ['link_cv','link_surat','link_proposal'].filter(k => get(k)).length + ' dari 3 tautan diisi'],
         ];
         const root = document.getElementById('reviewPengajuan');

@@ -694,9 +694,9 @@
 
                             <option value="">Pilih jenis kelamin</option>
 
-                            <option value="Laki-laki" @selected($v('jenis_kelamin') === 'Laki-laki')*>Laki-laki</option>
+                            <option value="Laki-laki" @selected($v('jenis_kelamin') === 'Laki-laki')>Laki-laki</option>
 
-                            <option value="Perempuan" @selected($v('jenis_kelamin') === 'Perempuan')*>Perempuan</option>
+                            <option value="Perempuan" @selected($v('jenis_kelamin') === 'Perempuan')>Perempuan</option>
 
                         </select>
 
@@ -756,9 +756,15 @@
 
                             <input type="number" name="semester" value="{{ $v('semester') }}" min="1" max="14"></div>
 
-                        <div class="pf-field full"><label class="l">Dosen Pembimbing</label>
+                        <div class="pf-field full"><label class="l">Dosen Pembimbing Kampus</label>
 
                             <input type="text" name="dosen_pembimbing" value="{{ $v('dosen_pembimbing') }}"></div>
+
+                        <div class="pf-field full"><label class="l">No. HP Dosen Pembimbing <small>(opsional)</small></label>
+
+                            <input type="text" name="no_telp_dosen" value="{{ $v('no_telp_dosen') }}" inputmode="tel" maxlength="20" placeholder="Contoh: 081234567890">
+
+                            @error('no_telp_dosen')<div class="pf-err">{{ $message }}</div>@enderror</div>
 
                     </div>
 
@@ -803,7 +809,7 @@
                     <i class="bi bi-lock-fill"></i>
 
                     <h3>Belum Tersedia</h3>
-                    <p>Bidang penempatan, pembimbing lapangan, dan periode magang akan tampil di sini setelah pengajuan magangmu dinyatakan diterima.</p>
+                    <p>Tim kerja, pembimbing lapangan, dan periode magang akan tampil di sini setelah pengajuan magangmu dinyatakan diterima.</p>
 
                 </div>
 
@@ -811,9 +817,14 @@
 
                 <div class="pos-grid">
 
-                    <div class="pos-item"><span>Instansi</span><strong>{{ $pengajuan->instansi ?? 'BPS Kota Batu' }}</strong></div>
-                    <div class="pos-item"><span>Bidang Penempatan</span><strong>{{ $pengajuan->bidang ?? 'Belum ditentukan' }}</strong></div>
-                    <div class="pos-item"><span>Pembimbing Lapangan</span><strong>{{ $pengajuan->pembimbing ?? 'Belum ditentukan' }}</strong></div>
+                    @php
+                        $timNama = $pengajuan->timKerja?->nama ?: $pengajuan->bidang;
+                        $pembNama = $pengajuan->pembimbingRef?->nama ?: $pengajuan->pembimbing;
+                        $jobdesk = $pengajuan->jobdesk ?: $pengajuan->timKerja?->jobdesk;
+                    @endphp
+                    <div class="pos-item"><span>Tempat Magang</span><strong>BPS Kota Batu</strong></div>
+                    <div class="pos-item"><span>Tim Kerja</span><strong>{{ $timNama ?: 'Belum ditentukan' }}</strong></div>
+                    <div class="pos-item"><span>Pembimbing Lapangan</span><strong>{{ $pembNama ?: 'Belum ditentukan' }}</strong></div>
                     <div class="pos-item"><span>Periode Magang</span>
 
                         <strong>
@@ -823,6 +834,9 @@
                             @else Belum ditentukan @endif
                         </strong>
                     </div>
+                    @if($jobdesk)
+                        <div class="pos-item" style="grid-column:1/-1"><span>Jobdesk</span><strong style="font-weight:500;white-space:pre-line">{{ $jobdesk }}</strong></div>
+                    @endif
                 </div>
             @endif
 

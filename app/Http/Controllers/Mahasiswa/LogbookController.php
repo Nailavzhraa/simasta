@@ -62,7 +62,8 @@ class LogbookController extends Controller
             $awalBulan,
             $entri,
             $rekap[$user->id] ?? [],
-            $presensiTersedia
+            $presensiTersedia,
+            $this->presensi->hariLibur($awalGrid->toDateString(), $akhirGrid->toDateString())
         );
 
         // Kegiatan yang belum selesai: bisa dipilih untuk dilanjutkan tanpa mengetik ulang.
@@ -317,7 +318,7 @@ class LogbookController extends Controller
     /**
      * Logbook hanya dapat diisi untuk hari ketika mahasiswa absen masuk.
      * Pada rentang multi-hari, setiap hari kerja (Senin–Jumat) harus hadir;
-     * Sabtu/Minggu di tengah rentang boleh tanpa absen.
+     * Sabtu/Minggu dan tanggal merah di tengah rentang boleh tanpa absen.
      */
     private function pastikanSudahAbsen(int $userId, string $mulai, string $akhir): void
     {
@@ -334,12 +335,13 @@ class LogbookController extends Controller
         }
 
         $hariUser = $rekap[$userId] ?? [];
+        $libur = $this->presensi->hariLibur($mulai, $akhir);
         $tanpaAbsen = [];
 
         for ($tgl = Carbon::parse($mulai); $tgl->lte(Carbon::parse($akhir)); $tgl->addDay()) {
             $iso = $tgl->toDateString();
             $hadir = ($hariUser[$iso]['status'] ?? null) === 'hadir';
-            $wajib = $iso === $mulai || !$tgl->isWeekend();
+            $wajib = $iso === $mulai || !($tgl->isWeekend() || isset($libur[$iso]));
 
             if ($wajib && !$hadir) {
                 $tanpaAbsen[] = $tgl->translatedFormat('d M');
@@ -418,7 +420,7 @@ class LogbookController extends Controller
                 $akhirKolom = $sg['kolom'] + $sg['lebar'] - 1;
 
                 if (($lb['sambung_ke'] ?? false) && $hari[$akhirKolom - 1]['tanggal'] === ($lb['tanggal_selesai'] ?? $lb['tanggal'])) {
-                    while ($akhirKolom < 7 && $hari[$akhirKolom]['akhir_pekan']) {
+                    while ($akhirKolom < 7 && ($hari[$akhirKolom]['akhir_pekan'] || $hari[$akhirKolom]['libur'])) {
                         $akhirKolom++;
                         $sg['lebar']++;
                     }
@@ -426,7 +428,7 @@ class LogbookController extends Controller
                 }
 
                 if (($lb['sambung_dari'] ?? false) && $sg['awal']) {
-                    while ($sg['kolom'] > 1 && $hari[$sg['kolom'] - 2]['akhir_pekan']) {
+                    while ($sg['kolom'] > 1 && ($hari[$sg['kolom'] - 2]['akhir_pekan'] || $hari[$sg['kolom'] - 2]['libur'])) {
                         $sg['kolom']--;
                         $sg['lebar']++;
                     }
@@ -487,11 +489,11 @@ class LogbookController extends Controller
 
     /**
      * Pasangan isian berurutan dalam satu rangkaian kegiatan (kegiatan yang dilanjutkan)
-     * yang hanya dipisah Sabtu/Minggu atau tanpa jeda: di kalender barnya disambung.
+     * yang hanya dipisah Sabtu/Minggu/tanggal merah atau tanpa jeda: di kalender barnya disambung.
      *
      * @return array{dari: array<int, true>, ke: array<int, true>}
      */
-    private static function sambunganRangkaian(Collection $entri): array
+    private static function sambunganRangkaian(Collection $entri, array $libur = []): array
     {
         $hasil = ['dari' => [], 'ke' => []];
 
@@ -512,8 +514,8 @@ class LogbookController extends Controller
                     continue;
                 }
 
-                // Hari di antara keduanya hanya Sabtu/Minggu?
-                while ($tgl->lt($b->tanggal) && $tgl->isWeekend()) {
+                // Hari di antara keduanya hanya Sabtu/Minggu/tanggal merah?
+                while ($tgl->lt($b->tanggal) && ($tgl->isWeekend() || isset($libur[$tgl->toDateString()]))) {
                     $tgl->addDay();
                 }
 
@@ -532,6 +534,7 @@ class LogbookController extends Controller
      *
      * @param  Collection<int, Logbook>  $entri
      * @param  array<string, array>  $presensiHari  rekap presensi mahasiswa per tanggal
+     * @param  array<string, string>  $libur  tanggal merah: tanggal => keterangan
      * @return array<int, array<int, array>>
      */
     public static function susunKalender(
@@ -539,7 +542,8 @@ class LogbookController extends Controller
         Carbon $awalBulan,
         Collection $entri,
         array $presensiHari,
-        bool $presensiTersedia
+        bool $presensiTersedia,
+        array $libur = []
     ): array {
         [$batasAwal, $batasAkhir] = self::periode($pengajuan);
         [$awalGrid, $akhirGrid] = self::batasGrid($awalBulan);
@@ -550,7 +554,7 @@ class LogbookController extends Controller
         // Petakan setiap tanggal ke entri yang mencakupnya.
         $perTanggal = [];
 
-        $sambung = self::sambunganRangkaian($entri);
+        $sambung = self::sambunganRangkaian($entri, $libur);
 
         foreach ($entri->values() as $urutan => $logbook) {
             $data = $logbook->untukKalender() + [
@@ -576,7 +580,7 @@ class LogbookController extends Controller
             $diBulan = $tgl->month === $awalBulan->month && $tgl->year === $awalBulan->year;
             $diPeriode = (!$batasAwal || $iso >= $batasAwal) && (!$batasAkhir || $iso <= $batasAkhir);
             $info = $presensiHari[$iso] ?? null;
-            $status = PresensiService::klasifikasi($info, $iso, $hariIni, $diPeriode, $presensiTersedia);
+            $status = PresensiService::klasifikasi($info, $iso, $hariIni, $diPeriode, $presensiTersedia, $libur[$iso] ?? null);
             $daftarLogbook = $perTanggal[$iso] ?? [];
             $jumlahAktif = count(array_filter($daftarLogbook, fn ($l) => $l['status'] !== Logbook::DITOLAK));
 
@@ -597,7 +601,9 @@ class LogbookController extends Controller
                     'belum_absen' => 'Kamu belum absen masuk hari ini. Absen dulu di aplikasi Presensi, lalu muat ulang halaman ini.',
                     'izin' => 'Kamu tercatat izin pada tanggal ini, jadi tidak ada logbook.',
                     'sakit' => 'Kamu tercatat sakit pada tanggal ini, jadi tidak ada logbook.',
-                    'libur' => 'Sabtu/Minggu tanpa absen masuk tidak perlu diisi logbook.',
+                    'libur' => isset($libur[$iso])
+                        ? 'Libur: ' . $libur[$iso] . '. Tanggal ini tidak perlu diisi logbook.'
+                        : 'Sabtu/Minggu tanpa absen masuk tidak perlu diisi logbook.',
                     default => 'Tidak ada absen masuk pada tanggal ini, jadi logbook tidak dapat diisi.',
                 };
             }
@@ -610,6 +616,7 @@ class LogbookController extends Controller
                 'di_periode' => $diPeriode,
                 'hari_ini' => $iso === $hariIni,
                 'akhir_pekan' => $tgl->isWeekend(),
+                'libur' => $libur[$iso] ?? null,
                 'presensi' => $status + [
                     'jam_masuk' => $info['jam_masuk'] ?? null,
                     'jam_pulang' => $info['jam_pulang'] ?? null,

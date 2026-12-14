@@ -12,7 +12,7 @@
     $totalDisetujui = (int) ($disetujui ?? 0);
     $totalDitolak = (int) ($ditolak ?? 0);
     $presensiLogbook = $presensiLogbook ?? [];
-    $labelPresensi = ['hadir' => 'Hadir', 'izin' => 'Izin', 'sakit' => 'Sakit', 'tidak_hadir' => 'Tidak absen'];
+    $labelPresensi = ['hadir' => 'Hadir', 'izin' => 'Izin', 'sakit' => 'Sakit', 'tidak_hadir' => 'Tidak absen', 'libur' => 'Libur'];
     $namaMahasiswa = $profil?->nama ?: $mahasiswa->name;
     $inisial = mb_strtoupper(mb_substr(trim($namaMahasiswa), 0, 1));
     $mulai = $pengajuan->periode_mulai;
@@ -194,7 +194,7 @@
                         @else
                             <div class="ld-chips">
                                 @foreach($hariPresensi as $hp)
-                                    <span class="ld-chip {{ $hp['status'] }}">{{ \Carbon\Carbon::parse($hp['tanggal'])->translatedFormat('D d/m') }}: {{ $labelPresensi[$hp['status']] ?? $hp['status'] }}@if(!empty($hp['jam_masuk'])) {{ $hp['jam_masuk'] }}@endif</span>
+                                    <span class="ld-chip {{ $hp['status'] }}">{{ \Carbon\Carbon::parse($hp['tanggal'])->translatedFormat('D d/m') }}: {{ !empty($hp['wfh']) ? 'Hadir (WFH)' : ($labelPresensi[$hp['status']] ?? $hp['status']) }}@if(!empty($hp['jam_masuk'])) {{ $hp['jam_masuk'] }}@endif</span>
                                 @endforeach
                             </div>
                         @endif

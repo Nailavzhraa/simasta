@@ -23,6 +23,12 @@ class LogbookPresensiTest extends TestCase
         $this->presensi = new class extends PresensiService {
             public array $absensi = [];
             public array $izin = [];
+            public array $libur = [];
+
+            protected function ambilHariLibur(string $mulai, string $akhir): iterable
+            {
+                return array_filter($this->libur, fn ($r) => $r->tanggal >= $mulai && $r->tanggal <= $akhir);
+            }
 
             protected function ambilAbsensi(array $userIds, string $mulai, string $akhir): iterable
             {
@@ -212,6 +218,46 @@ class LogbookPresensiTest extends TestCase
         $this->actingAs(User::factory()->create(['role' => 'admin']))
             ->delete(route('admin.logbook.hapus', $baru))->assertSessionHasNoErrors();
         $this->assertDatabaseCount('logbooks', 0);
+    }
+
+    public function test_approved_wfh_day_opens_logbook(): void
+    {
+        config(['services.presensi.wajib_absen' => true]);
+        $student = $this->mahasiswa();
+        // Bentuk baris yang ditulis presensi saat Admin menyetujui WFH: tanpa jam, mode wfh.
+        $this->presensi->absensi[] = (object) [
+            'simasta_user_id' => $student->id, 'tanggal' => today()->toDateString(),
+            'jam_masuk' => null, 'jam_pulang' => null, 'status' => 'hadir', 'mode' => 'wfh',
+        ];
+
+        $this->actingAs($student)->get('/mahasiswa/logbook')->assertOk()->assertSee('Hadir (WFH)');
+        $this->post(route('mahasiswa.logbook.simpan'), $this->isian())->assertSessionHasNoErrors();
+        $this->assertDatabaseCount('logbooks', 1);
+    }
+
+    public function test_national_holidays_follow_presensi_calendar(): void
+    {
+        config(['services.presensi.wajib_absen' => true]);
+        $this->travelTo('2026-12-28 09:00:00');
+        $student = $this->mahasiswa();
+        $this->presensi->libur[] = (object) ['tanggal' => '2026-12-25', 'keterangan' => '[Kalender Indonesia] Hari Raya Natal'];
+        $this->absen($student, '2026-12-24');
+        $this->absen($student, '2026-12-28');
+        $this->actingAs($student);
+
+        $hari = collect($this->get('/mahasiswa/logbook')->assertOk()->assertSee('Hari Raya Natal')->viewData('kalender'))
+            ->flatten(1)->firstWhere('tanggal', '2026-12-25');
+        $this->assertSame(['kode' => 'libur', 'label' => 'Hari Raya Natal'], array_slice($hari['presensi'], 0, 2));
+        $this->assertFalse($hari['bisa_isi']);
+
+        // Rentang yang melewati tanggal merah dan akhir pekan tidak menuntut absen di hari libur.
+        $this->post(route('mahasiswa.logbook.simpan'), $this->isian(['tanggal' => '2026-12-24', 'tanggal_selesai' => '2026-12-28']))
+            ->assertSessionHasNoErrors();
+
+        $this->actingAs(User::factory()->create(['role' => 'admin']))
+            ->get(route('admin.logbook.index', ['bulan' => 12, 'tahun' => 2026, 'tampilan' => 'presensi']))
+            ->assertOk()->assertSee('Rani Uji · 2026-12-25 · Hari Raya Natal', false);
+        $this->get(route('admin.logbook.show', $student))->assertOk()->assertSee('Libur');
     }
 
     public function test_admin_monitoring_shows_attendance_with_logbook(): void

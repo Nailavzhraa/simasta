@@ -58,13 +58,15 @@ class LogbookController extends Controller
         $hariIni = now()->toDateString();
 
         $tanggalKalender = [];
+        $libur = $this->presensi->hariLibur($tanggalAwal, $tanggalAkhir);
 
         for ($tgl = $awalBulan->copy(); $tgl->lte($akhirBulan); $tgl->addDay()) {
             $tanggalKalender[] = [
                 'tanggal' => $tgl->toDateString(),
                 'angka' => $tgl->day,
                 'hari' => $tgl->locale('id')->translatedFormat('D'),
-                'libur' => $tgl->isWeekend(),
+                'libur' => $tgl->isWeekend() || isset($libur[$tgl->toDateString()]),
+                'nama_libur' => $libur[$tgl->toDateString()] ?? null,
                 'hari_ini' => $tgl->toDateString() === $hariIni,
                 'mendatang' => $tgl->toDateString() > $hariIni,
                 'label' => $tgl->locale('id')->translatedFormat('l, d F Y'),
@@ -162,7 +164,7 @@ class LogbookController extends Controller
                 $tanggal = $tgl['tanggal'];
                 $diPeriode = $batasAwal && $tanggal >= $batasAwal && (!$batasAkhir || $tanggal <= $batasAkhir);
                 $info = $rekap[$pengajuan->user_id][$tanggal] ?? null;
-                $presensi = PresensiService::klasifikasi($info, $tanggal, $hariIni, $diPeriode, $presensiTersedia) + [
+                $presensi = PresensiService::klasifikasi($info, $tanggal, $hariIni, $diPeriode, $presensiTersedia, $tgl['nama_libur']) + [
                     'jam_masuk' => $info['jam_masuk'] ?? null,
                     'jam_pulang' => $info['jam_pulang'] ?? null,
                     'keterangan' => $info['keterangan'] ?? null,
@@ -285,11 +287,17 @@ class LogbookController extends Controller
                 $halaman->max(fn ($l) => $l->tanggal_akhir->toDateString())
             );
 
+            $liburEntri = $this->presensi->hariLibur(
+                $halaman->min(fn ($l) => $l->tanggal->toDateString()),
+                $halaman->max(fn ($l) => $l->tanggal_akhir->toDateString())
+            );
+
             foreach ($halaman as $logbook) {
                 $presensiLogbook[$logbook->id] = $rekapEntri === null
                     ? null
                     : collect($logbook->daftarTanggal())
-                        ->map(fn ($t) => ['tanggal' => $t] + ($rekapEntri[$user->id][$t] ?? ['status' => 'tidak_hadir']))
+                        ->map(fn ($t) => ['tanggal' => $t] + ($rekapEntri[$user->id][$t]
+                            ?? ['status' => isset($liburEntri[$t]) || Carbon::parse($t)->isWeekend() ? 'libur' : 'tidak_hadir']))
                         ->all();
             }
         }
@@ -302,11 +310,12 @@ class LogbookController extends Controller
         if ($rekapBulan !== null) {
             $kehadiran = ['hadir' => 0, 'izin' => 0, 'sakit' => 0, 'tidak_hadir' => 0];
             $hariIni = now()->toDateString();
+            $libur = $this->presensi->hariLibur($awalBulan->toDateString(), $akhirBulan->toDateString());
 
             for ($tgl = $awalBulan->copy(); $tgl->lte($akhirBulan); $tgl->addDay()) {
                 $t = $tgl->toDateString();
                 $diPeriode = $batasAwal && $t >= $batasAwal && (!$batasAkhir || $t <= $batasAkhir);
-                $kode = PresensiService::klasifikasi($rekapBulan[$user->id][$t] ?? null, $t, $hariIni, $diPeriode, true)['kode'];
+                $kode = PresensiService::klasifikasi($rekapBulan[$user->id][$t] ?? null, $t, $hariIni, $diPeriode, true, $libur[$t] ?? null)['kode'];
 
                 if (isset($kehadiran[$kode])) {
                     $kehadiran[$kode]++;
@@ -460,7 +469,7 @@ class LogbookController extends Controller
             'tidak_hadir' => ['kelas' => 'ml-absent', 'label' => 'Tidak masuk (tanpa izin/sakit)', 'ikon' => '', 'huruf' => 'A'],
             'hadir' => ['kelas' => 'ml-empty ml-present', 'label' => 'Hadir, belum mengisi logbook', 'ikon' => 'bi-dash-lg', 'huruf' => ''],
             'belum_absen' => ['kelas' => 'ml-empty', 'label' => 'Belum absen hari ini', 'ikon' => 'bi-hourglass', 'huruf' => ''],
-            'libur' => ['kelas' => 'ml-holiday', 'label' => 'Sabtu / Minggu', 'ikon' => 'bi-dash', 'huruf' => ''],
+            'libur' => ['kelas' => 'ml-holiday', 'label' => $presensi['label'], 'ikon' => 'bi-dash', 'huruf' => ''],
             'mendatang' => ['kelas' => 'ml-future', 'label' => 'Tanggal mendatang', 'ikon' => 'bi-dash', 'huruf' => ''],
             'luar' => ['kelas' => 'ml-outside', 'label' => 'Di luar pelaksanaan', 'ikon' => 'bi-dash', 'huruf' => ''],
             default => ['kelas' => 'ml-empty', 'label' => 'Belum mengisi logbook', 'ikon' => 'bi-dash-lg', 'huruf' => ''],

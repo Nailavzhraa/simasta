@@ -22,7 +22,7 @@ BEGIN
 END $$;
 
 GRANT USAGE ON SCHEMA presensi TO :"app_role";
-GRANT SELECT ON presensi.users, presensi.absensi, presensi.izin TO :"app_role";
+GRANT SELECT ON presensi.users, presensi.absensi, presensi.izin, presensi.hari_libur TO :"app_role";
 
 COMMIT;
 
@@ -30,4 +30,4 @@ SELECT c.relname AS tabel,
        has_table_privilege(:'app_role', c.oid, 'SELECT') AS bisa_baca
 FROM pg_class c
 JOIN pg_namespace n ON n.oid = c.relnamespace
-WHERE n.nspname = 'presensi' AND c.relname IN ('users', 'absensi', 'izin');
+WHERE n.nspname = 'presensi' AND c.relname IN ('users', 'absensi', 'izin', 'hari_libur');

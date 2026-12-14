@@ -81,7 +81,7 @@
 .lkc-daynum.p-belum_absen{border:2px dashed #9fb2c7;color:#4d6580}
 .lkc-day.today .lkc-daynum{box-shadow:0 0 0 2px #fff,0 0 0 4px #2e77c4}
 .lkc-ptag{position:absolute;right:0;top:3px;font-size:9px;font-weight:700;border-radius:20px;padding:2px 6px;white-space:nowrap;max-width:46%;overflow:hidden;text-overflow:ellipsis}
-.lkc-ptag.p-hadir{color:#0b6d45;background:#ecf9f2}.lkc-ptag.p-izin{color:#a85d06;background:#fff5e6}.lkc-ptag.p-sakit{color:#1d5aa3;background:#ecf3ff}.lkc-ptag.p-tidak_hadir{color:#b3261e;background:#fff0ef}.lkc-ptag.p-belum_absen{color:#4d6580;background:#f1f5f9}
+.lkc-ptag.p-hadir{color:#0b6d45;background:#ecf9f2}.lkc-ptag.p-izin{color:#a85d06;background:#fff5e6}.lkc-ptag.p-sakit{color:#1d5aa3;background:#ecf3ff}.lkc-ptag.p-tidak_hadir{color:#b3261e;background:#fff0ef}.lkc-ptag.p-belum_absen{color:#4d6580;background:#f1f5f9}.lkc-ptag.libur{color:#b3261e;background:#fff0ef}
 .lkc-addhint{font-size:10px;color:#3d7cc0;font-weight:700;margin-top:auto;text-align:center;opacity:0;transition:opacity .15s}
 .lkc-day:hover .lkc-addhint,.lkc-day:focus-visible .lkc-addhint,.lkc-day.today .lkc-addhint{opacity:1}
 .lkc-lockhint{font-size:10px;color:#93a3b5;margin-top:auto;display:flex;gap:4px;align-items:center;justify-content:center}
@@ -241,7 +241,7 @@ body.lkc-modal-open{overflow:hidden}
                                 $jumlahLb = count($hari['logbooks']);
                                 $kelas = collect([
                                     !$hari['di_bulan'] ? 'other' : null,
-                                    $hari['akhir_pekan'] ? 'weekend' : null,
+                                    $hari['akhir_pekan'] || $hari['libur'] ? 'weekend' : null,
                                     $hari['di_bulan'] && !$hari['di_periode'] ? 'outside-period' : null,
                                     $hari['hari_ini'] ? 'today' : null,
                                 ])->filter()->implode(' ');
@@ -249,12 +249,14 @@ body.lkc-modal-open{overflow:hidden}
                                     . ($jumlahLb ? ', ' . $jumlahLb . ' kegiatan' : '') . ($hari['bisa_isi'] ? ', bisa diisi' : '');
                                 $tag = $hari['di_bulan'] ? 'button' : 'div';
                             @endphp
-                            <{{ $tag }} @if($hari['di_bulan']) type="button" data-date="{{ $hari['tanggal'] }}" aria-label="{{ $aria }}" title="{{ $hari['presensi']['label'] }}" @else aria-hidden="true" @endif
+                            <{{ $tag }} @if($hari['di_bulan']) type="button" data-date="{{ $hari['tanggal'] }}" aria-label="{{ $aria }}" title="{{ $hari['libur'] && $kode !== 'libur' ? $hari['libur'] . ' · ' : '' }}{{ $hari['presensi']['label'] }}" @else aria-hidden="true" @endif
                                 class="lkc-day {{ $kelas }}" style="grid-column: {{ $kolom + 1 }}">
                                 <span class="lkc-dayhead">
                                     <span class="lkc-daynum {{ $hari['di_bulan'] ? $tandai : '' }}">{{ str_pad($hari['angka'], 2, '0', STR_PAD_LEFT) }}</span>
                                     @if($hari['di_bulan'] && $tandai)
-                                        <span class="lkc-ptag {{ $tandai }}">{{ match($kode) { 'hadir' => $hari['presensi']['jam_masuk'] ?: 'Hadir', 'izin' => 'Izin', 'sakit' => 'Sakit', 'tidak_hadir' => 'Absen', default => 'Belum absen' } }}</span>
+                                        <span class="lkc-ptag {{ $tandai }}">{{ match($kode) { 'hadir' => $hari['presensi']['jam_masuk'] ?: ($hari['presensi']['label'] === 'Hadir (WFH)' ? 'WFH' : 'Hadir'), 'izin' => 'Izin', 'sakit' => 'Sakit', 'tidak_hadir' => 'Absen', default => 'Belum absen' } }}</span>
+                                    @elseif($hari['di_bulan'] && $hari['libur'])
+                                        <span class="lkc-ptag libur">{{ \Illuminate\Support\Str::limit($hari['libur'], 18) }}</span>
                                     @endif
                                 </span>
                                 @if($hari['di_bulan'] && $hari['bisa_isi'])
@@ -303,7 +305,7 @@ body.lkc-modal-open{overflow:hidden}
             <span><i class="lkc-swatch biru"></i><i class="lkc-swatch hijau"></i><i class="lkc-swatch oranye"></i><i class="lkc-swatch tosca"></i><i class="lkc-swatch ungu"></i> Kegiatan (bar memanjang = beberapa hari)</span>
             <span><i class="lkc-dot"></i>Disetujui</span>
             <span><i class="lkc-swatch ditolak"></i>Ditolak Admin</span>
-            <span><i class="lkc-swatch weekend"></i>Sabtu / Minggu</span>
+            <span><i class="lkc-swatch weekend"></i>Sabtu / Minggu / Libur</span>
         </div>
     </section>
 
@@ -496,7 +498,7 @@ body.lkc-modal-open{overflow:hidden}
     const validUrl = value => { try { const u = new URL(value); return ['http:', 'https:'].includes(u.protocol) && !!u.hostname; } catch (_) { return false; } };
     const presensiText = p => {
         if (!p) return '';
-        if (p.kode === 'hadir') return 'Presensi: Hadir' + (p.jam_masuk ? ' · masuk ' + p.jam_masuk : '') + (p.jam_pulang ? ' · pulang ' + p.jam_pulang : '');
+        if (p.kode === 'hadir') return 'Presensi: ' + p.label + (p.jam_masuk ? ' · masuk ' + p.jam_masuk : '') + (p.jam_pulang ? ' · pulang ' + p.jam_pulang : '');
         return 'Presensi: ' + p.label + (p.keterangan ? ' — ' + p.keterangan : '');
     };
     const counters = () => document.querySelectorAll('[data-count-for]').forEach(el => {

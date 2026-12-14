@@ -934,7 +934,7 @@
                 <span class="ml-legend-item"><span class="ml-legend-color ml-sakit">S</span> Sakit</span>
                 <span class="ml-legend-item"><span class="ml-legend-color ml-absent">A</span> Tidak masuk</span>
             @endif
-            <span class="ml-legend-item"><span class="ml-legend-color ml-holiday"></span> Sabtu / Minggu</span>
+            <span class="ml-legend-item"><span class="ml-legend-color ml-holiday"></span> Sabtu / Minggu / Libur</span>
             <span class="ml-legend-item"><span class="ml-legend-color ml-future"></span> Mendatang</span>
             <span class="ml-legend-item"><span class="ml-legend-color ml-outside"></span> Di luar pelaksanaan</span>
         </div>
@@ -946,7 +946,7 @@
                         <tr>
                             <th class="ml-sticky">Mahasiswa</th>
                             @foreach($tanggalKalender as $tgl)
-                                <th class="ml-date-head {{ $tgl['libur'] ? 'weekend' : '' }} {{ $tgl['hari_ini'] ? 'today' : '' }}">
+                                <th class="ml-date-head {{ $tgl['libur'] ? 'weekend' : '' }} {{ $tgl['hari_ini'] ? 'today' : '' }}" @if($tgl['nama_libur']) title="{{ $tgl['nama_libur'] }}" @endif>
                                     <span class="ml-date-number">{{ str_pad($tgl['angka'], 2, '0', STR_PAD_LEFT) }}</span>
                                     <span class="ml-day-name">{{ $tgl['hari'] }}</span>
                                 </th>
@@ -996,7 +996,7 @@
                                                 'izin' => ['ml-izin', 'I', 'Izin'],
                                                 'sakit' => ['ml-sakit', 'S', 'Sakit'],
                                                 'tidak_hadir' => ['ml-absent', 'A', 'Tidak masuk'],
-                                                'libur' => ['ml-holiday', '', 'Sabtu / Minggu'],
+                                                'libur' => ['ml-holiday', '', $p['label']],
                                                 'mendatang' => ['ml-future', '', 'Tanggal mendatang'],
                                                 'luar' => ['ml-outside', '', 'Di luar pelaksanaan'],
                                                 'belum_absen' => ['ml-empty', '', 'Belum absen hari ini'],
@@ -1155,7 +1155,7 @@ document.addEventListener('DOMContentLoaded', function () {
         izin: 'Mahasiswa izin pada tanggal ini.', sakit: 'Mahasiswa sakit pada tanggal ini.',
         tidak_hadir: 'Mahasiswa tidak masuk tanpa izin/sakit dan tidak mengisi logbook.',
         hadir: 'Mahasiswa hadir tetapi belum mengisi logbook.', belum_absen: 'Mahasiswa belum absen hari ini.',
-        libur: 'Tanggal ini merupakan Sabtu atau Minggu.', mendatang: 'Tanggal kegiatan belum berlangsung.',
+        libur: 'Tanggal ini hari libur.', mendatang: 'Tanggal kegiatan belum berlangsung.',
         luar: 'Tanggal berada di luar pelaksanaan magang.',
     };
 

@@ -175,7 +175,7 @@ class PembimbingController extends Controller
         // =========================================
 
         $pembimbings = $query
-            ->paginate(10)
+            ->paginate(6)
             ->withQueryString();
 
         foreach ($pembimbings as $pb) {

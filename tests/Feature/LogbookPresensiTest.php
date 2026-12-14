@@ -69,12 +69,16 @@ class LogbookPresensiTest extends TestCase
 
     private function isian(array $ubah = []): array
     {
-        return $ubah + [
+        $isian = $ubah + [
             'tanggal' => today()->toDateString(),
             'kegiatan' => 'Melakukan perbaikan data sensus data 2026 dan membuat publikasi',
             'capaian' => 'Publikasi dan file Excel',
             'link_bukti' => 'https://onedrive.live.com/bukti-kegiatan',
         ];
+        // Tanggal selesai wajib; kegiatan satu hari memakai tanggal yang sama.
+        $isian['tanggal_selesai'] ??= $isian['tanggal'];
+
+        return $isian;
     }
 
     public function test_logbook_opens_only_after_checking_in(): void

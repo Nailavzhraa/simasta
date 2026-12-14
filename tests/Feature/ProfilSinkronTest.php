@@ -93,6 +93,7 @@ class ProfilSinkronTest extends TestCase
         $student = $this->mahasiswa(['status' => 'diterima', 'status_pelaksanaan' => 'belum_mulai']);
         $data = [
             'tanggal' => today()->format('Y-m-d'),
+            'tanggal_selesai' => today()->format('Y-m-d'),
             'kegiatan' => 'Mengolah data',
             'capaian' => 'Tabel Excel hasil olahan',
             'link_bukti' => 'https://drive.google.com/file/d/bukti/view',

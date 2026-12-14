@@ -140,7 +140,7 @@ class LogbookController extends Controller
         [$batasAwal, $batasAkhir] = self::periode($pengajuan);
 
         $aturanTanggal = ['required', 'date_format:Y-m-d', 'before_or_equal:today'];
-        $aturanSelesai = ['nullable', 'date_format:Y-m-d', 'after_or_equal:tanggal', 'before_or_equal:today'];
+        $aturanSelesai = ['required', 'date_format:Y-m-d', 'after_or_equal:tanggal', 'before_or_equal:today'];
 
         if ($batasAwal) {
             $aturanTanggal[] = 'after_or_equal:' . $batasAwal;
@@ -165,6 +165,7 @@ class LogbookController extends Controller
             'tanggal.date_format' => 'Format tanggal tidak valid.',
             'tanggal.before_or_equal' => 'Tanggal tidak boleh melewati hari ini atau akhir masa magang.',
             'tanggal.after_or_equal' => 'Tanggal tidak boleh sebelum masa magang dimulai.',
+            'tanggal_selesai.required' => 'Tanggal selesai wajib diisi.',
             'tanggal_selesai.date_format' => 'Format tanggal selesai tidak valid.',
             'tanggal_selesai.after_or_equal' => 'Tanggal selesai tidak boleh sebelum tanggal mulai.',
             'tanggal_selesai.before_or_equal' => 'Tanggal selesai tidak boleh melewati hari ini atau akhir masa magang.',

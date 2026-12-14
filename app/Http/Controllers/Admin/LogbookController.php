@@ -451,7 +451,7 @@ class LogbookController extends Controller
         if ($entry) {
             return $entry['status'] === Logbook::DITOLAK
                 ? ['kelas' => 'ml-rejected', 'label' => 'Logbook ditolak', 'ikon' => 'bi-x-lg', 'huruf' => '']
-                : ['kelas' => 'ml-done', 'label' => 'Logbook disetujui', 'ikon' => 'bi-check-lg', 'huruf' => ''];
+                : ['kelas' => 'ml-done', 'label' => 'Hadir · logbook disetujui', 'ikon' => '', 'huruf' => 'H'];
         }
 
         return match ($presensi['kode']) {

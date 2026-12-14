@@ -469,8 +469,8 @@
     }
 
     .ml-done {
-        background: #dcfce7;
-        color: #059669;
+        background: #16a34a;
+        color: #ffffff;
     }
 
     .ml-wait {
@@ -751,10 +751,11 @@
     /* ===== Tambahan: presensi, aksi Admin ===== */
     .ml-tab:hover:not(.active) { background:#eef4fb; color:#2563eb; }
     .ml-rejected { background:#fee2e2; color:#dc2626; border-color:#fecaca; }
-    .ml-izin { background:#ffedd5; color:#c2410c; }
-    .ml-sakit { background:#dbeafe; color:#1d4ed8; }
+    /* Warna pekat untuk setiap status presensi: H hijau, I oranye, S biru, A merah. */
+    .ml-izin { background:#f59e0b; color:#ffffff; }
+    .ml-sakit { background:#2563eb; color:#ffffff; }
     .ml-absent { background:#dc2626; color:#ffffff; }
-    .ml-hadir { background:#dcfce7; color:#047857; }
+    .ml-hadir { background:#16a34a; color:#ffffff; }
     .ml-unknown { background:#f8fafc; color:#cbd5e1; }
     .ml-cell { position:relative; }
     .ml-cell .ml-letter { font-size:13px; font-weight:800; }
@@ -769,7 +770,7 @@
     .ml-pdot.hadir { background:#10b981; } .ml-pdot.izin { background:#f59e0b; } .ml-pdot.sakit { background:#3b82f6; } .ml-pdot.tidak_hadir { background:#ef4444; }
     .ml-present { box-shadow: inset 0 0 0 2px #a7f3d0; }
     .ml-legend-group { font-size:10px; font-weight:800; color:#475569; text-transform:uppercase; letter-spacing:.05em; }
-    .ml-legend-color.ml-absent, .ml-legend-color.ml-izin, .ml-legend-color.ml-sakit, .ml-legend-color.ml-hadir { display:inline-flex; align-items:center; justify-content:center; width:17px; height:17px; font-size:9px; font-weight:800; }
+    .ml-legend-color.ml-absent, .ml-legend-color.ml-izin, .ml-legend-color.ml-sakit, .ml-legend-color.ml-hadir, .ml-legend-color.ml-done { display:inline-flex; align-items:center; justify-content:center; width:17px; height:17px; font-size:9px; font-weight:800; }
     .ml-sum { display:flex; gap:4px; justify-content:center; flex-wrap:wrap; }
     .ml-sum span { min-width:22px; padding:2px 5px; border-radius:6px; font-size:10px; font-weight:800; }
     .ml-banner { display:flex; gap:10px; align-items:flex-start; padding:12px 14px; margin-bottom:15px; border-radius:10px; font-size:12px; line-height:1.6; background:#fff8eb; border:1px solid #f9dcae; color:#8a5507; }
@@ -925,7 +926,7 @@
                 <span class="ml-legend-item"><span class="ml-legend-color ml-absent">A</span> Tidak masuk</span>
             @else
                 <span class="ml-legend-group">Logbook</span>
-                <span class="ml-legend-item"><span class="ml-legend-color ml-done"></span> Disetujui</span>
+                <span class="ml-legend-item"><span class="ml-legend-color ml-done">H</span> Hadir, logbook disetujui</span>
                 <span class="ml-legend-item"><span class="ml-legend-color ml-rejected"></span> Ditolak</span>
                 <span class="ml-legend-item"><span class="ml-legend-color ml-empty ml-present"></span> Hadir, belum isi</span>
                 <span class="ml-legend-group">Tanpa logbook</span>
@@ -1014,7 +1015,8 @@
                                             'presensi' => $p, 'entries' => $sel['entries'],
                                             'detail_url' => route('admin.logbook.show', ['user' => $pengajuan->user_id, 'pengajuan_id' => $pengajuan->id, 'tanggal' => $tanggal, 'bulan' => $bulan, 'tahun' => $tahun]),
                                         ];
-                                        $titik = !$modePresensi && $entry && in_array($p['kode'], ['hadir', 'izin', 'sakit', 'tidak_hadir'], true) ? $p['kode'] : null;
+                                        // Titik hanya untuk presensi yang tidak sesuai (logbook terisi saat izin/sakit/tidak masuk).
+                                        $titik = !$modePresensi && $entry && in_array($p['kode'], ['izin', 'sakit', 'tidak_hadir'], true) ? $p['kode'] : null;
                                     @endphp
                                     <td class="ml-date-cell">
                                         <button type="button" class="ml-cell {{ $kelas }}"

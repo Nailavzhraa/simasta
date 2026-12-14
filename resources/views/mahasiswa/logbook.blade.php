@@ -164,7 +164,6 @@ body.lkc-modal-open{overflow:hidden}
 <div class="lkc">
     <header class="lkc-hero">
         <div>
-            <div class="lkc-eyebrow">SIMASTA · BPS Kota Batu</div>
             <h1>Kalender Logbook Magang</h1>
             <p>
                 @if($wajibAbsen)
@@ -378,11 +377,11 @@ body.lkc-modal-open{overflow:hidden}
                         <input id="lkcTanggal" type="hidden" name="tanggal" value="{{ old('tanggal') }}">
                     </div>
                     <div class="lkc-field">
-                        <label for="lkcSelesai">Tanggal selesai <small>(opsional)</small></label>
-                        <input id="lkcSelesai" type="date" name="tanggal_selesai" max="{{ $maksTanggal }}" value="{{ old('tanggal_selesai') }}">
+                        <label for="lkcSelesai">Tanggal selesai *</label>
+                        <input id="lkcSelesai" type="date" name="tanggal_selesai" max="{{ $maksTanggal }}" value="{{ old('tanggal_selesai') }}" required>
                     </div>
                 </div>
-                <p class="lkc-help" style="margin:-8px 0 16px">Isi tanggal selesai jika satu proyek/tugas dikerjakan beberapa hari (mis. tanggal 1–3), cukup satu deskripsi.@if($wajibAbsen) Setiap hari kerja dalam rentang harus sudah absen masuk.@endif</p>
+                <p class="lkc-help" style="margin:-8px 0 16px">Kegiatan satu hari: tanggal selesai sama dengan tanggal mulai. Jika dikerjakan beberapa hari (mis. tanggal 1–3), pilih tanggal terakhirnya; cukup satu deskripsi.@if($wajibAbsen) Setiap hari kerja dalam rentang harus sudah absen masuk.@endif</p>
 
                 <div class="lkc-field">
                     <label for="lkcKegiatan">Deskripsi aktivitas * <span class="lkc-count" data-count-for="lkcKegiatan"></span></label>
@@ -393,10 +392,6 @@ body.lkc-modal-open{overflow:hidden}
                     <textarea id="lkcCapaian" name="capaian" minlength="5" maxlength="3000" required placeholder="Contoh: Membuat publikasi atau file Excel hasil perbaikan data">{{ old('capaian') }}</textarea>
                     <p class="lkc-help">Tuliskan hasil nyata kegiatan, misalnya publikasi, tabel Excel, atau laporan. Minimal 5 karakter.</p>
                 </div>
-                <label class="lkc-check" for="lkcBerlanjut">
-                    <input type="checkbox" id="lkcBerlanjut" name="berlanjut" value="1" @checked(old('berlanjut'))>
-                    <span><strong>Kegiatan ini belum selesai</strong><br>Centang jika akan dilanjutkan di hari lain. Nanti kegiatan ini muncul di pilihan "Lanjutkan kegiatan" sehingga tidak perlu diketik ulang.</span>
-                </label>
                 <div class="lkc-field">
                     <label for="lkcBukti">Tautan bukti kegiatan *</label>
                     <div class="lkc-inputicon"><i class="bi bi-link-45deg"></i><input id="lkcBukti" type="url" name="link_bukti" maxlength="2048" required placeholder="https://drive.google.com/... atau tautan lain" value="{{ old('link_bukti') }}"></div>
@@ -446,7 +441,7 @@ body.lkc-modal-open{overflow:hidden}
     const days = @json($dataHari);
     const entries = @json($dataEntri);
     const gantiInput = $('lkcGanti');
-    const lanjutSelect = $('lkcLanjut'), lanjutWrap = $('lkcLanjutWrap'), berlanjutInput = $('lkcBerlanjut');
+    const lanjutSelect = $('lkcLanjut'), lanjutWrap = $('lkcLanjutWrap');
     const berjalan = @json($kegiatanBerjalan->keyBy('id'));
 
     // Pilih kegiatan yang belum selesai: deskripsi & tautan terisi otomatis.
@@ -456,13 +451,11 @@ body.lkc-modal-open{overflow:hidden}
             textarea.value = kb.kegiatan;
             if (!buktiInput.value) buktiInput.value = kb.link_bukti || '';
             textarea.classList.add('terisi');
-            berlanjutInput.checked = true;
             capaianInput.focus();
         } else if (textarea.classList.contains('terisi')) {
             textarea.value = '';
             buktiInput.value = '';
             textarea.classList.remove('terisi');
-            berlanjutInput.checked = false;
         }
         counters();
     };
@@ -524,8 +517,9 @@ body.lkc-modal-open{overflow:hidden}
         endInput.min = date;
         endInput.max = maxDate;
         if (!keep) {
-            endInput.value = ''; textarea.value = ''; capaianInput.value = ''; buktiInput.value = ''; gantiInput.value = '';
-            berlanjutInput.checked = false; textarea.classList.remove('terisi');
+            // Default kegiatan satu hari: tanggal selesai = tanggal mulai.
+            endInput.value = date; textarea.value = ''; capaianInput.value = ''; buktiInput.value = ''; gantiInput.value = '';
+            textarea.classList.remove('terisi');
             if (lanjutSelect) lanjutSelect.value = '';
         }
         saringLanjutan(date);
@@ -609,7 +603,8 @@ body.lkc-modal-open{overflow:hidden}
     form.addEventListener('submit', e => {
         [textarea, capaianInput].forEach(el => el.setCustomValidity(el.value.trim().length < 5 ? 'Minimal 5 karakter.' : ''));
         buktiInput.setCustomValidity(validUrl(buktiInput.value.trim()) ? '' : 'Masukkan tautan yang diawali http:// atau https://');
-        if (endInput.value && endInput.value < dateInput.value) endInput.setCustomValidity('Tanggal selesai tidak boleh sebelum tanggal mulai.');
+        if (!endInput.value) endInput.setCustomValidity('Tanggal selesai wajib diisi.');
+        else if (endInput.value < dateInput.value) endInput.setCustomValidity('Tanggal selesai tidak boleh sebelum tanggal mulai.');
         else endInput.setCustomValidity('');
         if (!form.checkValidity()) { e.preventDefault(); form.reportValidity(); return; }
         saveButton.disabled = true; saveButton.textContent = 'Menyimpan...';

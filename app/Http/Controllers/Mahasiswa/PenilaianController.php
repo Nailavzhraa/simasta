@@ -48,6 +48,20 @@ class PenilaianController extends Controller
         return view('mahasiswa.penilaian', compact('pengajuan', 'berkas', 'sertifikat'));
     }
 
+    /** PDF sertifikat milik mahasiswa yang login. */
+    public function sertifikatPdf()
+    {
+        $pengajuan = $this->pengajuanAktif();
+
+        $sertifikat = Sertifikat::query()
+            ->where('pengajuan_id', $pengajuan->id)
+            ->where('user_id', auth()->id())
+            ->where('status', 'terbit')
+            ->firstOrFail();
+
+        return \App\Http\Controllers\Admin\SertifikatController::responsPdf($sertifikat, request()->boolean('unduh'));
+    }
+
     public function kirimTemplate(Request $request)
     {
         $pengajuan = $this->pengajuanAktif();

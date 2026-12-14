@@ -155,16 +155,6 @@
     @endif
 </div>
 
-<div class="ps-panel">
-    <div class="ps-panel-head">
-        <div>
-            <h2>Alur Penerbitan Surat</h2>
-            <p>LoA diterbitkan setelah mahasiswa mengajukan permintaan. Surat Selesai Magang dibuat Admin dan baru dapat diterbitkan setelah magang ditandai selesai di menu Penempatan. Siapkan PDF final di Google Drive resmi BPS dan beri akses kepada mahasiswa terkait.</p>
-        </div>
-        <span class="ps-badge ps-done">Berbasis Tautan</span>
-    </div>
-</div>
-
 {{-- MODAL TERBITKAN SURAT --}}
 <div id="ps-surat-modal" class="ps-modal" role="dialog" aria-modal="true" aria-labelledby="ps-surat-title" aria-hidden="true">
     <div class="ps-modal-card">

@@ -106,6 +106,7 @@ Route::middleware(['auth', 'role:mahasiswa'])
                 Route::post('/logbook', [MahasiswaLogbookController::class, 'store'])->name('logbook.simpan');
 
                 Route::get('/penilaian', [MahasiswaPenilaianController::class, 'index'])->name('penilaian');
+                Route::get('/penilaian/sertifikat/pdf', [MahasiswaPenilaianController::class, 'sertifikatPdf'])->name('sertifikat.pdf');
                 Route::post('/penilaian/template', [MahasiswaPenilaianController::class, 'kirimTemplate'])->name('penilaian.template.kirim');
                 Route::get('/penilaian/hasil/{berkas}/unduh', [MahasiswaPenilaianController::class, 'unduhHasil'])->name('penilaian.hasil.unduh');
 
@@ -182,6 +183,8 @@ Route::middleware(['auth', 'role:admin'])
 
         Route::post('/sertifikat/{pengajuan}/terbitkan', [AdminSertifikatController::class, 'terbitkan'])->name('sertifikat.terbitkan');
         Route::post('/sertifikat/{pengajuan}/perbarui', [AdminSertifikatController::class, 'perbarui'])->name('sertifikat.perbarui');
+        Route::post('/sertifikat/{pengajuan}/pdf', [AdminSertifikatController::class, 'simpanPdf'])->name('sertifikat.pdf.simpan');
+        Route::get('/sertifikat/{pengajuan}/pdf', [AdminSertifikatController::class, 'lihatPdf'])->name('sertifikat.pdf');
 
         Route::get('/surat', fn () => redirect()->route('admin.penilaian.index', ['tab' => 'surat']))->name('surat.index');
         Route::post('/surat/{pengajuan}/simpan', [AdminSuratKeteranganController::class, 'simpan'])->name('surat.simpan');

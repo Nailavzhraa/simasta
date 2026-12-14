@@ -31,9 +31,9 @@
     .ld-eyebrow { margin:0 0 5px; font-size:10px; font-weight:800; letter-spacing:.09em; text-transform:uppercase; color:#2563eb; }
     .ld-hero h1 { margin:0; color:#163f71; font-size:24px; line-height:1.25; overflow-wrap:anywhere; }
     .ld-hero p { margin:7px 0 0; font-size:12px; color:#5d7592; }
-    .ld-metadata { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:11px; margin-top:21px; }
-    .ld-meta { padding:12px 13px; border:1px solid #dde9f5; border-radius:10px; background:rgba(255,255,255,.8); min-width:0; }
-    .ld-meta-label { font-size:10px; color:#7e90a6; margin-bottom:6px; }
+    .ld-metadata { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin-top:16px; align-items:stretch; }
+    .ld-meta { padding:8px 12px; border:1px solid #dde9f5; border-radius:9px; background:rgba(255,255,255,.8); min-width:0; }
+    .ld-meta-label { font-size:10px; color:#7e90a6; margin-bottom:3px; }
     .ld-meta-value { font-size:12px; color:#27466a; font-weight:700; line-height:1.5; overflow-wrap:anywhere; }
     .ld-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:13px; margin-bottom:17px; }
     .ld-stat { padding:17px; display:flex; align-items:center; gap:12px; background:#fff; border:1px solid #e2e8f0; border-radius:13px; }
@@ -114,9 +114,9 @@
         </div>
         <div class="ld-metadata">
             <div class="ld-meta"><div class="ld-meta-label">Program Studi</div><div class="ld-meta-value">{{ $profil?->program_studi ?: '—' }}</div></div>
-            <div class="ld-meta"><div class="ld-meta-label">Divisi / Tim Kerja</div><div class="ld-meta-value">{{ $pengajuan->divisi?->nama ?: '—' }}@if($pengajuan->timKerja?->nama)<br>{{ $pengajuan->timKerja->nama }}@endif</div></div>
+            <div class="ld-meta"><div class="ld-meta-label">Tim Kerja</div><div class="ld-meta-value">{{ $pengajuan->timKerja?->nama ?: ($pengajuan->divisi?->nama ?: '—') }}</div></div>
+            <div class="ld-meta"><div class="ld-meta-label">Periode Magang</div><div class="ld-meta-value">{{ $mulai ? \Carbon\Carbon::parse($mulai)->translatedFormat('d M Y') : '—' }} – {{ $selesai ? \Carbon\Carbon::parse($selesai)->translatedFormat('d M Y') : '—' }}</div></div>
             <div class="ld-meta"><div class="ld-meta-label">Pembimbing Lapangan</div><div class="ld-meta-value">{{ $pengajuan->pembimbingRef?->nama ?: '—' }}</div></div>
-            <div class="ld-meta"><div class="ld-meta-label">Periode Magang</div><div class="ld-meta-value">{{ $mulai ? \Carbon\Carbon::parse($mulai)->format('d M Y') : '—' }} – {{ $selesai ? \Carbon\Carbon::parse($selesai)->format('d M Y') : '—' }}</div></div>
         </div>
     </header>
 

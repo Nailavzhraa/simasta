@@ -111,6 +111,13 @@
                     <thead><tr><th>No.</th><th>Mahasiswa</th><th>Tim Kerja</th><th>Status Magang</th><th>Nomor Sertifikat</th><th>Tanggal Terbit</th><th>Status</th><th>Aksi</th></tr></thead>
                 @endif
                 <tbody>
+                @php
+                    $pejabatTerakhir = $tabAktif === 'sertifikat'
+                        ? \App\Models\Sertifikat::where('status', 'terbit')->whereNotNull('nama_penandatangan')->latest('diterbitkan_at')->first()
+                        : null;
+                    $usulanNomor = sprintf('%03d/MAGANG/BPS-3579/%s',
+                        \App\Models\Sertifikat::where('status', 'terbit')->count() + 1, now()->year);
+                @endphp
                 @forelse($daftar as $pengajuan)
                     @php
                         $mahasiswa = $pengajuan->user;
@@ -164,27 +171,36 @@
                                         && $pengajuan->tanggal_selesai_aktual->gte($pengajuan->tanggal_mulai_aktual)
                                         && $pengajuan->tanggal_selesai_aktual->lte(today());
                                     $routeSertifikat = $sudahTerbit ? 'admin.sertifikat.perbarui' : 'admin.sertifikat.terbitkan';
-                                    $linkAman = \App\Support\Tautan::valid($sertifikat?->file_url);
+                                    $profilMhs = $mahasiswa?->mahasiswa;
+                                    $isianSertifikat = [
+                                        'nama_penerima' => $sertifikat?->nama_penerima ?: $nama,
+                                        'nim' => $sertifikat?->nim ?: ($profilMhs?->nim ?? ''),
+                                        'nama_kampus' => $sertifikat?->nama_kampus ?: ($profilMhs?->perguruan_tinggi ?? ''),
+                                        'program_studi' => $sertifikat?->program_studi ?: ($profilMhs?->program_studi ?? ''),
+                                        'nomor_sertifikat' => $sertifikat?->nomor_sertifikat ?: $usulanNomor,
+                                        'nama_instansi' => $sertifikat?->nama_instansi && $sertifikat->nama_instansi !== 'BPS Kota Batu' ? $sertifikat->nama_instansi : 'Badan Pusat Statistik Kota Batu',
+                                        'tanggal_mulai' => $sertifikat?->tanggal_mulai?->format('Y-m-d') ?: $pengajuan->tanggal_mulai_aktual?->format('Y-m-d'),
+                                        'tanggal_selesai' => $sertifikat?->tanggal_selesai?->format('Y-m-d') ?: $pengajuan->tanggal_selesai_aktual?->format('Y-m-d'),
+                                        'tanggal_terbit' => $sertifikat?->tanggal_terbit?->format('Y-m-d') ?: today()->format('Y-m-d'),
+                                        'jabatan_penandatangan' => $sertifikat?->jabatan_penandatangan ?: ($pejabatTerakhir?->jabatan_penandatangan ?? 'Kepala Badan Pusat Statistik Kota Batu'),
+                                        'nama_penandatangan' => $sertifikat?->nama_penandatangan ?: ($pejabatTerakhir?->nama_penandatangan ?? ''),
+                                        'nip_penandatangan' => $sertifikat?->nip_penandatangan ?: ($pejabatTerakhir?->nip_penandatangan ?? ''),
+                                    ];
                                 @endphp
                                 <div class="ps-buttons">
-                                    @if($sudahTerbit && $linkAman)
+                                    @if($sudahTerbit && $sertifikat->file_path)
+                                        <a class="ps-btn ps-btn-light" href="{{ route('admin.sertifikat.pdf', $pengajuan->id) }}" target="_blank" rel="noopener"><i class="bi bi-file-earmark-pdf"></i> Lihat PDF</a>
+                                    @elseif($sudahTerbit && \App\Support\Tautan::valid($sertifikat->file_url))
                                         <a class="ps-btn ps-btn-light" href="{{ $sertifikat->file_url }}" target="_blank" rel="noopener noreferrer"><i class="bi bi-box-arrow-up-right"></i> Buka Sertifikat</a>
                                     @endif
-                                    @if($bisaTerbit && \Illuminate\Support\Facades\Route::has($routeSertifikat))
+                                    @if($bisaTerbit)
                                         <button type="button" class="ps-btn ps-open-cert"
                                             data-action="{{ route($routeSertifikat, $pengajuan->id) }}"
-                                            data-id="{{ $pengajuan->id }}"
                                             data-nama="{{ $nama }}"
-                                            data-nomor="{{ $sertifikat?->nomor_sertifikat ?? '' }}"
-                                            data-tanggal="{{ $sertifikat?->tanggal_terbit?->format('Y-m-d') ?? today()->format('Y-m-d') }}"
-                                            data-min="{{ $pengajuan->tanggal_selesai_aktual->format('Y-m-d') }}"
-                                            data-url="{{ $sertifikat?->file_url ?? '' }}"
-                                            data-deskripsi="{{ $sertifikat?->deskripsi ?? '' }}"
-                                            data-terbit="{{ $sudahTerbit ? '1' : '0' }}">{{ $sudahTerbit ? 'Perbarui' : 'Terbitkan' }}</button>
-                                    @elseif(!$bisaTerbit)
-                                        <span class="ps-sub"><i class="bi bi-lock"></i> Magang belum selesai atau tanggal aktual belum valid</span>
+                                            data-terbit="{{ $sudahTerbit ? '1' : '0' }}"
+                                            data-isian="{{ json_encode($isianSertifikat) }}"><i class="bi bi-pencil-square"></i> {{ $sudahTerbit ? 'Edit Sertifikat' : 'Terbitkan' }}</button>
                                     @else
-                                        <span class="ps-sub">Route penerbitan belum dipasang</span>
+                                        <span class="ps-sub"><i class="bi bi-lock"></i> Magang belum selesai atau tanggal aktual belum valid</span>
                                     @endif
                                 </div>
                             </td>
@@ -197,9 +213,6 @@
             </table></div>
             @if($daftar->total() > 0)<div class="ps-footer"><span>Menampilkan {{ $daftar->firstItem() }}–{{ $daftar->lastItem() }} dari {{ $daftar->total() }} data</span>@if($daftar->hasPages())<div>{{ $daftar->links() }}</div>@endif</div>@endif
         </div>
-        @if($tabAktif === 'sertifikat')
-            <div class="ps-panel"><div class="ps-panel-head"><div><h2>Penerbitan Sertifikat BPS</h2><p>Siapkan PDF yang sudah disahkan (Google Drive, OneDrive, atau layanan lain), berikan akses kepada mahasiswa terkait, lalu pilih Terbitkan pada baris mahasiswa. SIMASTA hanya menyimpan informasi dan tautan dokumen.</p></div><span class="ps-badge ps-done">Berbasis Tautan</span></div></div>
-        @endif
     @endif
 </div>
 
@@ -247,87 +260,6 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 </script>
 @elseif($tabAktif === 'sertifikat')
-<div id="ps-cert-modal" class="ps-modal" role="dialog" aria-modal="true" aria-labelledby="ps-cert-title" aria-hidden="true">
-    <div class="ps-modal-card">
-        <div class="ps-modal-head">
-            <div><h3 id="ps-cert-title">Terbitkan Sertifikat</h3><p id="ps-cert-student"></p></div>
-            <button type="button" class="ps-close ps-cert-close" aria-label="Tutup modal">&times;</button>
-        </div>
-        <form id="ps-cert-form" method="POST">
-            @csrf
-            <input type="hidden" name="sertifikat_form_id" id="ps-cert-id">
-            <div class="ps-modal-body">
-                <div class="ps-info-item" style="margin-bottom:16px">Gunakan sertifikat PDF resmi yang sudah disahkan. Pastikan akses dokumen diberikan hanya kepada pihak yang berhak.</div>
-                <div class="ps-field"><label for="ps-cert-nomor">Nomor Sertifikat *</label><input class="ps-input" id="ps-cert-nomor" name="nomor_sertifikat" required maxlength="255"></div>
-                <div class="ps-field"><label for="ps-cert-tanggal">Tanggal Terbit *</label><input class="ps-input" id="ps-cert-tanggal" name="tanggal_terbit" type="date" required max="{{ today()->format('Y-m-d') }}"></div>
-                <div class="ps-field"><label for="ps-cert-url">Tautan Dokumen Sertifikat *</label><input class="ps-input" id="ps-cert-url" name="file_url" type="url" required maxlength="2000" placeholder="https://drive.google.com/file/d/.../view"><div class="ps-hint">Boleh dari layanan apa pun. Tidak ada unggahan file ke server SIMASTA.</div></div>
-                <div class="ps-field"><label for="ps-cert-deskripsi">Keterangan (opsional)</label><textarea class="ps-textarea" id="ps-cert-deskripsi" name="deskripsi" maxlength="2000"></textarea></div>
-                <div class="ps-modal-actions"><button type="button" class="ps-btn ps-btn-light ps-cert-close">Batal</button><button type="submit" class="ps-btn" id="ps-cert-submit">Terbitkan Sertifikat</button></div>
-            </div>
-        </form>
-    </div>
-</div>
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-    const modal = document.getElementById('ps-cert-modal');
-    const form = document.getElementById('ps-cert-form');
-    const field = id => document.getElementById('ps-cert-' + id);
-    const old = {{ \Illuminate\Support\Js::from([
-        'id' => old('sertifikat_form_id'),
-        'nomor' => old('nomor_sertifikat'),
-        'tanggal' => old('tanggal_terbit'),
-        'url' => old('file_url'),
-        'deskripsi' => old('deskripsi'),
-        'errors' => $errors->any(),
-    ]) }};
-    let previousFocus = null;
-    let previousOverflow = '';
-    function openModal(button, restore = false) {
-        previousFocus = button;
-        previousOverflow = document.body.style.overflow;
-        form.reset();
-        form.action = button.dataset.action;
-        field('id').value = button.dataset.id;
-        field('title').textContent = button.dataset.terbit === '1' ? 'Perbarui Sertifikat' : 'Terbitkan Sertifikat';
-        field('submit').textContent = field('title').textContent;
-        field('student').textContent = button.dataset.nama;
-        field('tanggal').min = button.dataset.min;
-        for (const key of ['nomor','tanggal','url','deskripsi']) {
-            field(key).value = restore ? (old[key] ?? '') : (button.dataset[key] ?? '');
-        }
-        modal.classList.add('open');
-        modal.setAttribute('aria-hidden','false');
-        document.body.style.overflow = 'hidden';
-        field('nomor').focus();
-    }
-    function closeModal() {
-        modal.classList.remove('open');
-        modal.setAttribute('aria-hidden','true');
-        document.body.style.overflow = previousOverflow;
-        if (previousFocus) previousFocus.focus();
-    }
-    const buttons = Array.from(document.querySelectorAll('.ps-open-cert'));
-    buttons.forEach(button => button.addEventListener('click', () => openModal(button)));
-    document.querySelectorAll('.ps-cert-close').forEach(button => button.addEventListener('click', closeModal));
-    modal.addEventListener('click', event => { if (event.target === modal) closeModal(); });
-    document.addEventListener('keydown', event => {
-        if (!modal.classList.contains('open')) return;
-        if (event.key === 'Escape') closeModal();
-        if (event.key === 'Tab') {
-            const items = Array.from(modal.querySelectorAll('button, input:not([type="hidden"]), textarea')).filter(el => !el.disabled);
-            const first = items[0], last = items[items.length-1];
-            if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
-            else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
-        }
-    });
-    form.addEventListener('submit', event => {
-        if (!confirm('Pastikan dokumen sudah disahkan dan mahasiswa memiliki izin akses. Lanjutkan?')) event.preventDefault();
-    });
-    if (old.errors && old.id) {
-        const target = buttons.find(button => button.dataset.id === String(old.id));
-        if (target) openModal(target, true);
-    }
-});
-</script>
+@include('admin.penilaian.partials.editor-sertifikat')
 @endif
 @endsection

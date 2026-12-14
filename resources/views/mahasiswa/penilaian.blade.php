@@ -512,6 +512,15 @@
         color: #b91c1c;
     }
 
+    .sim-penilaian .sp-cert-bar { display:flex; align-items:center; gap:16px; flex-wrap:wrap; padding:16px 18px; border:1px solid #dbe5f0; border-radius:14px; background:linear-gradient(120deg,#f8fbff,#f0fdf4); }
+    .sim-penilaian .sp-cert-bar-ikon { width:52px; height:52px; flex:none; display:grid; place-items:center; border-radius:12px; background:#fee2e2; color:#dc2626; font-size:24px; }
+    .sim-penilaian .sp-cert-bar-info { flex:1; min-width:220px; }
+    .sim-penilaian .sp-cert-bar-judul { display:flex; align-items:center; gap:10px; flex-wrap:wrap; color:#163f71; font-weight:700; font-size:15px; }
+    .sim-penilaian .sp-cert-bar-meta { display:flex; flex-wrap:wrap; gap:6px 16px; margin-top:6px; color:#64748b; font-size:12.5px; }
+    .sim-penilaian .sp-cert-bar-meta i { margin-right:5px; color:#94a3b8; }
+    .sim-penilaian .sp-cert-bar-aksi { display:flex; gap:8px; flex-wrap:wrap; }
+    .sim-penilaian .sp-btn-garis { background:#fff !important; color:#174a7c !important; border:1px solid #cbd5e1 !important; }
+
     .sim-penilaian .sp-certificate {
         text-align: center;
         padding: 35px 20px;
@@ -1034,63 +1043,67 @@
             </div>
 
             @if($sertifikatTerbit)
-                <div class="sp-certificate">
-                    <div class="sp-icon green">
-                        <svg viewBox="0 0 24 24">
-                            <circle cx="12" cy="8" r="5"/>
-                            <path d="m8 13-2 8 6-3 6 3-2-8"/>
-                        </svg>
-                    </div>
-
-                    <span class="sp-badge done">
-                        Sudah Terbit
-                    </span>
-
-                    <h3>Sertifikat Magang Telah Diterbitkan</h3>
-
-                    <p>
-                        Sertifikat atas nama
-                        <strong>{{ $sertifikat->nama_penerima }}</strong>
-                        telah diterbitkan oleh BPS Kota Batu.
-                    </p>
-
-                    <div class="sp-document-name">
-                        Nomor:
-                        {{ $sertifikat->nomor_sertifikat ?? '-' }}
-                    </div>
-
-                    <div class="sp-help">
-                        Tanggal terbit:
-                        {{ $sertifikat->tanggal_terbit?->format('d/m/Y') ?? '-' }}
-                    </div>
-
-                    <div class="sp-help">
-                        Instansi: {{ $sertifikat->nama_instansi ?? 'BPS Kota Batu' }}
-                    </div>
-
-                    @if($sertifikat->deskripsi)
-                        <div class="sp-note" style="text-align:left;max-width:470px;margin:12px auto">
-                            <strong>Keterangan Sertifikat</strong>
-                            <div class="sp-note-content">{{ $sertifikat->deskripsi }}</div>
+                @php
+                    $dariEditor = filled($sertifikat->nama_penandatangan);
+                    $adaPdf = filled($sertifikat->file_path);
+                    $isianCert = [
+                        'instansi' => $sertifikat->nama_instansi && $sertifikat->nama_instansi !== 'BPS Kota Batu' ? $sertifikat->nama_instansi : 'Badan Pusat Statistik Kota Batu',
+                        'nomor' => $sertifikat->nomor_sertifikat,
+                        'nama' => $sertifikat->nama_penerima,
+                        'nim' => $sertifikat->nim,
+                        'kampus' => collect([$sertifikat->nama_kampus, $sertifikat->program_studi])->filter()->implode(' / '),
+                        'mulai' => $sertifikat->tanggal_mulai?->translatedFormat('j F Y'),
+                        'selesai' => $sertifikat->tanggal_selesai?->translatedFormat('j F Y'),
+                        'terbit' => $sertifikat->tanggal_terbit?->translatedFormat('j F Y'),
+                        'jabatan' => $sertifikat->jabatan_penandatangan,
+                        'pejabat' => $sertifikat->nama_penandatangan,
+                        'nip' => $sertifikat->nip_penandatangan,
+                    ];
+                @endphp
+                <div class="sp-cert-bar">
+                    <div class="sp-cert-bar-ikon"><i class="bi bi-file-earmark-pdf-fill"></i></div>
+                    <div class="sp-cert-bar-info">
+                        <div class="sp-cert-bar-judul">
+                            Sertifikat Penyelesaian Magang
+                            <span class="sp-badge done">Sudah Terbit</span>
                         </div>
-                    @endif
-
-                    @if($linkSertifikatValid)
-                        <a class="sp-btn" style="margin-top:16px"
-                           href="{{ $sertifikat->file_url }}"
-                           target="_blank" rel="noopener noreferrer">
-                            Buka &amp; Unduh Sertifikat
-                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 5h6v6M19 5l-9 9M19 13v6H5V5h6"/></svg>
-                        </a>
-                        <div class="sp-help">
-                            Dokumen dibuka melalui Google Drive. Gunakan akun Google yang telah diberi akses oleh Admin BPS.
+                        <div class="sp-cert-bar-meta">
+                            <span><i class="bi bi-hash"></i>{{ $sertifikat->nomor_sertifikat ?? '-' }}</span>
+                            <span><i class="bi bi-calendar-check"></i>Terbit {{ $sertifikat->tanggal_terbit?->translatedFormat('j F Y') ?? '-' }}</span>
+                            <span><i class="bi bi-person"></i>{{ $sertifikat->nama_penerima }}</span>
                         </div>
-                    @else
-                        <div class="sp-help" role="status">
-                            Tautan sertifikat belum tersedia atau tidak valid. Hubungi Admin BPS untuk mendapatkan akses dokumen.
-                        </div>
-                    @endif
+                    </div>
+                    <div class="sp-cert-bar-aksi">
+                        @if($adaPdf)
+                            <a class="sp-btn sp-btn-garis" href="{{ route('mahasiswa.sertifikat.pdf') }}" target="_blank" rel="noopener"><i class="bi bi-eye"></i> Lihat</a>
+                            <a class="sp-btn" href="{{ route('mahasiswa.sertifikat.pdf', ['unduh' => 1]) }}"><i class="bi bi-download"></i> Unduh PDF</a>
+                        @elseif($dariEditor)
+                            <button type="button" class="sp-btn" id="sp-unduh-cert" data-file="Sertifikat Magang - {{ $sertifikat->nama_penerima }}.pdf"><i class="bi bi-download"></i> Unduh PDF</button>
+                        @elseif(\App\Support\Tautan::valid($sertifikat->file_url))
+                            <a class="sp-btn" href="{{ $sertifikat->file_url }}" target="_blank" rel="noopener noreferrer"><i class="bi bi-download"></i> Unduh Sertifikat</a>
+                        @endif
+                    </div>
                 </div>
+
+                @if($dariEditor && !$adaPdf)
+                    {{-- Sumber PDF bila berkas belum tersimpan; tidak ditampilkan. --}}
+                    <div aria-hidden="true" style="position:absolute;left:-10000px;top:0;width:1123px"><div class="bps-cert-frame"><x-sertifikat-bps id="sp-cert" :data="$isianCert" /></div></div>
+                @endif
+                @if($dariEditor && !$adaPdf)
+                    <script src="{{ asset('vendor/sertifikat/html2canvas.min.js') }}"></script>
+                    <script src="{{ asset('vendor/sertifikat/jspdf.umd.min.js') }}"></script>
+                @endif
+                @if($dariEditor)
+                    <script src="{{ asset('js/sertifikat-bps.js') }}?v=1"></script>
+                    <script>
+                        document.getElementById('sp-unduh-cert')?.addEventListener('click', async function () {
+                            this.disabled = true;
+                            try { await SertifikatBPS.unduhPdf(document.getElementById('sp-cert'), this.dataset.file); }
+                            catch (e) { alert('PDF belum bisa dibuat. Coba muat ulang halaman.'); }
+                            finally { this.disabled = false; }
+                        });
+                    </script>
+                @endif
             @else
                 <div class="sp-certificate">
                     <div class="sp-icon orange">

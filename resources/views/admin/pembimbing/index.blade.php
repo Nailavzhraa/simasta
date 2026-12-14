@@ -754,7 +754,7 @@
 
                         <th>Pembimbing</th>
 
-                        <th>NIP</th>
+                        <th>NIP / Nomor HP</th>
 
                         <th>Tim Kerja</th>
 
@@ -797,6 +797,10 @@
 
                                         </div>
 
+                                        @if($pb->jabatan)
+                                            <div style="font-size:11.5px;color:#64748b;margin:2px 0">{{ $pb->jabatan }}</div>
+                                        @endif
+
                                         <div class="{{ $pb->sedang_membimbing
                                             ? 'pb-active'
                                             : 'pb-inactive' }}">
@@ -819,6 +823,10 @@
                             <td class="pb-nip">
 
                                 {{ $pb->nip ?: '—' }}
+
+                                @if($pb->no_hp)
+                                    <div style="margin-top:3px;font-size:11.5px;color:#64748b"><i class="bi bi-telephone"></i> {{ $pb->no_hp }}</div>
+                                @endif
 
                             </td>
 
@@ -1093,6 +1101,12 @@
                     <div class="pb-profile-team">
 
                         NIP: {{ $pb->nip ?: '—' }}
+
+                    </div>
+
+                    <div class="pb-profile-team">
+
+                        Jabatan: {{ $pb->jabatan ?: '—' }} · HP: {{ $pb->no_hp ?: '—' }}
 
                     </div>
 

@@ -13,6 +13,8 @@ class Pembimbing extends Model
     protected $fillable = [
         'nama',
         'nip',
+        'no_hp',
+        'jabatan',
         'divisi_id',
         'tim_kerja_id',
     ];

@@ -439,6 +439,56 @@
 
                 </div>
 
+                {{-- JABATAN --}}
+
+                <div class="pf-field">
+
+                    <label for="jabatan" class="sa-label">
+                        Jabatan
+                        <span class="pf-optional">(Opsional)</span>
+                    </label>
+
+                    <input type="text"
+                           id="jabatan"
+                           name="jabatan"
+                           class="sa-input @error('jabatan') pf-invalid @enderror"
+                           maxlength="150"
+                           value="{{ old('jabatan', $pembimbing->jabatan ?? '') }}"
+                           placeholder="Contoh: Statistisi Ahli Muda">
+
+                    <p class="pf-hint">Jabatan fungsional pembimbing di BPS Kota Batu.</p>
+
+                    @error('jabatan')
+                        <div class="pf-error">{{ $message }}</div>
+                    @enderror
+
+                </div>
+
+                {{-- NOMOR HP --}}
+
+                <div class="pf-field">
+
+                    <label for="no_hp" class="sa-label">
+                        Nomor HP
+                        <span class="pf-optional">(Opsional)</span>
+                    </label>
+
+                    <input type="text"
+                           id="no_hp"
+                           name="no_hp"
+                           class="sa-input @error('no_hp') pf-invalid @enderror"
+                           maxlength="20" inputmode="tel"
+                           value="{{ old('no_hp', $pembimbing->no_hp ?? '') }}"
+                           placeholder="Contoh: 081234567890">
+
+                    <p class="pf-hint">Nomor yang bisa dihubungi mahasiswa bimbingan.</p>
+
+                    @error('no_hp')
+                        <div class="pf-error">{{ $message }}</div>
+                    @enderror
+
+                </div>
+
                 {{-- TIM KERJA --}}
 
                 <div class="pf-field">

@@ -382,6 +382,13 @@ class PembimbingController extends Controller
             ]);
         }
 
+        foreach (['no_hp', 'jabatan'] as $kolom) {
+            if (is_string($request->input($kolom))) {
+                $nilai = trim($request->input($kolom));
+                $request->merge([$kolom => $nilai !== '' ? $nilai : null]);
+            }
+        }
+
         $uniqueNip = Rule::unique(
             'pembimbings',
             'nip'
@@ -406,6 +413,19 @@ class PembimbingController extends Controller
                 $uniqueNip,
             ],
 
+            'no_hp' => [
+                'nullable',
+                'string',
+                'max:20',
+                'regex:/^\+?[0-9 \-]{8,20}$/',
+            ],
+
+            'jabatan' => [
+                'nullable',
+                'string',
+                'max:150',
+            ],
+
             'tim_kerja_id' => [
                 'nullable',
                 'integer',
@@ -413,6 +433,16 @@ class PembimbingController extends Controller
             ],
 
         ], [
+
+            'no_hp.max' =>
+                'Nomor HP maksimal 20 karakter.',
+
+            'no_hp.regex' =>
+                'Nomor HP hanya boleh berisi angka, contoh: 081234567890.',
+
+            'jabatan.max' =>
+                'Jabatan maksimal 150 karakter.',
+
 
             'nama.required' =>
                 'Nama pembimbing wajib diisi.',

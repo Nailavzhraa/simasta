@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Mahasiswa;
 
+use App\Support\Notif;
 use App\Http\Controllers\Controller;
 use App\Support\Tautan;
 use App\Models\Pengajuan;
@@ -109,6 +110,14 @@ class PenilaianController extends Controller
                 throw new \RuntimeException('Record penilaian gagal disimpan.');
             }
         });
+
+        Notif::admin(
+            'Dokumen Penilaian Masuk',
+            (auth()->user()->mahasiswa?->nama ?: auth()->user()->name) . ' mengirim form penilaian dari kampus. Silakan isi dan kirim hasil penilaian.',
+            Notif::rute('admin.penilaian.index', ['tab' => 'penilaian']),
+            'info',
+            ['pengajuan_id' => $pengajuan->id, 'tujuan' => 'penilaian']
+        );
 
         return redirect()->route('mahasiswa.penilaian')->with(
             'success',

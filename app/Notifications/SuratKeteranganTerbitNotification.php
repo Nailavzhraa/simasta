@@ -24,13 +24,15 @@ class SuratKeteranganTerbitNotification extends Notification
         return [
             'type' => 'success',
             'jenis' => 'surat_keterangan_terbit',
-            'title' => 'Surat Keterangan Selesai Magang Terbit',
+            'title' => ($nama = $this->surat->jenis_surat === 'loa'
+                ? 'Surat Penerimaan Magang (LoA)'
+                : 'Surat Keterangan Selesai Magang') . ' Terbit',
             'message' =>
-                'Surat Keterangan Selesai Magang dari BPS Kota Batu sudah diterbitkan. Silakan buka menu Surat Keterangan untuk melihat dokumen.',
+                $nama . ' dari BPS Kota Batu sudah diterbitkan. Silakan buka menu Surat Keterangan untuk melihat dokumen.',
             'surat_id' => $this->surat->id,
             'pengajuan_id' => $this->surat->pengajuan_id,
             'status' => 'terbit',
-            'url' => route('mahasiswa.surat'),
+            'url' => route('mahasiswa.surat', [], false),
         ];
     }
 }

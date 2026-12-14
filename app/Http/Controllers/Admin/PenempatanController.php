@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Support\Notif;
 use App\Http\Controllers\Controller;
 use App\Models\Pembimbing;
 use App\Models\Pengajuan;
@@ -348,6 +349,17 @@ class PenempatanController extends Controller
 
         }, 3);
 
+        $pengajuan->refresh()->loadMissing(['timKerja', 'pembimbingRef']);
+        Notif::mahasiswa(
+            $pengajuan->user_id,
+            'Penempatan Magang Ditetapkan',
+            'Kamu ditempatkan di Tim Kerja ' . ($pengajuan->timKerja?->nama ?: '-')
+                . ' dengan pembimbing lapangan ' . ($pengajuan->pembimbingRef?->nama ?: '-')
+                . '. Jobdesk dapat dilihat di menu Profil > Posisi Magang.',
+            Notif::rute('mahasiswa.profil'),
+            'info'
+        );
+
         return back()->with(
             'success',
             'Penempatan mahasiswa berhasil disimpan.'
@@ -460,6 +472,14 @@ class PenempatanController extends Controller
 
         }, 3);
 
+        Notif::mahasiswa(
+            $pengajuan->user_id,
+            'Magang Dimulai',
+            'Pelaksanaan magangmu sudah dimulai. Jangan lupa absen di aplikasi Presensi dan isi logbook setiap hari kerja.',
+            Notif::rute('mahasiswa.logbook'),
+            'success'
+        );
+
         return back()->with(
             'success',
             'Pelaksanaan magang berhasil dimulai.'
@@ -545,6 +565,14 @@ class PenempatanController extends Controller
             ]);
 
         }, 3);
+
+        Notif::mahasiswa(
+            $pengajuan->user_id,
+            'Magang Selesai',
+            'Masa magangmu di BPS Kota Batu telah ditandai selesai. Silakan kirim laporan akhir dan dokumen penilaian kampus.',
+            Notif::rute('mahasiswa.penilaian'),
+            'success'
+        );
 
         return back()->with(
             'success',

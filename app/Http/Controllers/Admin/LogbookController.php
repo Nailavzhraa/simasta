@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Support\Notif;
 use App\Http\Controllers\Controller;
 use App\Models\Divisi;
 use App\Models\Logbook;
@@ -347,6 +348,13 @@ class LogbookController extends Controller
     public function setujui(Logbook $logbook)
     {
         $this->ubahStatus($logbook, Logbook::DISETUJUI, null);
+        Notif::mahasiswa(
+            $logbook->user_id,
+            'Logbook Diterima',
+            'Logbook ' . $logbook->rentang_label . ' telah diterima oleh Admin.',
+            Notif::rute('mahasiswa.logbook'),
+            'success'
+        );
 
         return back()->with('success', 'Logbook ' . $logbook->rentang_label . ' diterima.');
     }
@@ -365,6 +373,14 @@ class LogbookController extends Controller
         ]);
 
         $this->ubahStatus($logbook, Logbook::DITOLAK, trim($data['catatan_admin']));
+        Notif::mahasiswa(
+            $logbook->user_id,
+            'Logbook Ditolak',
+            'Logbook ' . $logbook->rentang_label . ' ditolak. Alasan: ' . trim($data['catatan_admin'])
+                . ' Silakan isi ulang tanggal tersebut.',
+            Notif::rute('mahasiswa.logbook'),
+            'danger'
+        );
 
         return back()->with('success', 'Logbook ' . $logbook->rentang_label . ' ditolak. Mahasiswa dapat mengisi ulang tanggal tersebut.');
     }

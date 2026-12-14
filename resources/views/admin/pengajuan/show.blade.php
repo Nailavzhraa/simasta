@@ -632,36 +632,15 @@
                              style="margin-top:18px">
 
                             Dokumen harus lengkap sebelum
-                            diverifikasi atau diterima.
+                            pengajuan diterima.
 
                         </div>
 
                     @endif
 
-                    @if($pengajuan->status === 'diproses')
+                    {{-- TERIMA PENGAJUAN: langsung dari status menunggu maupun diverifikasi --}}
 
-                        <form method="POST"
-                              action="{{ route('admin.pengajuan.verifikasi', $pengajuan) }}"
-                              style="margin-top:20px">
-
-                            @csrf
-
-                            <button type="submit"
-                                    class="sa-btn sa-btn-success"
-                                    @disabled(!$lengkap)>
-
-                                <i class="bi bi-check2-circle"></i>
-                                Verifikasi Berkas
-
-                            </button>
-
-                        </form>
-
-                    @endif
-
-                    {{-- TERIMA PENGAJUAN: hanya setelah berkas diverifikasi (satu tombol per tahap) --}}
-
-                    @if($pengajuan->status === 'diverifikasi')
+                    @if(in_array($pengajuan->status, ['diproses', 'diverifikasi'], true))
 
                     <form method="POST"
                           action="{{ route('admin.pengajuan.terima', $pengajuan) }}"

@@ -19,7 +19,6 @@ class PengajuanController extends Controller
     private const STATUS_LABELS = [
         'diproses' => 'Menunggu Verifikasi',
         'diverifikasi' => 'Diverifikasi',
-        'perlu_revisi' => 'Perlu Revisi',
         'diterima' => 'Diterima',
         'ditolak' => 'Ditolak',
     ];
@@ -57,7 +56,7 @@ class PengajuanController extends Controller
     {
         $filter = $request->validate([
             'q' => 'nullable|string|max:150',
-            'status' => 'nullable|in:diproses,diverifikasi,perlu_revisi,diterima,ditolak',
+            'status' => 'nullable|in:diproses,diverifikasi,diterima,ditolak',
         ]);
 
         $query = Pengajuan::query()
@@ -109,7 +108,6 @@ class PengajuanController extends Controller
             'semua' => (int) $jumlahStatus->sum(),
             'diproses' => (int) $jumlahStatus->get('diproses', 0),
             'diverifikasi' => (int) $jumlahStatus->get('diverifikasi', 0),
-            'perlu_revisi' => (int) $jumlahStatus->get('perlu_revisi', 0),
             'diterima' => (int) $jumlahStatus->get('diterima', 0),
             'ditolak' => (int) $jumlahStatus->get('ditolak', 0),
         ];
@@ -484,17 +482,9 @@ class PengajuanController extends Controller
                 ->lockForUpdate()
                 ->findOrFail($pengajuan->id);
 
-            // Alur satu arah: diproses -> diverifikasi -> diterima.
-            if ($p->status === 'diproses') {
-
-                throw ValidationException::withMessages([
-                    'status' => 'Verifikasi berkas terlebih dahulu '
-                        . 'sebelum menerima pengajuan.',
-                ]);
-
-            }
-
-            if ($p->status !== 'diverifikasi') {
+            // Admin dapat langsung menerima pengajuan yang menunggu
+            // (diproses) maupun yang sudah diverifikasi sebelumnya.
+            if (!in_array($p->status, ['diproses', 'diverifikasi'], true)) {
 
                 throw ValidationException::withMessages([
                     'status' => 'Pengajuan sudah diputuskan '

@@ -354,7 +354,8 @@
                 Semua ({{ $hitung['semua'] }})
             </a>
 
-            @foreach($statusLabels as $status => $label)
+            {{-- Tab "Diverifikasi" tidak ditampilkan; tetap bisa dipilih lewat dropdown status. --}}
+            @foreach(\Illuminate\Support\Arr::except($statusLabels, ['diverifikasi']) as $status => $label)
                 <a href="{{ route('admin.pengajuan.index', array_filter([
                     'q' => request('q'),
                     'status' => $status
@@ -837,42 +838,16 @@
 
                     @if($bisaDiproses)
 
-                        @if($p->status === 'diproses')
+                        {{-- Keputusan langsung: Terima atau Tolak. --}}
+                        <button type="button"
+                                class="sa-btn sa-btn-primary"
+                                data-pg-open="pg-terima-{{ $p->id }}"
+                                @disabled(!$lengkap)>
 
-                            <form method="POST"
-                                  action="{{ route('admin.pengajuan.verifikasi', $p) }}">
+                            <i class="bi bi-check-lg"></i>
+                            Terima
 
-                                @csrf
-
-                                <input type="hidden"
-                                       name="_pg_modal"
-                                       value="pg-dok-{{ $p->id }}">
-
-                                <button type="submit"
-                                        class="sa-btn sa-btn-success"
-                                        @disabled(!$lengkap)>
-
-                                    <i class="bi bi-check2-circle"></i>
-                                    Verifikasi Berkas
-
-                                </button>
-
-                            </form>
-
-                        @else
-
-                            {{-- Satu tombol persetujuan per tahap: verifikasi dulu, baru terima. --}}
-                            <button type="button"
-                                    class="sa-btn sa-btn-primary"
-                                    data-pg-open="pg-terima-{{ $p->id }}"
-                                    @disabled(!$lengkap)>
-
-                                <i class="bi bi-check-lg"></i>
-                                Terima
-
-                            </button>
-
-                        @endif
+                        </button>
 
                         <button type="button"
                                 class="sa-btn sa-btn-danger"

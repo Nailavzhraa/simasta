@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Support\Notif;
 use App\Http\Controllers\Controller;
 use App\Support\Tautan;
 use App\Models\Pengajuan;
@@ -201,6 +202,14 @@ class PenilaianController extends Controller
                 throw new \RuntimeException('Hasil penilaian gagal disimpan.');
             }
         });
+
+        Notif::mahasiswa(
+            $pengajuan->user_id,
+            'Hasil Penilaian Tersedia',
+            'Hasil penilaian magangmu dari BPS Kota Batu sudah tersedia. Silakan buka menu Penilaian & Sertifikat.',
+            Notif::rute('mahasiswa.penilaian'),
+            'success'
+        );
 
         return redirect()->route('admin.penilaian.index', ['tab' => 'penilaian'])
             ->with('success', 'Hasil penilaian berhasil disimpan dan tersedia pada akun mahasiswa.');

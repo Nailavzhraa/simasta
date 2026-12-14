@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Mahasiswa;
 
+use App\Support\Notif;
 use App\Http\Controllers\Controller;
 use App\Models\LaporanMagang;
 use App\Models\Pengajuan;
@@ -185,6 +186,14 @@ class LaporanController extends Controller
         if ($pathLama && $pathLama !== $pathBaru) {
             Storage::disk('local')->delete($pathLama);
         }
+
+        Notif::admin(
+            'Laporan Magang Masuk',
+            (auth()->user()->mahasiswa?->nama ?: auth()->user()->name) . ' mengirim laporan magang dan menunggu peninjauan.',
+            Notif::rute('admin.laporan.index'),
+            'info',
+            ['pengajuan_id' => $pengajuan->id, 'tujuan' => 'laporan']
+        );
 
         return redirect()
             ->route('mahasiswa.laporan')

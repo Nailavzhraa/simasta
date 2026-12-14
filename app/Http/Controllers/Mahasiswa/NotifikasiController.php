@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Mahasiswa;
 
+use App\Support\Notif;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -23,8 +24,11 @@ class NotifikasiController extends Controller
 
         $notifikasi->markAsRead();
 
-        // Tujuan dibuat tetap agar tidak bisa
-        // diarahkan ke URL asing dari data notifikasi.
+        // Hanya alamat di situs ini yang diikuti, bukan URL asing.
+        if ($tujuan = Notif::tujuanAman(data_get($notifikasi->data, 'url'), $request->getHost())) {
+            return redirect($tujuan);
+        }
+
         return redirect()->route('mahasiswa.dokumen');
     }
 

@@ -30,13 +30,6 @@
             'green'
         ],
         [
-            'Belum Mulai',
-            'belum_mulai',
-            'belum_mulai',
-            'calendar',
-            'orange'
-        ],
-        [
             'Aktif Magang',
             'berlangsung',
             'berlangsung',
@@ -57,21 +50,12 @@
             'x-circle',
             'red'
         ],
-        [
-            'Belum Mengajukan',
-            'belum',
-            'belum',
-            'person',
-            'purple'
-        ],
     ];
 
     $tabs = [
         'semua' => 'Semua',
-        'belum' => 'Belum Mengajukan',
         'pengajuan' => 'Pengajuan',
         'diterima' => 'Diterima',
-        'belum_mulai' => 'Belum Mulai',
         'berlangsung' => 'Aktif Magang',
         'selesai' => 'Selesai',
         'ditolak' => 'Ditolak',
@@ -90,6 +74,13 @@
 
     .dm-filter {
         margin-bottom: 20px;
+    }
+
+    /* 6 kartu statistik: 3 per baris supaya rapi (2 baris penuh) */
+    @media (min-width: 1201px) {
+        .dm-stats-6 {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
     }
 
     .dm-search {
@@ -433,7 +424,7 @@
          CARD STATISTIK
     ================================================= --}}
 
-    <div class="sa-stats">
+    <div class="sa-stats dm-stats-6">
 
         @foreach($cards as [
             $label,

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Support\Notif;
 use App\Http\Controllers\Controller;
 use App\Support\Tautan;
 use App\Models\Pengajuan;
@@ -223,6 +224,14 @@ class SertifikatController extends Controller
             $sertifikat->save();
 
         });
+
+        Notif::mahasiswa(
+            $pengajuan->user_id,
+            'Sertifikat Magang Terbit',
+            'Selamat! Sertifikat magangmu dari BPS Kota Batu sudah terbit. Silakan buka menu Penilaian & Sertifikat.',
+            Notif::rute('mahasiswa.penilaian'),
+            'success'
+        );
 
         return redirect()
             ->route('admin.penilaian.index', [

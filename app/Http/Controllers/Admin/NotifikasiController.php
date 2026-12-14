@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Support\Notif;
 use App\Http\Controllers\Controller;
 use App\Models\Pengajuan;
 use Illuminate\Http\RedirectResponse;
@@ -22,7 +23,11 @@ class NotifikasiController extends Controller
 
         $notif->markAsRead();
 
-        // Tujuan dibangun dari ID pengajuan, bukan URL bebas dari JSON.
+        // Hanya alamat di situs ini yang diikuti; selain itu pakai ID pengajuan.
+        if ($tujuan = Notif::tujuanAman(data_get($notif->data, 'url'), $request->getHost())) {
+            return redirect($tujuan);
+        }
+
         $pengajuanId = data_get($notif->data, 'pengajuan_id');
         if (is_numeric($pengajuanId)) {
             $pengajuan = Pengajuan::query()->find((int) $pengajuanId);

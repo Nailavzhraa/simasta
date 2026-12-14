@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Support\Notif;
 use App\Http\Controllers\Controller;
 use App\Models\LaporanMagang;
 use App\Models\Logbook;
@@ -264,6 +265,13 @@ class LaporanController extends Controller
             'disetujui' =>
                 'Laporan mahasiswa berhasil disetujui.',
         };
+
+        [$judulNotif, $pesanNotif, $jenisNotif] = match ($data['status']) {
+            'ditinjau' => ['Laporan Sedang Ditinjau', 'Laporan magangmu sedang ditinjau oleh Admin BPS Kota Batu.', 'info'],
+            'revisi' => ['Laporan Perlu Revisi', 'Laporan magangmu perlu direvisi. Catatan Admin: ' . ($data['catatan_admin'] ?? '-'), 'warning'],
+            'disetujui' => ['Laporan Disetujui', 'Laporan magangmu telah disetujui oleh Admin BPS Kota Batu.', 'success'],
+        };
+        Notif::mahasiswa($laporan->user_id ?? $laporan->pengajuan?->user_id, $judulNotif, $pesanNotif, Notif::rute('mahasiswa.laporan'), $jenisNotif);
 
         return redirect()
             ->route('admin.laporan.show', $laporan->id)

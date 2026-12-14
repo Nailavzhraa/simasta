@@ -3452,17 +3452,17 @@
         ],
 
         [
-            'label' => 'Verifikasi Magang',
-            'route' => 'admin.pengajuan.index',
-            'active' => 'admin.pengajuan.*',
-            'icon' => 'bi-inbox',
-        ],
-
-        [
             'label' => 'Data Mahasiswa',
             'route' => 'admin.mahasiswa.index',
             'active' => 'admin.mahasiswa.*',
             'icon' => 'bi-people',
+        ],
+
+        [
+            'label' => 'Verifikasi Magang',
+            'route' => 'admin.pengajuan.index',
+            'active' => 'admin.pengajuan.*',
+            'icon' => 'bi-inbox',
         ],
 
     ];

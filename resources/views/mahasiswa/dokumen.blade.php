@@ -74,6 +74,10 @@
     .pmw-field input:focus,.pmw-field select:focus,.pmw-field textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(29,95,168,.1)}
     .pmw-field input[readonly]{background:#f3f6fa;color:#5d748b}
     .pmw-help{font-size:11px;color:#8191a3;line-height:1.55;margin:7px 0 0}
+    .pmw-field.is-invalid input,.pmw-field.is-invalid select,.pmw-field.is-invalid textarea{border-color:#dc2626;background:#fffafa}
+    .pmw-field.is-invalid input:focus,.pmw-field.is-invalid select:focus,.pmw-field.is-invalid textarea:focus{box-shadow:0 0 0 3px rgba(220,38,38,.12)}
+    .pmw-invalid{display:flex;align-items:flex-start;gap:6px;margin:7px 0 0;font-size:11.5px;font-weight:600;color:#b91c1c;line-height:1.45}
+    .pmw-invalid i{font-size:12px;margin-top:1px}
     .pmw-period-result{padding:18px 20px;background:linear-gradient(110deg,#f0f7ff,#f0fbf5);border:1px solid #d7e9ef;border-radius:12px;grid-column:1/-1}
     .pmw-period-result small{display:block;font-size:11px;color:#67839c;margin-bottom:7px}
     .pmw-period-result strong{font-size:22px;color:#145487}
@@ -148,7 +152,7 @@
                     <span class="pmw-pill" id="stepBadge">Tahap 1 dari 5</span>
                 </div>
                 <nav class="pmw-steps" aria-label="Tahapan pengisian">
-                    @foreach(['Data Mahasiswa', 'Informasi Akademik', 'Periode Magang', 'Dokumen Persyaratan', 'Tujuan & Keterangan'] as $i => $label)
+                    @foreach(['Data Mahasiswa', 'Informasi Akademik', 'Periode Magang', 'Dokumen Persyaratan', 'Tujuan Magang'] as $i => $label)
                         <button type="button" class="pmw-step {{ $i === 0 ? 'is-current' : '' }}" data-step-nav="{{ $i + 1 }}" aria-label="Tahap {{ $i + 1 }}: {{ $label }}">
                             <div class="pmw-step-line"></div>
                             <div class="pmw-step-dot">{{ $i + 1 }}</div>
@@ -201,10 +205,9 @@
                 </section>
 
                 <section class="pmw-panel" data-panel="5" hidden>
-                    <div class="pmw-panel-title"><div class="pmw-panel-icon"><i class="bi bi-pencil-square"></i></div><div><h3>Tujuan & Keterangan</h3><p>Langkah terakhir sebelum pengajuan dikirim ke Admin.</p></div></div>
+                    <div class="pmw-panel-title"><div class="pmw-panel-icon"><i class="bi bi-pencil-square"></i></div><div><h3>Tujuan Magang</h3><p>Langkah terakhir sebelum pengajuan dikirim ke Admin.</p></div></div>
                     <div class="pmw-grid">
                         <div class="pmw-field pmw-full"><label for="tujuan_magang">Tujuan magang <span class="pmw-req">*</span></label><textarea id="tujuan_magang" name="tujuan_magang" minlength="10" maxlength="3000" required placeholder="Jelaskan tujuan, motivasi, atau kompetensi yang ingin dikembangkan...">{{ $prefill('tujuan_magang') }}</textarea><p class="pmw-help">Minimal 10 karakter, maksimal 3.000 karakter.</p></div>
-                        <div class="pmw-field pmw-full"><label for="keterangan_tambahan">Keterangan tambahan (opsional)</label><textarea id="keterangan_tambahan" name="keterangan_tambahan" maxlength="3000" placeholder="Informasi yang perlu diketahui Admin...">{{ $prefill('keterangan_tambahan') }}</textarea></div>
                         <div class="pmw-field pmw-full"><div class="pmw-review" id="reviewPengajuan"><strong>Ringkasan pengajuan</strong><p>Lengkapi data untuk melihat ringkasan sebelum dikirim.</p></div></div>
                     </div>
                 </section>
@@ -258,20 +261,62 @@
 
     function activePanel(n) { return panels[n - 1]; }
     function fieldStep(el) { return Number(el.closest('[data-panel]')?.dataset.panel || 1); }
-    function validateStep(step, announce = true) {
-        const inputs = [...activePanel(step).querySelectorAll('input[name],select[name],textarea[name]')];
-        for (const input of inputs) {
-            if (!input.checkValidity()) {
-                if (announce) { setStep(step); input.reportValidity(); input.focus(); }
-                return false;
-            }
-            if (input.type === 'url' && input.value.trim() && !isGoogleDocLink(input.value)) {
-                if (announce) { setStep(step); input.setCustomValidity('Masukkan tautan yang valid (diawali http:// atau https://).'); input.reportValidity(); input.setCustomValidity(''); input.focus(); }
-                return false;
-            }
-        }
-        return true;
+    // Pesan validasi tampil di bawah kolom (bahasa Indonesia), bukan balon bawaan browser.
+    function labelOf(input) {
+        const label = form.querySelector('label[for="' + input.id + '"]');
+        if (label) return label.childNodes[0].textContent.trim();
+        const judulDok = input.closest('.pmw-doc-main')?.querySelector('strong');
+        return judulDok ? 'Tautan ' + judulDok.childNodes[0].textContent.trim() : 'Kolom ini';
     }
+    function pesanError(input) {
+        const v = input.validity, nama = labelOf(input);
+        if (v.valueMissing) return input.tagName === 'SELECT' ? 'Silakan pilih ' + nama.toLowerCase() + '.' : nama + ' wajib diisi.';
+        if (v.typeMismatch && input.type === 'email') return 'Format email belum benar, contoh: nama@email.com.';
+        if (v.typeMismatch && input.type === 'url') return 'Masukkan tautan yang valid (diawali http:// atau https://).';
+        if (v.tooShort) return nama + ' minimal ' + input.minLength + ' karakter.';
+        if (v.tooLong) return nama + ' maksimal ' + input.maxLength + ' karakter.';
+        if (v.rangeUnderflow) return nama + ' minimal ' + input.min + '.';
+        if (v.rangeOverflow) return nama + ' maksimal ' + input.max + '.';
+        if (v.patternMismatch && input.id === 'tahun_angkatan') return 'Tahun angkatan harus 4 angka, contoh: 2023.';
+        if (v.patternMismatch || v.badInput) return 'Format ' + nama.toLowerCase() + ' belum sesuai.';
+        if (input.type === 'url' && input.value.trim() && !isGoogleDocLink(input.value)) return 'Masukkan tautan yang valid (diawali http:// atau https://).';
+        return '';
+    }
+    function tandai(input, pesan) {
+        const field = input.closest('.pmw-field');
+        if (!field) return;
+        let box = field.querySelector('.pmw-invalid');
+        field.classList.toggle('is-invalid', !!pesan);
+        input.setAttribute('aria-invalid', pesan ? 'true' : 'false');
+        if (!pesan) { box?.remove(); return; }
+        if (!box) {
+            box = document.createElement('p');
+            box.className = 'pmw-invalid';
+            box.setAttribute('role', 'alert');
+            input.insertAdjacentElement('afterend', box);
+        }
+        box.innerHTML = '<i class="bi bi-exclamation-circle-fill"></i><span></span>';
+        box.querySelector('span').textContent = pesan;
+    }
+    function validateStep(step, announce = true) {
+        const inputs = [...activePanel(step).querySelectorAll('input[name],select[name],textarea[name]')]
+            .filter(input => input.type !== 'hidden');
+        let pertama = null;
+        for (const input of inputs) {
+            const pesan = pesanError(input);
+            if (announce) tandai(input, pesan);
+            if (pesan && !pertama) pertama = input;
+        }
+        if (pertama && announce) {
+            setStep(step);
+            pertama.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            pertama.focus({ preventScroll: true });
+        }
+        return !pertama;
+    }
+    // Pesan hilang begitu kolom diperbaiki.
+    form.addEventListener('input', e => { if (e.target.closest('.pmw-field.is-invalid')) tandai(e.target, pesanError(e.target)); });
+    form.addEventListener('change', e => { if (e.target.closest('.pmw-field.is-invalid')) tandai(e.target, pesanError(e.target)); });
     function isGoogleDocLink(value) {
         try { const u = new URL(value); return ['https:', 'http:'].includes(u.protocol) && Boolean(u.hostname); }
         catch (_) { return false; }

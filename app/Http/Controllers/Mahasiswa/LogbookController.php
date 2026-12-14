@@ -124,6 +124,25 @@ class LogbookController extends Controller
     }
 
     /**
+     * Laporan logbook: ?format=docx mengunduh berkas Word; selain itu data JSON
+     * yang dipakai halaman logbook untuk membuat PDF di browser.
+     */
+    public function laporan(Request $request)
+    {
+        $user = auth()->user();
+        $pengajuan = $user->pengajuanDiterima() ?? abort(404);
+        $data = \App\Support\LaporanLogbook::data($user, $pengajuan);
+
+        if ($request->query('format') === 'docx') {
+            return response()->download(\App\Support\LaporanLogbook::docx($data), $data['nama_file'] . '.docx', [
+                'Content-Type' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+            ])->deleteFileAfterSend();
+        }
+
+        return response()->json($data);
+    }
+
+    /**
      * Simpan aktivitas dari popup kalender (satu hari atau rentang beberapa hari).
      */
     public function store(Request $request)

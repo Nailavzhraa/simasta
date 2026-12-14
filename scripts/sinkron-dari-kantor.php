@@ -7,6 +7,9 @@
  * sama persis (password juga sama karena hash ikut tersalin). Data kantor TIDAK diubah:
  * di server hanya dijalankan SELECT.
  *
+ * Data aplikasi Presensi (absensi, izin, dll.) ikut disalin ke database MySQL lokal `presensi`,
+ * tanpa hash password akun Presensi.
+ *
  * Sebelum mengganti, database lokal di-backup ke storage/app/backup-lokal/.
  * Tabel internal (sesi, cache, antrean, token reset, OTP, migrations) tidak disalin.
  *
@@ -155,6 +158,81 @@ try {
 // Sesi lama di laptop tidak berlaku lagi (id akun bisa berbeda).
 if (Schema::hasTable('sessions')) {
     DB::table('sessions')->truncate();
+}
+
+// 5. Data aplikasi Presensi (schema presensi) -> database MySQL lokal `presensi`.
+//    SIMASTA membaca absensi, izin, dan users dari sini untuk kalender & monitoring logbook.
+//    Hash password akun Presensi sengaja tidak disalin.
+$schemaPresensi = (string) config('services.presensi.db_schema', 'presensi');
+if (!preg_match('/^[a-z_][a-z0-9_]*$/', $schemaPresensi)) {
+    throw new RuntimeException('Nama schema presensi tidak valid.');
+}
+$tabelPresensi = ['users', 'profiles', 'absensi', 'izin', 'hari_libur', 'absen_susulan', 'pembatalan_pulang'];
+$kolomRahasia = ['users' => ['password_hash']];
+
+echo "Mengambil data Presensi dari kantor...\n";
+$daftar = "'" . implode("','", $tabelPresensi) . "'";
+$strukturMentah = $psql("SELECT table_name, column_name, data_type, is_nullable FROM information_schema.columns "
+    . "WHERE table_schema='{$schemaPresensi}' AND table_name IN ({$daftar}) ORDER BY table_name, ordinal_position;");
+$struktur = [];
+foreach (explode("\n", $strukturMentah) as $baris) {
+    $bagian = explode("\t", $baris);
+    if (count($bagian) === 4 && !in_array($bagian[1], $kolomRahasia[$bagian[0]] ?? [], true)) {
+        $struktur[$bagian[0]][] = ['nama' => $bagian[1], 'tipe' => $bagian[2], 'null' => $bagian[3] === 'YES'];
+    }
+}
+$tabelPresensi = array_values(array_filter($tabelPresensi, fn ($t) => isset($struktur[$t])));
+
+$sqlPresensi = '';
+foreach ($tabelPresensi as $t) {
+    $sqlPresensi .= "SELECT '{$t}', coalesce((SELECT jsonb_agg(x) FROM {$schemaPresensi}.\"{$t}\" x), '[]'::jsonb)::text;\n";
+}
+$dataPresensi = [];
+foreach (explode("\n", $psql($sqlPresensi)) as $baris) {
+    if (str_contains($baris, "\t")) {
+        [$nama, $json] = explode("\t", $baris, 2);
+        $dataPresensi[$nama] = json_decode($json, true, 512, JSON_THROW_ON_ERROR);
+    }
+}
+if (count($dataPresensi) !== count($tabelPresensi)) {
+    throw new RuntimeException('Data Presensi kantor tidak lengkap; data Presensi lokal tidak diubah.');
+}
+
+// Waktu bertimezone disimpan apa adanya (mis. 2026-12-08T00:21:00+00:00) agar jam tetap benar saat dibaca.
+$tipeMysql = fn (string $pg) => match ($pg) {
+    'uuid' => 'CHAR(36)',
+    'date' => 'DATE',
+    'time without time zone' => 'TIME',
+    'timestamp with time zone', 'timestamp without time zone' => 'VARCHAR(40)',
+    'double precision', 'real', 'numeric' => 'DOUBLE',
+    'boolean' => 'TINYINT(1)',
+    'bigint', 'integer', 'smallint' => 'BIGINT',
+    default => 'TEXT',
+};
+$nilaiPresensi = fn ($v) => is_bool($v) ? (int) $v : (is_array($v) ? json_encode($v, JSON_UNESCAPED_UNICODE) : $v);
+
+DB::statement("CREATE DATABASE IF NOT EXISTS `{$schemaPresensi}` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
+foreach ($tabelPresensi as $t) {
+    $kolom = array_map(function ($k) use ($tipeMysql) {
+        return '`' . $k['nama'] . '` ' . $tipeMysql($k['tipe']) . ($k['null'] ? ' NULL' : ' NOT NULL');
+    }, $struktur[$t]);
+    $adaId = in_array('id', array_column($struktur[$t], 'nama'), true);
+    DB::statement("DROP TABLE IF EXISTS `{$schemaPresensi}`.`{$t}`");
+    DB::statement("CREATE TABLE `{$schemaPresensi}`.`{$t}` (" . implode(', ', $kolom)
+        . ($adaId ? ', PRIMARY KEY (`id`)' : '') . ') ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci');
+    $nama = array_column($struktur[$t], 'nama');
+    $baris = array_map(function ($r) use ($nama, $nilaiPresensi) {
+        $isi = [];
+        foreach ($nama as $k) {
+            $isi[$k] = $nilaiPresensi($r[$k] ?? null);
+        }
+
+        return $isi;
+    }, $dataPresensi[$t]);
+    foreach (array_chunk($baris, 200) as $potong) {
+        DB::table("{$schemaPresensi}.{$t}")->insert($potong);
+    }
+    printf("  %-24s %5d baris\n", "{$schemaPresensi}.{$t}", count($baris));
 }
 
 echo "Selesai. Database laptop sekarang sama dengan kantor. Silakan login ulang.\n";

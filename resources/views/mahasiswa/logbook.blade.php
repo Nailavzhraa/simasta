@@ -308,7 +308,12 @@ body.lkc-modal-open{overflow:hidden}
     </section>
 
     <section class="lkc-panel" aria-label="Riwayat logbook">
-        <div class="lkc-head"><div><h2>Riwayat Kegiatan</h2><p>Semua logbook langsung tercatat. Admin dapat menolak kegiatan yang tidak sesuai beserta alasannya.</p></div></div>
+        <div class="lkc-head"><div><h2>Riwayat Kegiatan</h2><p>Semua logbook langsung tercatat. Admin dapat menolak kegiatan yang tidak sesuai beserta alasannya.</p></div>
+            <div class="lkc-toolbar">
+                <a class="lkc-btn light" href="{{ route('mahasiswa.logbook.laporan', ['format' => 'docx']) }}"><i class="bi bi-file-earmark-word" style="color:#2b579a"></i> Unduh Word</a>
+                <button class="lkc-btn" type="button" id="lkcUnduhPdf" data-url="{{ route('mahasiswa.logbook.laporan') }}"><i class="bi bi-file-earmark-pdf"></i> Unduh PDF</button>
+            </div>
+        </div>
         <div class="lkc-table-scroll">
             <table class="lkc-table">
                 <thead><tr><th>Tanggal</th><th>Deskripsi Aktivitas</th><th>Capaian</th><th>Bukti</th><th>Status</th><th>Catatan Admin</th></tr></thead>
@@ -621,5 +626,74 @@ body.lkc-modal-open{overflow:hidden}
         }
     @endif
 })();
+</script>
+<script src="{{ asset('vendor/sertifikat/jspdf.umd.min.js') }}"></script>
+<script src="{{ asset('vendor/sertifikat/jspdf.plugin.autotable.min.js') }}"></script>
+<script>
+// Laporan logbook PDF (A4 tegak): identitas, tabel kegiatan, dan kolom tanda tangan kosong.
+document.getElementById('lkcUnduhPdf')?.addEventListener('click', async function () {
+    const tombol = this, teksAwal = tombol.innerHTML;
+    tombol.disabled = true; tombol.innerHTML = '<i class="bi bi-hourglass-split"></i> Membuat PDF...';
+    try {
+        const res = await fetch(tombol.dataset.url, { headers: { Accept: 'application/json' }, credentials: 'same-origin' });
+        if (!res.ok) throw new Error('gagal');
+        // Huruf standar PDF tidak mengenal tanda pisah/kutip khusus; ganti ke versi biasa.
+        const rapikan = v => typeof v === 'string' ? v.replace(/[\u2013\u2014]/g, '-').replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"').replace(/\u2026/g, '...') : v;
+        const d = JSON.parse(JSON.stringify(await res.json()), (k, v) => rapikan(v));
+        const doc = new window.jspdf.jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+        const lebar = doc.internal.pageSize.getWidth(), kiri = 20, kanan = lebar - 20;
+
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(12);
+        doc.text(d.instansi, lebar / 2, 22, { align: 'center' });
+        doc.setFontSize(14);
+        doc.text(d.judul, lebar / 2, 30, { align: 'center' });
+        doc.setLineWidth(0.4); doc.line(kiri, 34, kanan, 34);
+
+        doc.autoTable({
+            startY: 39, theme: 'plain', margin: { left: kiri, right: 20 },
+            styles: { font: 'helvetica', fontSize: 10, cellPadding: { top: 0.8, bottom: 0.8, left: 0, right: 1 }, textColor: 20 },
+            columnStyles: { 0: { cellWidth: 45 }, 1: { cellWidth: 4 } },
+            body: d.identitas.map(([l, v]) => [l, ':', v]),
+        });
+
+        doc.autoTable({
+            startY: doc.lastAutoTable.finalY + 6, margin: { left: kiri, right: 20, top: 20, bottom: 20 },
+            head: [['No', 'Tanggal', 'Uraian Kegiatan', 'Hasil / Capaian', 'Paraf Pembimbing']],
+            body: d.kegiatan.length ? d.kegiatan.map(k => [k.no, k.tanggal, k.kegiatan, k.capaian, ''])
+                                    : [[{ content: 'Belum ada kegiatan yang tercatat.', colSpan: 5, styles: { halign: 'center' } }]],
+            theme: 'grid', rowPageBreak: 'avoid',
+            styles: { font: 'helvetica', fontSize: 9, cellPadding: 2, lineColor: 0, lineWidth: 0.2, textColor: 20, valign: 'top' },
+            headStyles: { fillColor: [217, 226, 239], textColor: 20, fontStyle: 'bold', halign: 'center', valign: 'middle' },
+            columnStyles: { 0: { cellWidth: 10, halign: 'center' }, 1: { cellWidth: 30 }, 2: { cellWidth: 60 }, 3: { cellWidth: 45 }, 4: { cellWidth: 25 } },
+        });
+
+        // Tanda tangan; pindah halaman bila ruang tidak cukup.
+        let y = doc.lastAutoTable.finalY + 10;
+        if (y + 48 > doc.internal.pageSize.getHeight() - 12) { doc.addPage(); y = 25; }
+        const t = d.ttd, kolKiri = kiri + 40, kolKanan = kanan - 40;
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(10);
+        doc.text(t.kota_tanggal, kolKanan, y, { align: 'center' });
+        doc.text('Mengetahui,', kolKiri, y + 6, { align: 'center' });
+        doc.text('Pembimbing Lapangan', kolKiri, y + 12, { align: 'center' });
+        doc.text('Mahasiswa', kolKanan, y + 12, { align: 'center' });
+        doc.setFont('helvetica', 'bold');
+        doc.text(t.pembimbing || '(......................................)', kolKiri, y + 40, { align: 'center' });
+        doc.text(t.mahasiswa, kolKanan, y + 40, { align: 'center' });
+        doc.setFont('helvetica', 'normal');
+        doc.text('NIP. ' + (t.nip_pembimbing || '........................'), kolKiri, y + 46, { align: 'center' });
+        doc.text('NIM. ' + (t.nim || '..............'), kolKanan, y + 46, { align: 'center' });
+
+        const total = doc.getNumberOfPages();
+        for (let i = 1; i <= total; i++) {
+            doc.setPage(i); doc.setFontSize(8); doc.setTextColor(120);
+            doc.text('Halaman ' + i + ' dari ' + total, lebar / 2, doc.internal.pageSize.getHeight() - 10, { align: 'center' });
+        }
+        doc.save(d.nama_file + '.pdf');
+    } catch (e) {
+        alert('PDF belum bisa dibuat. Coba muat ulang halaman.');
+    } finally {
+        tombol.disabled = false; tombol.innerHTML = teksAwal;
+    }
+});
 </script>
 @endsection

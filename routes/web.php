@@ -104,6 +104,7 @@ Route::middleware(['auth', 'role:mahasiswa'])
 
                 Route::get('/logbook', [MahasiswaLogbookController::class, 'index'])->name('logbook');
                 Route::post('/logbook', [MahasiswaLogbookController::class, 'store'])->name('logbook.simpan');
+                Route::get('/logbook/laporan', [MahasiswaLogbookController::class, 'laporan'])->name('logbook.laporan');
 
                 Route::get('/penilaian', [MahasiswaPenilaianController::class, 'index'])->name('penilaian');
                 Route::get('/penilaian/sertifikat/pdf', [MahasiswaPenilaianController::class, 'sertifikatPdf'])->name('sertifikat.pdf');

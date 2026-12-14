@@ -60,8 +60,13 @@ on_exit() {
 }
 trap on_exit EXIT
 
-langkah "Unduh kode $repo@$ref dari GitHub"
-curl -fsSL --retry 3 "https://codeload.github.com/$repo/tar.gz/$ref" -o "$work/src.tgz"
+if [[ -n ${SIMASTA_ARCHIVE:-} ]]; then
+    langkah "Pakai paket kode $SIMASTA_ARCHIVE"
+    cp "$SIMASTA_ARCHIVE" "$work/src.tgz"
+else
+    langkah "Unduh kode $repo@$ref dari GitHub"
+    curl -fsSL --retry 3 "https://codeload.github.com/$repo/tar.gz/$ref" -o "$work/src.tgz"
+fi
 install -d "$work/src"
 tar -xzf "$work/src.tgz" -C "$work/src" --strip-components=1
 src="$work/src"

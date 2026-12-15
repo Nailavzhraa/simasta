@@ -8,6 +8,7 @@ use App\Models\Pembimbing;
 use App\Models\Pengajuan;
 use App\Models\TimKerja;
 use App\Notifications\StatusPengajuanNotification;
+use App\Support\WhatsApp;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -560,6 +561,11 @@ class PengajuanController extends Controller
             }
 
         }, 3);
+
+        // Setelah transaksi berhasil: kabari mahasiswa lewat n8n.
+        WhatsApp::pengajuanDiterima(
+            $pengajuan->fresh(['user.mahasiswa', 'timKerja', 'pembimbingRef'])
+        );
 
         $nama = $pengajuan->user?->name
             ?? 'Mahasiswa';

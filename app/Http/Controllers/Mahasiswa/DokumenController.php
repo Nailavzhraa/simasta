@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Notifications\PengajuanBaruNotification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use App\Support\WhatsApp;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -229,7 +230,7 @@ class DokumenController extends Controller
         |
         */
 
-        DB::transaction(function () use (
+        $pengajuanBaru = DB::transaction(function () use (
             $user,
             $validated,
             $mulai,
@@ -373,7 +374,12 @@ class DokumenController extends Controller
                     )
                 );
             }
+
+            return $pengajuan;
         }, 3);
+
+        // Setelah transaksi berhasil: kabari nomor admin lewat n8n.
+        WhatsApp::pengajuanBaru($pengajuanBaru, $validated['nama']);
 
         /*
         |--------------------------------------------------------------------------

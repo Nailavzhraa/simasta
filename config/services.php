@@ -2,6 +2,14 @@
 
 return [
 
+    // WhatsApp lewat n8n (workflow deploy/n8n-simasta-whatsapp.json).
+    'n8n' => [
+        'whatsapp_webhook' => env('N8N_WHATSAPP_WEBHOOK_URL'),
+        'whatsapp_secret' => env('N8N_WHATSAPP_WEBHOOK_SECRET'),
+        // Nomor admin penerima pemberitahuan pengajuan baru.
+        'admin_whatsapp' => env('PENGAJUAN_WA_TUJUAN', '6281230292962'),
+    ],
+
     'presensi' => [
         'url' => env('PRESENSI_URL', 'https://presensi-simasta.bpskotabatu.com'),
         'node_binary' => env('PRESENSI_NODE_BINARY', 'node'),

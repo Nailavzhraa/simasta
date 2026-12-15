@@ -153,23 +153,6 @@ class DashboardController extends Controller
 
         /*
         |--------------------------------------------------------------------------
-        | PENGAJUAN TERBARU
-        |--------------------------------------------------------------------------
-        */
-
-        $terbaru = Pengajuan::query()
-            ->with([
-                'user.mahasiswa',
-                'timKerja',
-                'pembimbingRef',
-            ])
-            ->latest('created_at')
-            ->orderByDesc('id')
-            ->limit(5)
-            ->get();
-
-        /*
-        |--------------------------------------------------------------------------
         | LABEL STATUS
         |--------------------------------------------------------------------------
         */
@@ -206,7 +189,6 @@ class DashboardController extends Controller
             'dataBulan',
             'totalTahunan',
             'maksGrafik',
-            'terbaru',
             'statusLabels'
         ));
     }

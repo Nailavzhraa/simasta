@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Pembimbing;
-use App\Models\TimKerja;
 use App\Models\Pengajuan;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -21,7 +20,6 @@ class PembimbingController extends Controller
     {
         $filter = $request->validate([
             'q' => 'nullable|string|max:150',
-            'tim_kerja_id' => 'nullable|string|max:30',
             'status' => [
                 'nullable',
                 Rule::in([
@@ -34,8 +32,6 @@ class PembimbingController extends Controller
 
         $query = Pembimbing::query()
             ->with([
-                'timKerja',
-
                 'pengajuans' => fn ($query) => $query
                     ->where('status', 'diterima')
                     ->with([
@@ -77,39 +73,9 @@ class PembimbingController extends Controller
             $query->where(function ($w) use ($q) {
 
                 $w->whereLike('nama', "%{$q}%")
-                    ->orWhereLike('nip', "%{$q}%")
-                    ->orWhereHas(
-                        'timKerja',
-                        fn ($tim) => $tim
-                            ->whereLike('nama', "%{$q}%")
-                    );
+                    ->orWhereLike('nip', "%{$q}%");
 
             });
-        }
-
-        // =========================================
-        // FILTER TIM KERJA
-        // =========================================
-
-        if ($request->filled('tim_kerja_id')) {
-
-            $timId = $filter['tim_kerja_id'];
-
-            if ($timId === 'tanpa_tim') {
-
-                $query->whereNull('tim_kerja_id');
-
-            } elseif (ctype_digit($timId)) {
-
-                $query->where('tim_kerja_id', $timId);
-
-            } else {
-
-                throw ValidationException::withMessages([
-                    'tim_kerja_id' =>
-                        'Filter tim kerja tidak valid.',
-                ]);
-            }
         }
 
         // =========================================
@@ -157,10 +123,6 @@ class PembimbingController extends Controller
             'tidak_aktif' =>
                 $totalPembimbing - $pembimbingAktif,
 
-            'tim_kerja' => TimKerja::whereHas(
-                'pembimbings'
-            )->count(),
-
             'mahasiswa' => Pengajuan::query()
                 ->where('status', 'diterima')
                 ->whereNotNull('pembimbing_id')
@@ -197,7 +159,6 @@ class PembimbingController extends Controller
 
         return view('admin.pembimbing.index', [
             'pembimbings' => $pembimbings,
-            'timKerjas' => TimKerja::orderBy('nama')->get(),
             'statistik' => $statistik,
         ]);
     }
@@ -209,10 +170,6 @@ class PembimbingController extends Controller
     public function create()
     {
         return view('admin.pembimbing.create', [
-
-            'timKerjas' => TimKerja::orderBy('nama')->get(),
-
-            'timTerkunci' => false,
 
         ]);
     }
@@ -226,8 +183,6 @@ class PembimbingController extends Controller
         $data = $this->validasi($request);
 
         DB::transaction(function () use ($data) {
-
-            $data = $this->sinkronisasiTimKerja($data);
 
             Pembimbing::create($data);
 
@@ -247,16 +202,10 @@ class PembimbingController extends Controller
 
     public function edit(Pembimbing $pembimbing)
     {
-        $pembimbing->load('timKerja');
-
         return view('admin.pembimbing.create', [
 
             'pembimbing' => $pembimbing,
 
-            'timKerjas' => TimKerja::orderBy('nama')->get(),
-
-            'timTerkunci' =>
-                $pembimbing->pengajuans()->exists(),
 
         ]);
     }
@@ -283,25 +232,6 @@ class PembimbingController extends Controller
             $pb = Pembimbing::query()
                 ->lockForUpdate()
                 ->findOrFail($pembimbing->id);
-
-            $timLama = $pb->tim_kerja_id;
-
-            $timBaru = $data['tim_kerja_id'] ?? null;
-
-            // Lindungi konsistensi riwayat bimbingan.
-            if (
-                (string) $timLama !== (string) $timBaru
-                && $pb->pengajuans()->exists()
-            ) {
-
-                throw ValidationException::withMessages([
-                    'tim_kerja_id' =>
-                        'Tim kerja pembimbing tidak dapat diubah '
-                        .'karena memiliki riwayat penempatan mahasiswa.',
-                ]);
-            }
-
-            $data = $this->sinkronisasiTimKerja($data);
 
             $pb->update($data);
 
@@ -426,11 +356,6 @@ class PembimbingController extends Controller
                 'max:150',
             ],
 
-            'tim_kerja_id' => [
-                'nullable',
-                'integer',
-                'exists:tim_kerjas,id',
-            ],
 
         ], [
 
@@ -462,50 +387,8 @@ class PembimbingController extends Controller
             'nip.unique' =>
                 'NIP tersebut sudah digunakan pembimbing lain.',
 
-            'tim_kerja_id.integer' =>
-                'Pilihan tim kerja tidak valid.',
-
-            'tim_kerja_id.exists' =>
-                'Tim kerja yang dipilih tidak ditemukan.',
 
         ]);
     }
 
-    // =========================================
-    // SINKRONISASI TIM KERJA DAN DIVISI LAMA
-    // =========================================
-
-    private function sinkronisasiTimKerja(
-        array $data
-    ): array {
-
-        $timId = $data['tim_kerja_id'] ?? null;
-
-        if ($timId === null) {
-
-            $data['tim_kerja_id'] = null;
-
-            $data['divisi_id'] = null;
-
-            return $data;
-        }
-
-        $tim = TimKerja::query()
-            ->lockForUpdate()
-            ->find($timId);
-
-        if (!$tim) {
-
-            throw ValidationException::withMessages([
-                'tim_kerja_id' =>
-                    'Tim kerja yang dipilih sudah tidak tersedia.',
-            ]);
-        }
-
-        $data['tim_kerja_id'] = $tim->id;
-
-        $data['divisi_id'] = $tim->divisi_id;
-
-        return $data;
-    }
 }

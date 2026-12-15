@@ -11,7 +11,7 @@
     $cards = [
         ['Total Tim Kerja', 'tim_kerja', 'diagram-3', 'blue'],
         ['Ketua Tim', 'ketua', 'person-badge', 'green'],
-        ['Total Pembimbing', 'pembimbing', 'person-check', 'orange'],
+        ['Aktif Magang', 'aktif', 'person-workspace', 'orange'],
         ['Mahasiswa Ditempatkan', 'mahasiswa', 'mortarboard', 'purple'],
     ];
 
@@ -621,13 +621,37 @@
        RESPONSIVE
     ===================================================== */
 
-    @media(max-width:1000px) {
-
-        .tk-grid {
-            grid-template-columns:
-                minmax(0, 1fr);
-        }
-    }
+    /* ===== Kartu Tim Kerja ringkas ===== */
+    .tk-grid { grid-template-columns: repeat(auto-fill, minmax(255px, 1fr)); gap: 14px; }
+    .tk-card.tk-card-ringkas { gap: 12px; padding: 16px; border-top: 3px solid var(--tk-warna, #2563eb); border-radius: 12px; }
+    .tk-card.tk-card-ringkas:hover { box-shadow: 0 8px 20px rgba(15, 23, 42, .07); transform: translateY(-2px); }
+    .tk-card-ringkas { transition: transform .2s, box-shadow .2s, border-color .2s; }
+    .tkr-head { display: flex; align-items: flex-start; gap: 10px; }
+    .tkr-icon { width: 34px; height: 34px; flex: none; display: grid; place-items: center; border-radius: 9px; font-size: 16px;
+        color: var(--tk-warna); background: color-mix(in srgb, var(--tk-warna) 12%, #fff); }
+    .tkr-nama { color: #163f71; font-size: 13.5px; font-weight: 700; line-height: 1.35; min-height: 36px;
+        display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+    .tkr-ketua { display: flex; align-items: center; gap: 9px; padding: 8px 10px; border-radius: 9px; background: #f8fafc; border: 1px solid #eef2f7; }
+    .tkr-avatar { width: 30px; height: 30px; flex: none; display: grid; place-items: center; border-radius: 50%;
+        background: var(--tk-warna); color: #fff; font-size: 11px; font-weight: 700; }
+    .tkr-ketua small { display: block; color: #94a3b8; font-size: 10px; text-transform: uppercase; letter-spacing: .04em; }
+    .tkr-ketua strong { color: #1e293b; font-size: 12px; line-height: 1.35; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+    .tkr-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tkr-chips span { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px;
+        background: #f1f5f9; color: #475569; font-size: 11px; font-weight: 600; }
+    .tkr-chips span.aktif { background: #dcfce7; color: #15803d; }
+    .tkr-jobdesk { color: #64748b; font-size: 11.5px; line-height: 1.55; display: -webkit-box; -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2; overflow: hidden; min-height: 36px; }
+    .tkr-jobdesk.kosong { color: #cbd5e1; font-style: italic; }
+    .tkr-aksi { display: flex; align-items: center; gap: 6px; margin-top: auto; padding-top: 10px; border-top: 1px solid #eef2f7; }
+    .tkr-aksi form { margin: 0; display: inline-flex; }
+    .tkr-btn { display: inline-flex; align-items: center; justify-content: center; gap: 5px; height: 30px; min-width: 30px; padding: 0 9px;
+        border: 1px solid #e2e8f0; border-radius: 7px; background: #fff; color: #475569; font: 700 11px Arial, sans-serif; cursor: pointer; }
+    .tkr-btn.utama { flex: 1; background: #eff6ff; border-color: #dbeafe; color: #2563eb; }
+    .tkr-btn.hapus { color: #dc2626; border-color: #fecaca; background: #fef2f2; }
+    .tkr-btn:not(:disabled):hover { filter: brightness(.96); }
+    .tkr-btn:disabled { opacity: .4; cursor: not-allowed; }
+    @media (prefers-reduced-motion: reduce) { .tk-card.tk-card-ringkas:hover { transform: none; } }
 
     @media(max-width:650px) {
 
@@ -838,208 +862,52 @@
             @foreach($timKerjas as $tim)
 
                 @php
-
                     $ref = $tim->referensiTerbaru;
-
-                    $icon = $icons[$ref?->kode_tim]
-                        ?? 'diagram-3';
-
+                    $icon = $icons[$ref?->kode_tim] ?? 'diagram-3';
+                    $ketua = $tim->ketua;
+                    $inisial = $ketua
+                        ? collect(preg_split('/\s+/', trim(preg_replace('/,.*$/', '', $ketua))))->filter()->take(2)->map(fn ($k) => mb_strtoupper(mb_substr($k, 0, 1)))->implode('')
+                        : '?';
+                    $warna = ['#2563eb', '#0d9488', '#f59e0b', '#7c3aed', '#db2777', '#16a34a', '#ea580c'][$loop->index % 7];
                 @endphp
 
-                <article class="tk-card"
+                <article class="tk-card tk-card-ringkas"
+                         style="--tk-warna: {{ $warna }}"
                          data-tk-card
-                         data-search="{{ $tim->nama.' '.($ref?->ketua_nama ?? '') }}">
+                         data-search="{{ $tim->nama.' '.($ketua ?? '') }}">
 
-                    {{-- IDENTITAS TIM KERJA --}}
-
-                    <div class="tk-card-head">
-
-                        <div class="tk-icon">
-
-                            <i class="bi bi-{{ $icon }}"></i>
-
-                        </div>
-
-                        <div class="tk-heading">
-
-                            <div class="tk-name">
-
-                                {{ $tim->nama }}
-
-                            </div>
-
-                            <div class="tk-subtitle">
-
-                                @if($ref)
-
-                                    SK
-
-                                    {{ $ref->tanggal_sk?->locale('id')->translatedFormat('d F Y') }}
-
-                                @else
-
-                                    Tim Kerja tambahan
-
-                                @endif
-
-                            </div>
-
-                        </div>
-
+                    <div class="tkr-head">
+                        <div class="tkr-icon"><i class="bi bi-{{ $icon }}"></i></div>
+                        <div class="tkr-nama" title="{{ $tim->nama }}">{{ $tim->nama }}</div>
                     </div>
 
-                    <hr class="tk-divider">
-
-                    {{-- KETUA TIM KERJA --}}
-
-                    <div>
-
-                        <div class="tk-leader-label">
-
-                            Ketua Tim Kerja
-
+                    <div class="tkr-ketua">
+                        <div class="tkr-avatar">{{ $inisial }}</div>
+                        <div style="min-width:0">
+                            <small>Ketua Tim</small>
+                            <strong title="{{ $ketua }}">{{ $ketua ?: 'Belum diisi' }}</strong>
                         </div>
-
-                        <div class="tk-leader">
-
-                            <div class="tk-avatar">
-
-                                <i class="bi bi-person-fill"></i>
-
-                            </div>
-
-                            <div>
-
-                                <div class="tk-leader-name">
-
-                                    {{ $ref?->ketua_nama
-                                        ?: 'Belum tersedia' }}
-
-                                </div>
-
-                                <div class="tk-subtitle">
-
-                                    {{ $ref?->ketua_jabatan
-                                        ?: '—' }}
-
-                                </div>
-
-                            </div>
-
-                        </div>
-
                     </div>
 
-                    {{-- STATISTIK PER TIM --}}
-
-                    <div class="tk-mini-grid">
-
-                        <div class="tk-mini">
-
-                            <strong>
-
-                                {{ $tim->pembimbings_count }}
-
-                            </strong>
-
-                            <small>
-
-                                Pembimbing Terhubung
-
-                            </small>
-
-                        </div>
-
-                        <div class="tk-mini">
-
-                            <strong>
-
-                                {{ $tim->jumlah_mahasiswa }}
-
-                            </strong>
-
-                            <small>
-
-                                Mahasiswa Ditempatkan
-
-                            </small>
-
-                        </div>
-
+                    <div class="tkr-chips">
+                        <span><i class="bi bi-mortarboard"></i> {{ $tim->jumlah_mahasiswa }} mahasiswa</span>
+                        <span class="{{ (int) $tim->magang_aktif_count > 0 ? 'aktif' : '' }}"><i class="bi bi-activity"></i> {{ (int) $tim->magang_aktif_count }} aktif</span>
                     </div>
 
-                    {{-- TEMPLATE JOBDESK --}}
-
-                    <div>
-
-                        <div class="tk-description-title">
-
-                            Template Jobdesk Mahasiswa
-
-                        </div>
-
-                        <div class="tk-description">
-
-                            {{ $tim->deskripsi
-                                ?: 'Belum tersedia.' }}
-
-                        </div>
-
+                    <div class="tkr-jobdesk {{ $tim->deskripsi ? '' : 'kosong' }}" title="{{ $tim->deskripsi }}">
+                        {{ $tim->deskripsi ?: 'Belum ada template jobdesk.' }}
                     </div>
 
-                    <hr class="tk-divider">
-
-                    {{-- TOMBOL AKSI --}}
-
-                    <div class="tk-actions">
-
-                        <button type="button"
-                                class="tk-action tk-view"
-                                data-tk-open="tk-detail-{{ $tim->id }}">
-
-                            <i class="bi bi-eye"></i>
-
-                            Detail
-
-                        </button>
-
-                        <button type="button"
-                                class="tk-action tk-edit"
-                                data-tk-open="tk-edit-{{ $tim->id }}">
-
-                            <i class="bi bi-pencil-square"></i>
-
-                            Edit
-
-                        </button>
-
-                        <form method="POST"
-                              action="{{ route('admin.tim-kerja.hapus', $tim) }}"
-                              onsubmit="return confirm('Yakin ingin menghapus Tim Kerja ini?')">
-
+                    <div class="tkr-aksi">
+                        <button type="button" class="tkr-btn utama" data-tk-open="tk-detail-{{ $tim->id }}"><i class="bi bi-eye"></i> Detail</button>
+                        <button type="button" class="tkr-btn" data-tk-open="tk-edit-{{ $tim->id }}" title="Edit {{ $tim->nama }}" aria-label="Edit {{ $tim->nama }}"><i class="bi bi-pencil-square"></i></button>
+                        <form method="POST" action="{{ route('admin.tim-kerja.hapus', $tim) }}" onsubmit="return confirm('Yakin ingin menghapus Tim Kerja ini?')">
                             @csrf
-
                             @method('DELETE')
-
-                            <span title="{{ $tim->boleh_dihapus
-                                ? 'Hapus Tim Kerja'
-                                : 'Tim memiliki referensi SK atau relasi data' }}">
-
-                                <button type="submit"
-                                        class="tk-action tk-delete"
-                                        aria-label="Hapus {{ $tim->nama }}"
-                                        @disabled(!$tim->boleh_dihapus)>
-
-                                    <i class="bi bi-trash"></i>
-
-                                    Hapus
-
-                                </button>
-
-                            </span>
-
+                            <button type="submit" class="tkr-btn hapus" aria-label="Hapus {{ $tim->nama }}"
+                                    title="{{ $tim->boleh_dihapus ? 'Hapus Tim Kerja' : 'Tim memiliki referensi SK atau relasi data' }}"
+                                    @disabled(!$tim->boleh_dihapus)><i class="bi bi-trash"></i></button>
                         </form>
-
                     </div>
 
                 </article>
@@ -1144,6 +1012,15 @@
                     @enderror
                 @endif
 
+            </div>
+
+            <div class="tk-field">
+                <label class="sa-label" for="tk-add-ketua">Ketua Tim Kerja</label>
+                <input type="text" id="tk-add-ketua" name="ketua_nama" class="sa-input" maxlength="255"
+                       placeholder="Nama lengkap beserta gelar" value="{{ $formAktif ? old('ketua_nama') : '' }}">
+                @if($formAktif)
+                    @error('ketua_nama')<div class="tk-error">{{ $message }}</div>@enderror
+                @endif
             </div>
 
             {{-- TUGAS DAN FUNGSI --}}
@@ -1320,8 +1197,7 @@
 
                         <strong>
 
-                            {{ $ref?->ketua_nama
-                                ?: 'Belum tersedia' }}
+                            {{ $tim->ketua ?: 'Belum diisi' }}
 
                         </strong>
 
@@ -1902,33 +1778,15 @@
 
                 {{-- KETUA TIM --}}
 
-                @if($ref)
-
-                    <div class="tk-field">
-
-                        <label class="sa-label"
-                               for="tk-ketua-{{ $tim->id }}">
-
-                            Ketua Tim Kerja
-
-                        </label>
-
-                        <input type="text"
-                               id="tk-ketua-{{ $tim->id }}"
-                               class="sa-input"
-                               value="{{ $ref->ketua_nama }}"
-                               readonly>
-
-                        <div class="tk-hint">
-
-                            Data ketua bersumber dari
-                            referensi SK.
-
-                        </div>
-
-                    </div>
-
-                @endif
+                <div class="tk-field">
+                    <label class="sa-label" for="tk-ketua-{{ $tim->id }}">Ketua Tim Kerja</label>
+                    <input type="text" id="tk-ketua-{{ $tim->id }}" name="ketua_nama" class="sa-input" maxlength="255"
+                           placeholder="Nama lengkap beserta gelar"
+                           value="{{ $formAktif ? old('ketua_nama') : $tim->ketua }}">
+                    @if($formAktif)
+                        @error('ketua_nama')<div class="tk-error">{{ $message }}</div>@enderror
+                    @endif
+                </div>
 
                 {{-- TUGAS DAN FUNGSI --}}
 

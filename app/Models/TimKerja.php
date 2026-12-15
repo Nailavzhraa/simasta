@@ -14,6 +14,7 @@ class TimKerja extends Model
     protected $fillable = [
         'divisi_id',
         'nama',
+        'ketua_nama',
         'jobdesk',
         'deskripsi',
     ];
@@ -79,6 +80,12 @@ class TimKerja extends Model
     | REFERENSI TIM TERBARU
     |--------------------------------------------------------------------------
     */
+
+    /** Ketua tim: isian admin, atau dari referensi SK bila belum diisi. */
+    public function getKetuaAttribute(): ?string
+    {
+        return $this->ketua_nama ?: $this->referensiTerbaru?->ketua_nama;
+    }
 
     public function referensiTerbaru(): HasOne
     {

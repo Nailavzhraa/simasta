@@ -5,18 +5,10 @@
 
     $edit = isset($pembimbing);
 
-    $timTerkunci = $timTerkunci ?? false;
 
     $judul = $edit
         ? 'Edit Pembimbing'
         : 'Tambah Pembimbing';
-
-    $timTerpilih = $timTerkunci
-        ? ($pembimbing->tim_kerja_id ?? '')
-        : old(
-            'tim_kerja_id',
-            $pembimbing->tim_kerja_id ?? ''
-        );
 
     $inisial = $edit
         ? collect(
@@ -302,12 +294,6 @@
 
                         </div>
 
-                        <div class="pf-profile-team">
-
-                            {{ $pembimbing->timKerja?->nama
-                                ?? 'Tanpa Tim Kerja Tetap' }}
-
-                        </div>
 
                     </div>
 
@@ -335,7 +321,7 @@
 
                     <p class="sa-panel-description">
 
-                        Lengkapi identitas dan tim kerja pembimbing.
+                        Lengkapi identitas, jabatan, dan nomor HP pembimbing.
 
                     </p>
 
@@ -489,95 +475,6 @@
 
                 </div>
 
-                {{-- TIM KERJA --}}
-
-                <div class="pf-field">
-
-                    <label for="tim_kerja_id"
-                           class="sa-label">
-
-                        Tim Kerja
-
-                    </label>
-
-                    <select id="tim_kerja_id"
-                            name="tim_kerja_id"
-                            class="sa-select
-                            @error('tim_kerja_id') pf-invalid @enderror"
-
-                            @error('tim_kerja_id')
-                                aria-invalid="true"
-                                aria-describedby="error-tim"
-                            @enderror
-
-                            @disabled($timTerkunci)>
-
-                        <option value=""
-                            @selected((string) $timTerpilih === '')>
-
-                            Tanpa Tim Kerja Tetap
-
-                        </option>
-
-                        @foreach($timKerjas as $tim)
-
-                            <option value="{{ $tim->id }}"
-                                @selected(
-                                    (string) $timTerpilih
-                                    === (string) $tim->id
-                                )>
-
-                                {{ $tim->nama }}
-
-                            </option>
-
-                        @endforeach
-
-                    </select>
-
-                    {{-- Select disabled tidak dikirim browser --}}
-
-                    @if($timTerkunci)
-
-                        <input type="hidden"
-                               name="tim_kerja_id"
-                               value="{{ $pembimbing->tim_kerja_id }}">
-
-                        <p class="pf-hint">
-
-                            <i class="bi bi-shield-check"></i>
-
-                            Tim Kerja dilindungi karena pembimbing
-                            memiliki riwayat penempatan mahasiswa.
-
-                        </p>
-
-                    @else
-
-                        <p class="pf-hint">
-
-                            Pilih tim kerja asal pembimbing.
-                            Pilihan tanpa tim tetap dapat digunakan
-                            apabila pembimbing tidak memiliki
-                            tim kerja yang ditetapkan.
-
-                        </p>
-
-                    @endif
-
-                    @error('tim_kerja_id')
-
-                        <div class="pf-error"
-                             id="error-tim">
-
-                            {{ $message }}
-
-                        </div>
-
-                    @enderror
-
-                </div>
-
             </div>
 
             {{-- INFORMASI --}}
@@ -588,8 +485,8 @@
                 <i class="bi bi-info-circle"></i>
 
                 Pembimbing yang terdaftar dapat ditugaskan
-                pada penempatan mahasiswa magang, termasuk
-                penugasan lintas Tim Kerja.
+                pada penempatan mahasiswa magang di tim kerja mana pun.
+                Tim kerja ditentukan saat penempatan.
 
             </div>
 

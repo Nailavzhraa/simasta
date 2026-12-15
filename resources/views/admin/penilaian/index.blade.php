@@ -93,7 +93,7 @@
         @include('admin.surat.content')
     @else
         <div class="ps-panel">
-            <div class="ps-panel-head"><div><h2>{{ $tabAktif === 'penilaian' ? 'Daftar Penilaian Mahasiswa' : 'Daftar Sertifikat Mahasiswa' }}</h2><p>{{ $tabAktif === 'penilaian' ? 'Pantau dokumen kampus, deskripsi, catatan, dan hasil penilaian BPS.' : 'Terbitkan dan perbarui sertifikat melalui tautan dokumen.' }}</p></div>@if($tabAktif === 'sertifikat')<a class="ps-btn" href="{{ route('admin.penilaian.index', ['tab'=>'sertifikat','status'=>'siap']) }}"><i class="bi bi-funnel"></i> Lihat Siap Diterbitkan</a>@endif</div>
+            <div class="ps-panel-head"><div><h2>{{ $tabAktif === 'penilaian' ? 'Daftar Penilaian Mahasiswa' : 'Daftar Sertifikat Mahasiswa' }}</h2><p>{{ $tabAktif === 'penilaian' ? 'Pantau dokumen kampus, deskripsi, catatan, dan hasil penilaian BPS.' : 'Terbitkan sertifikat lewat editor, lalu PDF otomatis tersedia di akun mahasiswa.' }}</p></div>@if($tabAktif === 'sertifikat')<a class="ps-btn" href="{{ route('admin.penilaian.index', ['tab'=>'sertifikat','status'=>'siap']) }}"><i class="bi bi-funnel"></i> Lihat Siap Diterbitkan</a>@endif</div>
             <form class="ps-filter" method="GET" action="{{ route('admin.penilaian.index') }}">
                 <input type="hidden" name="tab" value="{{ $tabAktif }}">
                 <div class="ps-field"><label for="ps-search">Cari Mahasiswa</label><input id="ps-search" type="search" name="q" class="ps-input" placeholder="{{ $tabAktif === 'sertifikat' ? 'Nama, NIM, atau nomor sertifikat...' : 'Nama, email, atau NIM mahasiswa...' }}" value="{{ request('q') }}"></div>

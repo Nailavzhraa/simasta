@@ -11,7 +11,6 @@
     $cards = [
         ['Total Pembimbing', 'total', 'people', 'blue'],
         ['Sedang Membimbing', 'aktif', 'person-check', 'green'],
-        ['Tim Kerja Terhubung', 'tim_kerja', 'diagram-3', 'orange'],
         ['Mahasiswa Bimbingan', 'mahasiswa', 'mortarboard', 'purple'],
     ];
 
@@ -49,6 +48,10 @@
 
     .pb-filter {
         margin-bottom: 20px;
+    }
+
+    @media (min-width: 761px) {
+        .sa-stats.pb-stats-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
 
     .pb-search {
@@ -541,7 +544,7 @@
 
     {{-- CARD STATISTIK --}}
 
-    <div class="sa-stats">
+    <div class="sa-stats pb-stats-3">
 
         @foreach($cards as [$label, $key, $icon, $color])
 
@@ -620,7 +623,6 @@
                 <a href="{{ route('admin.pembimbing.index', [
                     'status' => $key,
                     'q' => request('q'),
-                    'tim_kerja_id' => request('tim_kerja_id'),
                 ]) }}"
 
                    class="sa-btn sa-btn-light sa-btn-small
@@ -655,43 +657,10 @@
                        class="sa-input"
                        maxlength="150"
                        value="{{ request('q') }}"
-                       placeholder="Cari nama, NIP, atau tim kerja..."
+                       placeholder="Cari nama atau NIP..."
                        aria-label="Cari pembimbing">
 
             </div>
-
-            <select name="tim_kerja_id"
-                    class="sa-select"
-                    aria-label="Filter Tim Kerja">
-
-                <option value="">
-
-                    Semua Tim Kerja
-
-                </option>
-
-                @foreach($timKerjas as $tim)
-
-                    <option value="{{ $tim->id }}"
-                        @selected(
-                            (string) request('tim_kerja_id')
-                            === (string) $tim->id
-                        )>
-
-                        {{ $tim->nama }}
-
-                    </option>
-
-                @endforeach
-
-                <option value="tanpa_tim"
-                    @selected(request('tim_kerja_id') === 'tanpa_tim')>
-
-                    Tanpa Tim Kerja Tetap
-
-                </option>
-
-            </select>
 
             <select name="status"
                     class="sa-select"
@@ -755,8 +724,6 @@
                         <th>Pembimbing</th>
 
                         <th>NIP / Nomor HP</th>
-
-                        <th>Tim Kerja</th>
 
                         <th>Mahasiswa Bimbingan</th>
 
@@ -827,17 +794,6 @@
                                 @if($pb->no_hp)
                                     <div style="margin-top:3px;font-size:11.5px;color:#64748b"><i class="bi bi-telephone"></i> {{ $pb->no_hp }}</div>
                                 @endif
-
-                            </td>
-
-                            <td>
-
-                                <span class="pb-team">
-
-                                    {{ $pb->timKerja?->nama
-                                        ?? 'Tanpa Tim Kerja Tetap' }}
-
-                                </span>
 
                             </td>
 
@@ -922,7 +878,7 @@
 
                         <tr>
 
-                            <td colspan="6">
+                            <td colspan="5">
 
                                 <div class="sa-empty">
 
@@ -1110,12 +1066,6 @@
 
                     </div>
 
-                    <div class="pb-profile-team">
-
-                        {{ $pb->timKerja?->nama
-                            ?? 'Tanpa Tim Kerja Tetap' }}
-
-                    </div>
 
                 </div>
 

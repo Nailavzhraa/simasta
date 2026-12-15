@@ -42,7 +42,6 @@ class ProfilSinkronTest extends TestCase
 
         $pengajuan = $student->pengajuan;
         $halaman = [
-            '/admin/dashboard',
             '/admin/mahasiswa',
             '/admin/mahasiswa/' . $student->mahasiswa->id,
             '/admin/pengajuan',

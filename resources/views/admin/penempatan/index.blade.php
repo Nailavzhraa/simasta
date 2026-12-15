@@ -1360,11 +1360,6 @@
                                 ?? 'Belum ditentukan'
                         ],
 
-                        [
-                            'Tim Asal Pembimbing',
-                            $p->pembimbingRef?->timKerja?->nama
-                                ?? 'Tanpa Tim Kerja Tetap / belum tersedia'
-                        ],
 
                         [
                             'Kelengkapan Penempatan',
@@ -1644,9 +1639,6 @@
                                     )>
 
                                     {{ $pb->nama }}
-
-                                    — {{ $pb->timKerja?->nama
-                                        ?? 'Tanpa Tim Kerja Tetap' }}
 
                                 </option>
 

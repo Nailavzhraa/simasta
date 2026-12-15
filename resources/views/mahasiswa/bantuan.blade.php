@@ -15,8 +15,8 @@
     // ISI sesuai kontak resmi BPS Kota Batu. Baris yang null tidak ditampilkan.
     $kontak = [
         'email'    => null,   // contoh: 'admin@domain.go.id'
-        'whatsapp' => null,   // contoh: '6281234567890'
-        'jam'      => 'Senin–Jumat, jam kerja kantor',
+        'whatsapp' => '+62 821-9000-3579',   // WhatsApp PANDAWA BPS Kota Batu
+        'jam'      => ['Senin–Kamis: 07.30–16.00 WIB', 'Jumat: 07.30–16.30 WIB'],
     ];
 
     $alur = [
@@ -100,7 +100,6 @@ a.bt-contact-row:focus-visible{outline:2px solid #2e77c4;outline-offset:2px}
 <div class="bt">
     <header class="bt-hero">
         <div>
-            <div class="bt-eyebrow">SIMASTA · BPS Kota Batu</div>
             <h1>Pusat Bantuan</h1>
             <p>Panduan singkat memakai SIMASTA, jawaban atas pertanyaan yang sering muncul, dan cara menghubungi Admin BPS Kota Batu.</p>
         </div>
@@ -153,13 +152,11 @@ a.bt-contact-row:focus-visible{outline:2px solid #2e77c4;outline-offset:2px}
                     <a class="bt-contact-row" href="mailto:{{ $kontak['email'] }}"><i class="bi bi-envelope"></i><span>{{ $kontak['email'] }}</span></a>
                 @endif
                 @if(!empty($kontak['whatsapp']))
-                    <a class="bt-contact-row" href="https://wa.me/{{ preg_replace('/\D/', '', $kontak['whatsapp']) }}" target="_blank" rel="noopener"><i class="bi bi-whatsapp"></i><span>Chat WhatsApp Admin</span></a>
+                    <a class="bt-contact-row" href="https://wa.me/{{ preg_replace('/\D/', '', $kontak['whatsapp']) }}" target="_blank" rel="noopener"><i class="bi bi-whatsapp" style="color:#16a34a"></i><span><strong>PANDAWA BPS Kota Batu</strong><br>{{ $kontak['whatsapp'] }}</span></a>
                 @endif
-                @unless($adaKontak)
-                    <div class="bt-contact-row"><i class="bi bi-building"></i><span>Datang ke sekretariat BPS Kota Batu pada jam kerja.</span></div>
-                @endunless
+                <div class="bt-contact-row"><i class="bi bi-geo-alt"></i><span><strong>Resepsionis BPS Kota Batu</strong><br>Datang langsung pada jam kerja.</span></div>
                 @if(!empty($kontak['jam']))
-                    <div class="bt-contact-row"><i class="bi bi-clock"></i><span>{{ $kontak['jam'] }}</span></div>
+                    <div class="bt-contact-row"><i class="bi bi-clock"></i><span><strong>Jam kerja</strong>@foreach((array) $kontak['jam'] as $jam)<br>{{ $jam }}@endforeach</span></div>
                 @endif
                 <div class="bt-tip"><i class="bi bi-lightbulb"></i><span>Kendala absen? Pastikan sudah absen masuk di aplikasi Presensi sebelum mengisi logbook hari itu.</span></div>
             </div>

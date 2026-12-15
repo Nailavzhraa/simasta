@@ -128,9 +128,7 @@ class DivisiController extends Controller
             'tim_kerja' => $timKerjas->count(),
 
             'ketua' => $timKerjas
-                ->filter(fn ($tim) =>
-                    filled($tim->referensiTerbaru?->ketua_nama)
-                )
+                ->filter(fn ($tim) => filled($tim->ketua))
                 ->count(),
 
             'pembimbing' => $timKerjas
@@ -208,6 +206,12 @@ class DivisiController extends Controller
                 $uniqueDivisi,
             ],
 
+            'ketua_nama' => [
+                'nullable',
+                'string',
+                'max:255',
+            ],
+
             'jobdesk' => [
                 'nullable',
                 'string',
@@ -230,6 +234,9 @@ class DivisiController extends Controller
 
             'nama.max' =>
                 'Nama Tim Kerja maksimal 150 karakter.',
+
+            'ketua_nama.max' =>
+                'Nama ketua tim maksimal 255 karakter.',
 
             'jobdesk.max' =>
                 'Tugas dan fungsi tim maksimal 2000 karakter.',
@@ -264,6 +271,9 @@ class DivisiController extends Controller
                 'divisi_id' => $divisi->id,
 
                 'nama' => $data['nama'],
+
+                'ketua_nama' =>
+                    $data['ketua_nama'] ?? null,
 
                 'jobdesk' =>
                     $data['jobdesk'] ?? null,
@@ -355,6 +365,9 @@ class DivisiController extends Controller
             $tim->update([
 
                 'nama' => $data['nama'],
+
+                'ketua_nama' =>
+                    $data['ketua_nama'] ?? null,
 
                 'jobdesk' =>
                     $data['jobdesk'] ?? null,

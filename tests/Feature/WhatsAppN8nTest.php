@@ -68,6 +68,24 @@ class WhatsAppN8nTest extends TestCase
             && str_contains($r['text'], 'Pembimbing Uji'));
     }
 
+    public function test_admin_rejection_sends_whatsapp_with_reason_to_the_student(): void
+    {
+        $this->atur();
+        Http::fake(['n8n.test/*' => Http::response(['sent' => true])]);
+        [, $pengajuan] = $this->pengajuanMenunggu();
+
+        $this->actingAs(User::factory()->create(['role' => 'admin']))
+            ->post(route('admin.pengajuan.tolak', $pengajuan), [
+                'catatan_admin' => 'Kuota periode ini sudah penuh.',
+            ])->assertSessionHasNoErrors();
+
+        $this->assertSame('ditolak', $pengajuan->fresh()->status);
+        Http::assertSentCount(1);
+        Http::assertSent(fn (Request $r) => $r['phone'] === '6281234567890'
+            && str_contains($r['text'], 'DITOLAK')
+            && str_contains($r['text'], 'Kuota periode ini sudah penuh.'));
+    }
+
     public function test_new_application_message_goes_to_the_admin_number(): void
     {
         $this->atur();

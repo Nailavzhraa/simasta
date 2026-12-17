@@ -653,6 +653,11 @@ class PengajuanController extends Controller
 
         }, 3);
 
+        // Setelah transaksi berhasil: kabari mahasiswa lewat n8n.
+        WhatsApp::pengajuanDitolak(
+            $pengajuan->fresh(['user.mahasiswa'])
+        );
+
         $nama = $pengajuan->user?->name
             ?? 'Mahasiswa';
 

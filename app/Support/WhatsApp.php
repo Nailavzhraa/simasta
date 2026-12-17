@@ -47,6 +47,21 @@ class WhatsApp
         );
     }
 
+    /** Pengajuan ditolak: ke nomor mahasiswa pengaju, beserta alasannya. */
+    public static function pengajuanDitolak(Pengajuan $pengajuan): void
+    {
+        $mahasiswa = $pengajuan->user?->mahasiswa;
+        $nama = $mahasiswa?->nama ?: ($pengajuan->user?->name ?? 'Mahasiswa');
+
+        self::kirim(
+            $mahasiswa?->no_wa ?: $mahasiswa?->no_telepon,
+            "*SIMASTA BPS Kota Batu*\n"
+            . "Halo {$nama}, mohon maaf pengajuan magang kamu *DITOLAK*.\n"
+            . 'Alasan: ' . ($pengajuan->catatan_admin ?: '-') . "\n\n"
+            . "Detail pengajuan:\n" . route('mahasiswa.dokumen')
+        );
+    }
+
     public static function kirim(?string $nomor, string $pesan): void
     {
         $url = config('services.n8n.whatsapp_webhook');

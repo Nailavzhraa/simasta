@@ -64,7 +64,11 @@ class SertifikatEditorTest extends TestCase
 
         $sertifikat = Sertifikat::sole();
         $this->assertSame('terbit', $sertifikat->status);
-        $this->assertSame('Pejabat Uji', $sertifikat->nama_penandatangan);
+        // Instansi & pejabat dikunci: isian 'Pejabat Uji' dari form diabaikan.
+        $this->assertSame('Herlina Prasetyowati Sambodo, SST., M.Si', $sertifikat->nama_penandatangan);
+        $this->assertSame('19810410 200212 2 003', $sertifikat->nip_penandatangan);
+        $this->assertSame('Kepala Badan Pusat Statistik Kota Batu', $sertifikat->jabatan_penandatangan);
+        $this->assertSame('Badan Pusat Statistik Kota Batu', $sertifikat->nama_instansi);
         $this->assertSame('Statistika', $sertifikat->program_studi);
         $this->assertSame(1, $mhs->notifications()->count());
 
@@ -73,8 +77,9 @@ class SertifikatEditorTest extends TestCase
         Storage::disk('local')->assertExists($sertifikat->fresh()->file_path);
 
         // Perbarui tidak mengirim notifikasi ganda.
-        $this->postJson(route('admin.sertifikat.perbarui', $pengajuan), $this->isian(['nama_penandatangan' => 'Pejabat Baru']))->assertOk();
-        $this->assertSame('Pejabat Baru', $sertifikat->fresh()->nama_penandatangan);
+        $this->postJson(route('admin.sertifikat.perbarui', $pengajuan), $this->isian(['nama_penandatangan' => 'Pejabat Baru', 'nip_penandatangan' => '1', 'nama_instansi' => 'Lain']))->assertOk();
+        $this->assertSame('Herlina Prasetyowati Sambodo, SST., M.Si', $sertifikat->fresh()->nama_penandatangan);
+        $this->assertSame('Badan Pusat Statistik Kota Batu', $sertifikat->fresh()->nama_instansi);
         $this->assertSame(1, $mhs->notifications()->count());
 
         $this->actingAs($mhs)->get('/mahasiswa/penilaian?tab=sertifikat')->assertOk()->assertSee('Sertifikat Penyelesaian Magang')->assertSee('Unduh PDF')->assertDontSee('id="sp-cert"', false);
@@ -82,5 +87,27 @@ class SertifikatEditorTest extends TestCase
 
         $lain = $this->mahasiswaSelesai();
         $this->actingAs($lain)->get(route('mahasiswa.sertifikat.pdf'))->assertNotFound();
+    }
+
+    public function test_editor_mengunci_pejabat_dan_memasang_ttd_stempel(): void
+    {
+        $folder = storage_path('framework/testing/penandatangan');
+        @mkdir($folder, 0777, true);
+        $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==');
+        file_put_contents("$folder/ttd.png", $png);
+        file_put_contents("$folder/stempel.png", $png);
+        config(['sertifikat.gambar.ttd' => "$folder/ttd.png", 'sertifikat.gambar.stempel' => "$folder/stempel.png"]);
+
+        $this->mahasiswaSelesai();
+        $html = $this->actingAs(User::factory()->create(['role' => 'admin']))
+            ->get(route('admin.penilaian.index', ['tab' => 'sertifikat']))
+            ->assertOk()
+            ->assertSee('Herlina Prasetyowati Sambodo, SST., M.Si')
+            ->assertSee('Terkunci')
+            ->assertDontSee('name="nama_penandatangan"', false)
+            ->getContent();
+
+        $this->assertStringContainsString('class="c-ttd-img" src="data:image/png;base64,', $html);
+        $this->assertStringContainsString('class="c-stempel" src="data:image/png;base64,', $html);
     }
 }

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Support\Notif;
+use App\Support\Penandatangan;
 use App\Http\Controllers\Controller;
 use App\Models\Pengajuan;
 use App\Models\Sertifikat;
@@ -45,8 +46,7 @@ class SertifikatController extends Controller
             $nomorUnik->ignore($sertifikat->id);
         }
 
-        foreach (['nama_penerima', 'nim', 'nama_kampus', 'program_studi', 'nomor_sertifikat', 'nama_instansi',
-                     'jabatan_penandatangan', 'nama_penandatangan', 'nip_penandatangan'] as $kolom) {
+        foreach (['nama_penerima', 'nim', 'nama_kampus', 'program_studi', 'nomor_sertifikat'] as $kolom) {
             if (is_string($request->input($kolom))) {
                 $request->merge([$kolom => trim(preg_replace('/\s+/', ' ', $request->input($kolom)))]);
             }
@@ -58,13 +58,9 @@ class SertifikatController extends Controller
             'nama_kampus' => ['required', 'string', 'max:150'],
             'program_studi' => ['required', 'string', 'max:150'],
             'nomor_sertifikat' => ['required', 'string', 'max:100', $nomorUnik],
-            'nama_instansi' => ['required', 'string', 'max:150'],
             'tanggal_mulai' => ['required', 'date_format:Y-m-d'],
             'tanggal_selesai' => ['required', 'date_format:Y-m-d', 'after_or_equal:tanggal_mulai'],
             'tanggal_terbit' => ['required', 'date_format:Y-m-d', 'after_or_equal:tanggal_selesai', 'before_or_equal:today'],
-            'jabatan_penandatangan' => ['required', 'string', 'max:150'],
-            'nama_penandatangan' => ['required', 'string', 'max:150'],
-            'nip_penandatangan' => ['nullable', 'string', 'max:50'],
         ], [
             'nama_penerima.required' => 'Nama mahasiswa wajib diisi.',
             'nim.required' => 'NIM wajib diisi.',
@@ -72,15 +68,12 @@ class SertifikatController extends Controller
             'program_studi.required' => 'Jurusan / program studi wajib diisi.',
             'nomor_sertifikat.required' => 'Nomor sertifikat wajib diisi.',
             'nomor_sertifikat.unique' => 'Nomor sertifikat sudah dipakai sertifikat lain.',
-            'nama_instansi.required' => 'Nama instansi wajib diisi.',
             'tanggal_mulai.required' => 'Masa mulai wajib diisi.',
             'tanggal_selesai.required' => 'Masa selesai wajib diisi.',
             'tanggal_selesai.after_or_equal' => 'Masa selesai tidak boleh sebelum masa mulai.',
             'tanggal_terbit.required' => 'Tanggal terbit wajib diisi.',
             'tanggal_terbit.after_or_equal' => 'Tanggal terbit tidak boleh sebelum masa selesai magang.',
             'tanggal_terbit.before_or_equal' => 'Tanggal terbit tidak boleh melebihi hari ini.',
-            'jabatan_penandatangan.required' => 'Jabatan pejabat wajib diisi.',
-            'nama_penandatangan.required' => 'Nama pejabat wajib diisi.',
         ]);
     }
 
@@ -125,13 +118,11 @@ class SertifikatController extends Controller
             $sertifikat->nama_kampus = $data['nama_kampus'];
             $sertifikat->program_studi = $data['program_studi'];
             $sertifikat->nomor_sertifikat = $data['nomor_sertifikat'];
-            $sertifikat->nama_instansi = $data['nama_instansi'];
             $sertifikat->tanggal_mulai = $data['tanggal_mulai'];
             $sertifikat->tanggal_selesai = $data['tanggal_selesai'];
             $sertifikat->tanggal_terbit = $data['tanggal_terbit'];
-            $sertifikat->jabatan_penandatangan = $data['jabatan_penandatangan'];
-            $sertifikat->nama_penandatangan = $data['nama_penandatangan'];
-            $sertifikat->nip_penandatangan = $data['nip_penandatangan'] ?? null;
+            // Instansi & pejabat dikunci (config/sertifikat.php); isian dari form diabaikan.
+            $sertifikat->fill(Penandatangan::kolom());
             // Sertifikat kini dibuat dari editor; tautan dokumen luar tidak dipakai lagi.
             $sertifikat->file_url = null;
 

@@ -152,7 +152,8 @@ class MahasiswaController extends Controller
         $filter = $request->validate([
             'q' => 'nullable|string|max:150',
 
-            'status' => 'nullable|in:semua,belum,pengajuan,diterima,belum_mulai,berlangsung,selesai,ditolak',
+            // Nilai lama (belum, pengajuan, ditolak, ...) dari tautan lama dianggap "semua".
+            'status' => 'nullable|string|max:30',
 
             'tanggal' => 'nullable|in:semua,bulan,tahun',
         ]);
@@ -177,7 +178,10 @@ class MahasiswaController extends Controller
                 'p.id as pengajuan_terakhir_id',
                 'p.status as status_pengajuan_terakhir',
                 'p.status_pelaksanaan as status_pelaksanaan_terakhir',
-            ]);
+            ])
+            // Hanya mahasiswa yang diterima magang; yang belum mengajukan,
+            // menunggu verifikasi, atau ditolak ada di Verifikasi Magang.
+            ->where('p.status', 'diterima');
 
         /*
         |--------------------------------------------------------------------------
@@ -209,37 +213,8 @@ class MahasiswaController extends Controller
 
         $status = $filter['status'] ?? 'semua';
 
-        switch ($status) {
-
-            case 'belum':
-                $query->whereNull('p.id');
-                break;
-
-            case 'pengajuan':
-                $query->whereIn('p.status', [
-                    'diproses',
-                    'diverifikasi',
-                    'perlu_revisi',
-                ]);
-                break;
-
-            case 'diterima':
-                $query->where('p.status', 'diterima');
-                break;
-
-            case 'belum_mulai':
-            case 'berlangsung':
-            case 'selesai':
-
-                $query
-                    ->where('p.status', 'diterima')
-                    ->where('p.status_pelaksanaan', $status);
-
-                break;
-
-            case 'ditolak':
-                $query->where('p.status', 'ditolak');
-                break;
+        if (in_array($status, ['belum_mulai', 'berlangsung', 'selesai'], true)) {
+            $query->where('p.status_pelaksanaan', $status);
         }
 
         /*

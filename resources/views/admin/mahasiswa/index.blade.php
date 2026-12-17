@@ -7,61 +7,23 @@
 @section('content')
 
 @php
+    // Data Mahasiswa hanya berisi mahasiswa yang diterima magang di BPS.
+    // Status pengajuan (menunggu/ditolak) dikelola di halaman Verifikasi Magang.
     $cards = [
-        [
-            'Total Mahasiswa',
-            'total',
-            'semua',
-            'people',
-            'blue'
-        ],
-        [
-            'Dalam Pengajuan',
-            'pengajuan',
-            'pengajuan',
-            'hourglass-split',
-            'orange'
-        ],
-        [
-            'Diterima',
-            'diterima',
-            'diterima',
-            'check-circle',
-            'green'
-        ],
-        [
-            'Aktif Magang',
-            'berlangsung',
-            'berlangsung',
-            'briefcase',
-            'blue'
-        ],
-        [
-            'Selesai Magang',
-            'selesai',
-            'selesai',
-            'mortarboard',
-            'purple'
-        ],
-        [
-            'Ditolak',
-            'ditolak',
-            'ditolak',
-            'x-circle',
-            'red'
-        ],
+        ['Belum Mulai Magang', 'belum_mulai', 'belum_mulai', 'hourglass-split', 'orange'],
+        ['Aktif Magang', 'berlangsung', 'berlangsung', 'briefcase', 'blue'],
+        ['Selesai Magang', 'selesai', 'selesai', 'mortarboard', 'purple'],
+        ['Total Mahasiswa Magang', 'diterima', 'semua', 'people', 'green'],
     ];
 
     $tabs = [
-        'pengajuan' => 'Pengajuan',
-        'diterima' => 'Diterima',
+        'belum_mulai' => 'Belum Mulai',
         'berlangsung' => 'Aktif Magang',
         'selesai' => 'Selesai',
-        'ditolak' => 'Ditolak',
         'semua' => 'Semua',
     ];
 
-    $statusAktif = request('status', 'semua') ?: 'semua';
+    $statusAktif = array_key_exists(request('status'), $tabs) ? request('status') : 'semua';
 
     $tanggalAktif = request('tanggal', 'semua') ?: 'semua';
 @endphp
@@ -348,21 +310,11 @@
             <h1>Data Mahasiswa</h1>
 
             <p>
-                Kelola identitas, riwayat pengajuan,
-                dan perkembangan pelaksanaan magang
-                mahasiswa BPS Kota Batu.
+                Mahasiswa yang diterima magang di BPS Kota Batu
+                beserta perkembangan pelaksanaan magangnya.
             </p>
 
         </div>
-
-        <a href="{{ route('admin.mahasiswa.create') }}"
-           class="sa-btn sa-btn-primary">
-
-            <i class="bi bi-plus-lg"></i>
-
-            Tambah Mahasiswa
-
-        </a>
 
     </header>
 
@@ -427,7 +379,7 @@
          CARD STATISTIK
     ================================================= --}}
 
-    <div class="sa-stats dm-stats-6">
+    <div class="sa-stats">
 
         @foreach($cards as [
             $label,
@@ -492,8 +444,8 @@
 
                 <p class="sa-panel-description">
 
-                    Informasi mahasiswa berdasarkan data
-                    dan pengajuan terakhir di SIMASTA.
+                    Mahasiswa yang pengajuan magangnya
+                    sudah diterima admin.
 
                 </p>
 
@@ -534,7 +486,7 @@
 
                     ({{ $statistik[
                         $key === 'semua'
-                            ? 'total'
+                            ? 'diterima'
                             : $key
                     ] ?? 0 }})
 

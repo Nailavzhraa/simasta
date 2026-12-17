@@ -12,14 +12,8 @@
             ->locale('id')->translatedFormat('d M Y')
         : '—';
 
+    // Total = seluruh pengajuan (menunggu + diterima + ditolak), di kolom terakhir.
     $statistik = [
-        [
-            'label' => 'Total Pengajuan',
-            'jumlah' => $hitung['semua'],
-            'warna' => 'blue',
-            'icon' => 'bi-files',
-            'status' => '',
-        ],
         [
             'label' => 'Menunggu Verifikasi',
             'jumlah' => $hitung['diproses'],
@@ -40,6 +34,13 @@
             'warna' => 'red',
             'icon' => 'bi-x-circle',
             'status' => 'ditolak',
+        ],
+        [
+            'label' => 'Total Pengajuan',
+            'jumlah' => $hitung['semua'],
+            'warna' => 'blue',
+            'icon' => 'bi-files',
+            'status' => '',
         ],
     ];
 @endphp

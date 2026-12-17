@@ -21,6 +21,11 @@
     .ce-field label b { color:#dc2626; }
     .ce-field input { width:100%; height:36px; padding:7px 10px; border:1px solid #d6e0eb; border-radius:8px; font:12.5px Arial,sans-serif; color:#1e293b; background:#fff; }
     .ce-field input:focus { outline:none; border-color:#2563eb; box-shadow:0 0 0 3px rgba(37,99,235,.1); }
+    .ce-field input[readonly] { background:#f1f5f9; color:#475569; cursor:not-allowed; }
+    .ce-lock { margin-left:auto; font-size:10px; letter-spacing:.03em; color:#64748b; background:#eef2f7; border-radius:999px; padding:3px 8px; text-transform:none; }
+    .ce-lock i { color:#64748b !important; }
+    .ce-note { margin:2px 0 10px; font-size:11.5px; color:#166534; display:flex; gap:6px; align-items:flex-start; line-height:1.4; }
+    .ce-note-warn { color:#b45309; }
     .ce-field.is-invalid input { border-color:#dc2626; background:#fffafa; }
     .ce-err { color:#b91c1c; font-size:11px; font-weight:600; margin-top:4px; }
     .ce-preview { overflow:auto; padding:22px; background:#e9eef5; display:flex; flex-direction:column; gap:10px; }
@@ -69,18 +74,25 @@
                     <div class="ce-field"><label for="ce-tanggal_terbit">Tanggal Terbit <b>*</b></label><input id="ce-tanggal_terbit" name="tanggal_terbit" type="date" max="{{ today()->format('Y-m-d') }}" data-cert-key="terbit"></div>
                 </div>
 
-                <div class="ce-group">
-                    <h4><i class="bi bi-building"></i> Instansi &amp; Pejabat</h4>
-                    <div class="ce-field"><label for="ce-nama_instansi">Nama Instansi <b>*</b></label><input id="ce-nama_instansi" name="nama_instansi" maxlength="150" data-cert-key="instansi"></div>
-                    <div class="ce-field"><label for="ce-jabatan_penandatangan">Jabatan Pejabat <b>*</b></label><input id="ce-jabatan_penandatangan" name="jabatan_penandatangan" maxlength="150" data-cert-key="jabatan"></div>
-                    <div class="ce-field"><label for="ce-nama_penandatangan">Nama Pejabat <b>*</b></label><input id="ce-nama_penandatangan" name="nama_penandatangan" maxlength="150" data-cert-key="pejabat"></div>
-                    <div class="ce-field"><label for="ce-nip_penandatangan">NIP Pejabat</label><input id="ce-nip_penandatangan" name="nip_penandatangan" maxlength="50" inputmode="numeric" data-cert-key="nip"></div>
+                @php($pj = \App\Support\Penandatangan::kolom())
+                <div class="ce-group ce-locked">
+                    <h4><i class="bi bi-building"></i> Instansi &amp; Pejabat <span class="ce-lock"><i class="bi bi-lock-fill"></i> Terkunci</span></h4>
+                    {{-- Tanpa atribut name: tidak dikirim, server selalu memakai config/sertifikat.php. --}}
+                    <div class="ce-field"><label for="ce-nama_instansi">Nama Instansi</label><input id="ce-nama_instansi" value="{{ $pj['nama_instansi'] }}" readonly tabindex="-1"></div>
+                    <div class="ce-field"><label for="ce-jabatan_penandatangan">Jabatan Pejabat</label><input id="ce-jabatan_penandatangan" value="{{ $pj['jabatan_penandatangan'] }}" readonly tabindex="-1"></div>
+                    <div class="ce-field"><label for="ce-nama_penandatangan">Nama Pejabat</label><input id="ce-nama_penandatangan" value="{{ $pj['nama_penandatangan'] }}" readonly tabindex="-1"></div>
+                    <div class="ce-field"><label for="ce-nip_penandatangan">NIP Pejabat</label><input id="ce-nip_penandatangan" value="{{ $pj['nip_penandatangan'] }}" readonly tabindex="-1"></div>
+                    @if(\App\Support\Penandatangan::gambarLengkap())
+                        <p class="ce-note"><i class="bi bi-patch-check-fill"></i> Tanda tangan dan stempel otomatis terpasang di sertifikat.</p>
+                    @else
+                        <p class="ce-note ce-note-warn"><i class="bi bi-exclamation-triangle-fill"></i> File tanda tangan/stempel belum terpasang di server (storage/app/private/penandatangan).</p>
+                    @endif
                 </div>
             </div>
 
             <div class="ce-preview">
                 <div class="ce-preview-label"><span></span> Pratinjau langsung — sama persis dengan PDF</div>
-                <div class="bps-cert-frame"><x-sertifikat-bps id="ce-cert" /></div>
+                <div class="bps-cert-frame"><x-sertifikat-bps id="ce-cert" :data="['instansi' => $pj['nama_instansi'], 'jabatan' => $pj['jabatan_penandatangan'], 'pejabat' => $pj['nama_penandatangan'], 'nip' => $pj['nip_penandatangan']]" /></div>
             </div>
         </form>
 

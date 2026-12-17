@@ -112,9 +112,6 @@
                 @endif
                 <tbody>
                 @php
-                    $pejabatTerakhir = $tabAktif === 'sertifikat'
-                        ? \App\Models\Sertifikat::where('status', 'terbit')->whereNotNull('nama_penandatangan')->latest('diterbitkan_at')->first()
-                        : null;
                     $usulanNomor = sprintf('%03d/MAGANG/BPS-3579/%s',
                         \App\Models\Sertifikat::where('status', 'terbit')->count() + 1, now()->year);
                 @endphp
@@ -178,13 +175,9 @@
                                         'nama_kampus' => $sertifikat?->nama_kampus ?: ($profilMhs?->perguruan_tinggi ?? ''),
                                         'program_studi' => $sertifikat?->program_studi ?: ($profilMhs?->program_studi ?? ''),
                                         'nomor_sertifikat' => $sertifikat?->nomor_sertifikat ?: $usulanNomor,
-                                        'nama_instansi' => $sertifikat?->nama_instansi && $sertifikat->nama_instansi !== 'BPS Kota Batu' ? $sertifikat->nama_instansi : 'Badan Pusat Statistik Kota Batu',
                                         'tanggal_mulai' => $sertifikat?->tanggal_mulai?->format('Y-m-d') ?: $pengajuan->tanggal_mulai_aktual?->format('Y-m-d'),
                                         'tanggal_selesai' => $sertifikat?->tanggal_selesai?->format('Y-m-d') ?: $pengajuan->tanggal_selesai_aktual?->format('Y-m-d'),
                                         'tanggal_terbit' => $sertifikat?->tanggal_terbit?->format('Y-m-d') ?: today()->format('Y-m-d'),
-                                        'jabatan_penandatangan' => $sertifikat?->jabatan_penandatangan ?: ($pejabatTerakhir?->jabatan_penandatangan ?? 'Kepala Badan Pusat Statistik Kota Batu'),
-                                        'nama_penandatangan' => $sertifikat?->nama_penandatangan ?: ($pejabatTerakhir?->nama_penandatangan ?? ''),
-                                        'nip_penandatangan' => $sertifikat?->nip_penandatangan ?: ($pejabatTerakhir?->nip_penandatangan ?? ''),
                                     ];
                                 @endphp
                                 <div class="ps-buttons">

@@ -158,7 +158,9 @@
     <header class="pmw-hero sim-hero">
         <div>
             <h1>Pengajuan Magang</h1>
-            <p>{{ $aktif ? 'Pantau status pengajuan magangmu, lihat ringkasan data, dan dokumen yang sudah kamu kirim.' : 'Lengkapi pengajuan dalam lima langkah. Progres pengisian disimpan otomatis, sehingga kamu dapat melanjutkannya nanti.' }}</p>
+            @unless ($aktif)
+                <p>Lengkapi pengajuan dalam lima langkah. Progres pengisian disimpan otomatis, sehingga kamu dapat melanjutkannya nanti.</p>
+            @endunless
         </div>
         <div class="pmw-hero-icon sim-hero-icon"><i class="bi bi-file-earmark-text"></i></div>
     </header>

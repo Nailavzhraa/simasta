@@ -16,6 +16,10 @@
         'jabatan' => '', 'pejabat' => '', 'nip' => '',
     ];
     $kosong = fn ($v, $ph) => filled($v) ? $v : $ph;
+    // Tanda tangan & stempel hanya untuk sertifikat yang ditandatangani pejabat yang dikunci.
+    $pakaiTtd = \App\Support\Penandatangan::milikPejabat($d['pejabat']);
+    $ttd = $pakaiTtd ? \App\Support\Penandatangan::gambar('ttd') : null;
+    $stempel = $pakaiTtd ? \App\Support\Penandatangan::gambar('stempel') : null;
 @endphp
 
 @once
@@ -50,7 +54,9 @@
     .bps-cert .c-periode { font-size:14px; font-weight:700; color:#1a4a7a; }
     .bps-cert .c-ttd { margin-top:18px; font-size:13px; color:#4b5563; line-height:1.4; }
     .bps-cert .c-jabatan { font-size:13px; font-weight:700; color:#1a4a7a; }
-    .bps-cert .c-ttd-space { height:56px; }
+    .bps-cert .c-ttd-space { height:76px; width:360px; position:relative; }
+    .bps-cert .c-ttd-img { position:absolute; left:50%; top:-6px; height:86px; width:auto; transform:translateX(-50%); z-index:2; }
+    .bps-cert .c-stempel { position:absolute; left:62px; top:-24px; width:110px; height:auto; opacity:.9; z-index:1; transform:rotate(-8deg); }
     .bps-cert .c-pejabat { font-size:15px; font-weight:800; color:#1a4a7a; }
     .bps-cert .c-nip { font-size:13px; color:#4b5563; margin-top:1px; }
     .bps-cert .is-empty { color:#a3b1c2 !important; }
@@ -113,7 +119,10 @@
             <span data-cert="kota">{{ $d['kota'] }}</span>, <span data-cert="terbit" data-ph="[Tanggal Terbit]" class="{{ blank($d['terbit']) ? 'is-empty' : '' }}">{{ $kosong($d['terbit'], '[Tanggal Terbit]') }}</span>
             <div class="c-jabatan {{ blank($d['jabatan']) ? 'is-empty' : '' }}" data-cert="jabatan" data-ph="[Jabatan Pejabat]">{{ $kosong($d['jabatan'], '[Jabatan Pejabat]') }}</div>
         </div>
-        <div class="c-ttd-space"></div>
+        <div class="c-ttd-space">
+            @if($stempel)<img class="c-stempel" src="{{ $stempel }}" alt="">@endif
+            @if($ttd)<img class="c-ttd-img" src="{{ $ttd }}" alt="">@endif
+        </div>
         <div class="c-pejabat {{ blank($d['pejabat']) ? 'is-empty' : '' }}" data-cert="pejabat" data-ph="[Nama Pejabat]">{{ $kosong($d['pejabat'], '[Nama Pejabat]') }}</div>
         <div class="c-nip">NIP. <span data-cert="nip" data-ph="[NIP Pejabat]" class="{{ blank($d['nip']) ? 'is-empty' : '' }}">{{ $kosong($d['nip'], '[NIP Pejabat]') }}</span></div>
     </div>

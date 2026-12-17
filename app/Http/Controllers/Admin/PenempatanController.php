@@ -355,7 +355,7 @@ class PenempatanController extends Controller
             'Penempatan Magang Ditetapkan',
             'Kamu ditempatkan di Tim Kerja ' . ($pengajuan->timKerja?->nama ?: '-')
                 . ' dengan pembimbing lapangan ' . ($pengajuan->pembimbingRef?->nama ?: '-')
-                . '. Jobdesk dapat dilihat di menu Profil > Posisi Magang.',
+                . '. Jobdesk dapat dilihat di menu Profil > Penempatan Posisi Magang.',
             Notif::rute('mahasiswa.profil'),
             'info'
         );

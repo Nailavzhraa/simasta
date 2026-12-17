@@ -521,7 +521,7 @@
 
         <button type="button" class="pf-tab" data-tab="posisi">
 
-            <i class="bi {{ $diterima ? 'bi-people' : 'bi-lock-fill' }}"></i> Posisi Magang
+            <i class="bi {{ $diterima ? 'bi-people' : 'bi-lock-fill' }}"></i> Penempatan Posisi Magang
 
         </button>
 
@@ -799,7 +799,7 @@
 
         <div class="pos">
 
-            <h3 class="pf-title"><i class="bi bi-people orange"></i> Posisi Magang</h3>
+            <h3 class="pf-title"><i class="bi bi-people orange"></i> Penempatan Posisi Magang</h3>
 
 
             @if(!$diterima)
@@ -852,7 +852,7 @@
 
 (function () {
 
-    // ===== tab Data Profil / Posisi Magang =====
+    // ===== tab Data Profil / Penempatan Posisi Magang =====
 
     var tabs = document.querySelectorAll('.pf-tab'), panels = document.querySelectorAll('.pf-panel');
 

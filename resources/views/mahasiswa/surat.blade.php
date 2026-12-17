@@ -937,6 +937,57 @@
     .sk-completion-wait-status { display:inline-flex; align-items:center; gap:7px; margin-top:18px; padding:8px 13px; background:#fff7ed; border-radius:99px; color:#b45309; font-weight:700; font-size:11px; }
     .sk-completion-help { display:flex; gap:10px; align-items:flex-start; margin-top:16px; padding:14px 16px; border:1px solid #dbeafe; border-radius:10px; background:#eff6ff; color:#1e40af; line-height:1.7; font-size:12px; }
     @media(max-width:650px) { .sk-completion { padding:15px; } .sk-completion-actions .sk-btn { width:100%; } }
+
+    /* ===== Alur LoA (3 langkah) ===== */
+    .skf{padding:0 !important;overflow:hidden}
+    .skf-steps{list-style:none;margin:0;padding:16px 20px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;background:#f7faff;border-bottom:1px solid #e6edf6}
+    .skf-step{display:flex;align-items:center;gap:10px;color:#8496ab}
+    .skf-dot{flex:0 0 30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:800;background:#fff;border:2px solid #d5dfeb;color:#8496ab}
+    .skf-text{display:flex;flex-direction:column;line-height:1.3;min-width:0}
+    .skf-text strong{font-size:12.5px;color:inherit}
+    .skf-text small{font-size:10.5px;color:#9aaabb}
+    .skf-step.active{color:#1d4f8b}
+    .skf-step.active .skf-dot{background:#2563eb;border-color:#2563eb;color:#fff;box-shadow:0 0 0 4px #dbe7ff}
+    .skf-step.done{color:#0f7a4f}
+    .skf-step.done .skf-dot{background:#16a34a;border-color:#16a34a;color:#fff}
+    .skf-step.gagal{color:#b91c1c}
+    .skf-step.gagal .skf-dot{background:#dc2626;border-color:#dc2626;color:#fff}
+    .skf-body{padding:20px 22px}
+    .skf-title h2{margin:6px 0 4px;font-size:17px;color:#173e6c}
+    .skf-title p{margin:0 0 14px;font-size:12px;color:#6a7e95;line-height:1.6}
+    .skf-badge{display:inline-block;font-size:10.5px;font-weight:800;padding:3px 9px;border-radius:20px;background:#e8f0ff;color:#2457a6}
+    .skf-badge.wait{background:#fff3e0;color:#b45309}
+    .skf-badge.done{background:#e6f7ee;color:#0f7a4f}
+    .skf-badge.gagal{background:#fdecec;color:#b91c1c}
+    .skf-atas-nama{display:flex;align-items:center;gap:8px;padding:9px 12px;margin-bottom:14px;border-radius:9px;background:#f4f8fd;font-size:12px;color:#40597a}
+    .skf-wajib{color:#dc2626}
+    .skf-doc{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid #e2e9f2;border-radius:11px;background:#fbfdff}
+    .skf-doc.terbit{border-color:#bfe6cf;background:#f3fbf6}
+    .skf-doc-ico{font-size:24px;color:#16a34a}
+    .skf-doc-ico.wait{color:#d97706}
+    .skf-doc-info{flex:1;min-width:0;display:flex;flex-direction:column}
+    .skf-doc-info strong{font-size:13px;color:#1e3a5f}
+    .skf-doc-info small{font-size:11px;color:#8496ab}
+    .skf-kv{margin:12px 0 0;display:grid;grid-template-columns:150px 1fr;gap:6px 12px;font-size:12px}
+    .skf-kv dt{color:#8496ab;font-weight:700}
+    .skf-kv dd{margin:0;color:#334e6b;white-space:pre-wrap;overflow-wrap:anywhere}
+    .skf-catatan{margin-top:12px;padding:11px 13px;border-radius:10px;background:#fef2f2;border:1px solid #fecaca;color:#7f1d1d;font-size:12px;line-height:1.6;white-space:pre-wrap}
+    .skf-catatan strong{display:block;margin-bottom:2px}
+    .skf-catatan.info{background:#f4f8fd;border-color:#dbe7f5;color:#334e6b}
+    @media (max-width:760px){ .skf-steps{grid-template-columns:1fr} .skf-kv{grid-template-columns:1fr} }
+    .sk-tab-chip{display:inline-block;margin-left:4px;padding:2px 7px;border-radius:20px;background:#eef2f7;color:#64748b;font-size:9.5px;font-weight:800;letter-spacing:.2px}
+    .sk-tab-chip.wajib{background:#fdecec;color:#b91c1c}
+    .skf-badge.opsional{background:#eef2f7;color:#64748b}
+    .skf-opsional{display:flex;gap:10px;align-items:flex-start;padding:11px 13px;margin-bottom:14px;border-radius:10px;background:#eff6ff;border:1px solid #dbeafe;color:#1e40af;font-size:12px;line-height:1.6}
+    .skf-opsional i{font-size:15px;margin-top:1px}
+    .skf-doc-ico.biru{color:#2563eb}
+    .skf-hitung{padding:6px 12px;border-radius:10px;background:#e8f0ff;color:#2457a6;font-size:11px;white-space:nowrap}
+    .skf-hitung strong{font-size:17px;margin-right:2px}
+    .skf-cek-judul{margin:16px 0 8px;font-size:12px;font-weight:800;color:#173e6c}
+    .skf-cek{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+    .skf-cek li{display:flex;align-items:center;gap:9px;padding:9px 12px;border:1px solid #e6edf6;border-radius:9px;font-size:12px;color:#40597a}
+    .skf-cek li i{color:#2563eb;font-size:14px}
+    .skf-cek li a{margin-left:auto;font-weight:700;color:#2563eb;text-decoration:none;white-space:nowrap}
 </style>
 
 <div class="sk-page">
@@ -977,31 +1028,15 @@
 
     {{-- HEADER --}}
 
-    <div class="sk-hero">
+    <div class="sk-hero sim-hero">
 
         <div>
 
-            <div class="sk-eyebrow">
-
-                LAYANAN DOKUMEN MAGANG
-
-            </div>
-
             <h1>Surat Keterangan</h1>
-
-            <p>
-
-                Ajukan Letter of Acceptance (LoA),
-
-                pantau proses penerbitan surat,
-
-                dan akses dokumen resmi dari BPS Kota Batu.
-
-            </p>
 
         </div>
 
-        <div class="sk-hero-icon">
+        <div class="sk-hero-icon sim-hero-icon">
 
             <i class="bi bi-envelope-paper"></i>
 
@@ -1104,6 +1139,7 @@
             <i class="bi bi-file-earmark-check"></i>
 
             Surat Diterima Magang (LoA)
+            <span class="sk-tab-chip">Opsional</span>
 
         </a>
 
@@ -1118,6 +1154,7 @@
             <i class="bi bi-award"></i>
 
             Surat Selesai Magang
+            <span class="sk-tab-chip wajib">Wajib</span>
 
         </a>
 
@@ -1125,457 +1162,227 @@
 
     @if($tabAktif === 'loa')
 
-        {{-- INFORMASI LOA --}}
-
-        <div class="sk-panel">
-
-            <div class="sk-panel-title">
-
-                <div class="sk-stat-icon sk-blue">
-
-                    <i class="bi bi-info-circle"></i>
-
-                </div>
-
-                <div>
-
-                    <h2>Letter of Acceptance (LoA)</h2>
-
-                    <p>
-
-                        Surat resmi yang menyatakan bahwa kamu
-
-                        diterima magang di BPS Kota Batu.
-
-                    </p>
-
-                </div>
-
-            </div>
-
-            <div class="sk-note" style="margin-top:0">
-
-                <strong>Informasi</strong>
-
-                Permintaan LoA dapat digunakan untuk administrasi
-
-                kampus atau persyaratan akademik.
-
-                Pengajuan LoA berlaku bagi mahasiswa
-
-                yang sudah diterima magang.
-
-            </div>
-
-        </div>
-
-        {{-- FORM PERMINTAAN LOA --}}
-
-        @if(!$suratLoa)
-
-            <div class="sk-panel">
-
-                <div class="sk-panel-title">
-
-                    <div class="sk-stat-icon sk-green">
-
-                        <i class="bi bi-send"></i>
-
-                    </div>
-
-                    <div>
-
-                        <h2>Ajukan Permintaan LoA</h2>
-
-                        <p>
-
-                            Isi keperluan surat sebelum mengirim
-
-                            permintaan kepada Admin BPS Kota Batu.
-
-                        </p>
-
-                    </div>
-
-                </div>
-
-                <form
-
-                    id="sk-loa-form"
-
-                    method="POST"
-
-                    action="{{ route('mahasiswa.surat.loa.ajukan') }}"
-
-                    style="margin-top:18px"
-
-                >
-
-                    @csrf
-
-                    <div class="sk-form-grid">
-
-                        <div class="sk-field">
-
-                            <label for="sk-nama">
-
-                                Nama Mahasiswa
-
-                            </label>
-
-                            <input
-
-                                id="sk-nama"
-
-                                class="sk-input"
-
-                                type="text"
-
-                                value="{{ auth()->user()->name ?? '' }}"
-
-                                readonly
-
-                            >
-
-                        </div>
-
-                        <div class="sk-field">
-
-                            <label for="sk-jenis">
-
-                                Jenis Surat
-
-                            </label>
-
-                            <input
-
-                                id="sk-jenis"
-
-                                class="sk-input"
-
-                                type="text"
-
-                                value="Letter of Acceptance (LoA)"
-
-                                readonly
-
-                            >
-
-                        </div>
-
-                    </div>
-
-                    <div class="sk-field">
-
-                        <label for="sk-keperluan">
-
-                            Keperluan Surat
-
-                        </label>
-
-                        <select
-
-                            id="sk-keperluan"
-
-                            class="sk-select"
-
-                            name="keperluan"
-
-                            required
-
-                        >
-
-                            <option value="">
-
-                                Pilih keperluan
-
-                            </option>
-
-                            <option value="Administrasi kampus" @selected(old('keperluan') === 'Administrasi kampus')>
-
-                                Administrasi kampus
-
-                            </option>
-
-                            <option value="Persyaratan akademik" @selected(old('keperluan') === 'Persyaratan akademik')>
-
-                                Persyaratan akademik
-
-                            </option>
-
-                            <option value="Konfirmasi penerimaan magang" @selected(old('keperluan') === 'Konfirmasi penerimaan magang')>
-
-                                Konfirmasi penerimaan magang
-
-                            </option>
-
-                            <option value="Lainnya" @selected(old('keperluan') === 'Lainnya')>
-
-                                Keperluan lainnya
-
-                            </option>
-
-                        </select>
-
-                    </div>
-
-                    <div class="sk-field">
-
-                        <label for="sk-deskripsi">
-
-                            Deskripsi / Keterangan Permintaan
-
-                        </label>
-
-                        <textarea
-
-                            id="sk-deskripsi"
-
-                            name="deskripsi"
-
-                            class="sk-textarea"
-
-                            required
-
-                            minlength="10"
-
-                            maxlength="3000"
-
-                            placeholder="Contoh: Saya membutuhkan Surat Bukti Diterima Magang untuk diserahkan kepada pihak kampus sebagai persyaratan administrasi."
-
-                        >{{ old('deskripsi') }}</textarea>
-
-                        <div class="sk-hint">
-
-                            Jelaskan tujuan penggunaan LoA
-
-                            agar Admin dapat menyiapkan surat
-
-                            sesuai kebutuhan.
-
-                        </div>
-
-                    </div>
-
-                    <div class="sk-actions">
-
-                        <span class="sk-hint">
-
-                            Permintaan akan diproses oleh
-
-                            Admin BPS Kota Batu.
-
+        @php
+            // 1 = belum ajukan, 2 = diproses admin (atau ditolak), 3 = LoA terbit
+            $langkahLoa = !$suratLoa ? 1 : ($statusLoa === 'terbit' ? 3 : 2);
+            $loaDitolak = $statusLoa === 'ditolak';
+            $daftarLangkahLoa = [
+                1 => ['Ajukan permintaan', 'Pilih keperluan & jelaskan singkat'],
+                2 => ['Diproses Admin BPS', 'Surat disiapkan & ditandatangani'],
+                3 => ['LoA terbit', 'Buka atau unduh suratnya'],
+            ];
+        @endphp
+
+        {{-- ALUR LoA: 3 langkah --}}
+        <div class="sk-panel skf">
+            <ol class="skf-steps">
+                @foreach($daftarLangkahLoa as $no => [$judulLangkah, $ketLangkah])
+                    @php
+                        $kelasLangkah = ($no < $langkahLoa || $langkahLoa === 3) ? 'done' : ($no === $langkahLoa ? 'active' : '');
+                        if ($no === 2 && $loaDitolak) $kelasLangkah = 'gagal';
+                    @endphp
+                    <li class="skf-step {{ $kelasLangkah }}">
+                        <span class="skf-dot">
+                            @if($kelasLangkah === 'done')<i class="bi bi-check-lg"></i>@elseif($kelasLangkah === 'gagal')<i class="bi bi-x-lg"></i>@else{{ $no }}@endif
                         </span>
+                        <span class="skf-text"><strong>{{ $judulLangkah }}</strong><small>{{ $ketLangkah }}</small></span>
+                    </li>
+                @endforeach
+            </ol>
 
-                        <button
-
-                            type="submit"
-
-                            class="sk-btn"
-
-                        >
-
-                            <i class="bi bi-send"></i>
-
-                            Ajukan Permintaan LoA
-
-                        </button>
-
+            <div class="skf-body">
+                @if($langkahLoa === 1)
+                    <div class="skf-title">
+                        <span class="skf-badge">Langkah 1</span> <span class="skf-badge opsional">Opsional</span>
+                        <h2>Ajukan Letter of Acceptance (LoA)</h2>
+                        <p>LoA adalah surat resmi bahwa kamu <strong>diterima magang di BPS Kota Batu</strong>, biasanya diminta kampus untuk administrasi atau syarat akademik.</p>
                     </div>
 
-                </form>
-
-            </div>
-
-        @endif
-
-        {{-- STATUS PERMINTAAN LOA --}}
-
-        <div class="sk-panel">
-
-            <div class="sk-panel-title">
-
-                <div class="sk-stat-icon sk-orange">
-
-                    <i class="bi bi-clock-history"></i>
-
-                </div>
-
-                <div>
-
-                    <h2>Status Permintaan LoA</h2>
-
-                    <p>
-
-                        Informasi permintaan dan dokumen LoA.
-
-                    </p>
-
-                </div>
-
-            </div>
-
-            @if($suratLoa)
-
-                <div class="sk-document">
-
-                    <div class="sk-document-left">
-
-                        <div class="sk-stat-icon sk-blue">
-
-                            <i class="bi bi-file-earmark-check"></i>
-
-                        </div>
-
+                    <div class="skf-opsional">
+                        <i class="bi bi-info-circle-fill"></i>
                         <div>
+                            <strong>LoA tidak wajib.</strong>
+                            Tidak semua kampus memintanya. Ajukan hanya jika kampus atau fakultasmu memerlukan surat ini. Kalau tidak perlu, lewati saja tab ini, karena magangmu tetap berjalan seperti biasa.
+                        </div>
+                    </div>
 
-                            <div class="sk-document-name">
+                    <form id="sk-loa-form" method="POST" action="{{ route('mahasiswa.surat.loa.ajukan') }}">
+                        @csrf
+                        <div class="skf-atas-nama"><i class="bi bi-person-badge"></i> Surat atas nama <strong>{{ auth()->user()->mahasiswa?->nama ?: (auth()->user()->name ?? '') }}</strong></div>
 
-                                Surat Bukti Diterima Magang
-
-                            </div>
-
-                            <div class="sk-document-desc">
-
-                                BPS Kota Batu
-
-                            </div>
-
+                        <div class="sk-field">
+                            <label for="sk-keperluan">Keperluan surat <span class="skf-wajib">*</span></label>
+                            <select id="sk-keperluan" class="sk-select" name="keperluan" required>
+                                <option value="">Pilih keperluan</option>
+                                <option value="Administrasi kampus" @selected(old('keperluan') === 'Administrasi kampus')>Administrasi kampus</option>
+                                <option value="Persyaratan akademik" @selected(old('keperluan') === 'Persyaratan akademik')>Persyaratan akademik</option>
+                                <option value="Konfirmasi penerimaan magang" @selected(old('keperluan') === 'Konfirmasi penerimaan magang')>Konfirmasi penerimaan magang</option>
+                                <option value="Lainnya" @selected(old('keperluan') === 'Lainnya')>Keperluan lainnya</option>
+                            </select>
                         </div>
 
+                        <div class="sk-field">
+                            <label for="sk-deskripsi">Keterangan singkat <span class="skf-wajib">*</span></label>
+                            <textarea id="sk-deskripsi" name="deskripsi" class="sk-textarea" required minlength="10" maxlength="3000"
+                                      placeholder="Contoh: Untuk diserahkan ke bagian akademik fakultas sebagai syarat mata kuliah magang.">{{ old('deskripsi') }}</textarea>
+                            <div class="sk-hint">Minimal 10 karakter. Sebutkan untuk apa LoA dipakai agar Admin menyiapkan surat yang sesuai.</div>
+                        </div>
+
+                        <div class="sk-actions">
+                            <span class="sk-hint">Permintaan hanya bisa dikirim sekali.</span>
+                            <button type="submit" class="sk-btn"><i class="bi bi-send"></i> Ajukan Permintaan LoA</button>
+                        </div>
+                    </form>
+
+                @elseif($langkahLoa === 2 && !$loaDitolak)
+                    <div class="skf-title">
+                        <span class="skf-badge wait">Langkah 2</span>
+                        <h2>Permintaan terkirim, LoA sedang disiapkan</h2>
+                        <p>Kamu tidak perlu melakukan apa-apa. Saat LoA terbit, tautannya muncul di sini dan kamu mendapat notifikasi lonceng.</p>
                     </div>
-
-                    <span class="sk-badge {{
-
-                        $statusLoa === 'terbit' ? 'done' :
-
-                        ($statusLoa === 'ditolak' ? 'rejected' : 'wait')
-
-                    }}">
-
-                        {{ $labelStatus[$statusLoa] ?? ucfirst($statusLoa) }}
-
-                    </span>
-
-                </div>
-
-                @if(data_get($suratLoa, 'catatan_admin'))
-
-                    <div class="sk-note">
-
-                        <strong>Catatan Admin</strong>
-
-                        {{ data_get($suratLoa, 'catatan_admin') }}
-
+                    <div class="skf-doc">
+                        <i class="bi bi-hourglass-split skf-doc-ico wait"></i>
+                        <div class="skf-doc-info">
+                            <strong>Letter of Acceptance (LoA)</strong>
+                            <small>Diajukan {{ data_get($suratLoa, 'created_at')?->translatedFormat('j F Y, H.i') ?? '-' }}</small>
+                        </div>
+                        <span class="sk-badge wait">{{ $labelStatus[$statusLoa] ?? 'Menunggu Admin' }}</span>
                     </div>
+                    @if(data_get($suratLoa, 'deskripsi'))
+                        <dl class="skf-kv"><dt>Keterangan permintaan</dt><dd>{{ data_get($suratLoa, 'deskripsi') }}</dd></dl>
+                    @endif
 
+                @elseif($loaDitolak)
+                    <div class="skf-title">
+                        <span class="skf-badge gagal">Ditolak</span>
+                        <h2>Permintaan LoA ditolak</h2>
+                        <p>Baca catatan Admin di bawah. Jika perlu mengajukan ulang, hubungi Admin BPS Kota Batu (menu <a href="{{ route('mahasiswa.bantuan') }}">Bantuan</a>).</p>
+                    </div>
+                    @if(data_get($suratLoa, 'catatan_admin'))
+                        <div class="skf-catatan"><strong>Catatan Admin</strong>{{ data_get($suratLoa, 'catatan_admin') }}</div>
+                    @endif
+
+                @else
+                    <div class="skf-title">
+                        <span class="skf-badge done">Sudah Terbit</span>
+                        <h2>LoA kamu sudah terbit</h2>
+                        <p>Buka suratnya, lalu unduh atau cetak untuk diserahkan ke kampus.</p>
+                    </div>
+                    <div class="skf-doc terbit">
+                        <i class="bi bi-file-earmark-check skf-doc-ico"></i>
+                        <div class="skf-doc-info">
+                            <strong>Letter of Acceptance (LoA){{ data_get($suratLoa, 'nomor_surat') ? ' · ' . data_get($suratLoa, 'nomor_surat') : '' }}</strong>
+                            <small>Terbit {{ (data_get($suratLoa, 'diterbitkan_at') ?? data_get($suratLoa, 'tanggal_surat'))?->translatedFormat('j F Y') ?? '-' }} · BPS Kota Batu</small>
+                        </div>
+                        @if($linkLoa)
+                            <a href="{{ $linkLoa }}" class="sk-btn" target="_blank" rel="noopener noreferrer"><i class="bi bi-box-arrow-up-right"></i> Buka LoA</a>
+                        @endif
+                    </div>
+                    @if(data_get($suratLoa, 'catatan_admin'))
+                        <div class="skf-catatan info"><strong>Catatan Admin</strong>{{ data_get($suratLoa, 'catatan_admin') }}</div>
+                    @endif
                 @endif
-
-                @if($statusLoa === 'terbit' && $linkLoa)
-
-                    <div style="margin-top:16px">
-
-                        <a
-
-                            href="{{ $linkLoa }}"
-
-                            class="sk-btn"
-
-                            target="_blank"
-
-                            rel="noopener noreferrer"
-
-                        >
-
-                            <i class="bi bi-box-arrow-up-right"></i>
-
-                            Buka LoA di Google Drive
-
-                        </a>
-
-                    </div>
-
-                @endif
-
-            @else
-
-                <div class="sk-empty">
-
-                    <div class="sk-empty-icon">
-
-                        <i class="bi bi-envelope-paper"></i>
-
-                    </div>
-
-                    <h3>Belum Ada Permintaan LoA</h3>
-
-                    <p>
-
-                        Kamu belum mempunyai permintaan LoA
-
-                        yang tercatat di sistem.
-
-                    </p>
-
-                </div>
-
-            @endif
-
+            </div>
         </div>
 
     @else
 
-        {{-- SURAT KETERANGAN SELESAI MAGANG --}}
-        <div class="sk-panel">
-            <div class="sk-panel-title">
-                <div class="sk-stat-icon sk-green">
-                    <i class="bi bi-patch-check"></i>
-                </div>
-                <div>
-                    <h2>Surat Keterangan Selesai Magang</h2>
-                    <p>Dokumen resmi BPS Kota Batu yang tersedia setelah selesai magang dan diterbitkan oleh Admin.</p>
-                </div>
-            </div>
+        @php
+            // 1 = magang belum selesai, 2 = selesai & menunggu terbit, 3 = surat terbit
+            [, $akhirMagang] = \App\Http\Controllers\Mahasiswa\LogbookController::periode($pengajuan);
+            $akhirMagang = $akhirMagang ? \Illuminate\Support\Carbon::parse($akhirMagang) : null;
+            $magangSelesai = $pengajuan->status_pelaksanaan === 'selesai';
+            $langkahSel = ($statusSelesai === 'terbit' && $linkSelesai) ? 3 : ($magangSelesai ? 2 : 1);
+            $sisaHariSel = $akhirMagang ? (int) now()->startOfDay()->diffInDays($akhirMagang->copy()->startOfDay(), false) : null;
+            $daftarLangkahSel = [
+                1 => ['Selesaikan masa magang', $akhirMagang ? 'Sampai ' . $akhirMagang->translatedFormat('j F Y') : 'Sesuai periode magang'],
+                2 => ['Diterbitkan Admin BPS', 'Otomatis, tanpa pengajuan'],
+                3 => ['Surat siap dibuka', 'Lewat Google Drive'],
+            ];
+        @endphp
 
-            @if($statusSelesai === 'terbit' && $linkSelesai)
-                {{-- Surat sudah diterbitkan: hanya status dan link, tanpa metadata kosong --}}
-                <div class="sk-completion">
-                    <div class="sk-completion-header">
-                        <div class="sk-document-left">
-                            <div class="sk-stat-icon sk-green">
-                                <i class="bi bi-file-earmark-check"></i>
-                            </div>
-                            <div>
-                                <div class="sk-document-name">Surat Keterangan Selesai Magang</div>
-                                <div class="sk-document-desc">Dokumen resmi BPS Kota Batu</div>
-                            </div>
+        {{-- ALUR SURAT SELESAI MAGANG: 3 langkah --}}
+        <div class="sk-panel skf">
+            <ol class="skf-steps">
+                @foreach($daftarLangkahSel as $no => [$judulLangkah, $ketLangkah])
+                    @php
+                        $kelasLangkah = ($no < $langkahSel || $langkahSel === 3) ? 'done' : ($no === $langkahSel ? 'active' : '');
+                    @endphp
+                    <li class="skf-step {{ $kelasLangkah }}">
+                        <span class="skf-dot">
+                            @if($kelasLangkah === 'done')<i class="bi bi-check-lg"></i>@else{{ $no }}@endif
+                        </span>
+                        <span class="skf-text"><strong>{{ $judulLangkah }}</strong><small>{{ $ketLangkah }}</small></span>
+                    </li>
+                @endforeach
+            </ol>
+
+            <div class="skf-body">
+                @if($langkahSel === 1)
+                    <div class="skf-title">
+                        <span class="skf-badge">Langkah 1</span> <span class="skf-badge gagal">Wajib</span>
+                        <h2>Selesaikan masa magangmu dulu</h2>
+                        <p>Surat Keterangan Selesai Magang <strong>wajib dimiliki setiap peserta</strong> dan diterbitkan otomatis oleh BPS Kota Batu setelah magang selesai. Kamu <strong>tidak perlu mengajukan</strong>.</p>
+                    </div>
+
+                    <div class="skf-doc">
+                        <i class="bi bi-calendar2-check skf-doc-ico biru"></i>
+                        <div class="skf-doc-info">
+                            <strong>Masa magang berakhir {{ $akhirMagang?->translatedFormat('l, j F Y') ?? '-' }}</strong>
+                            <small>
+                                @if($sisaHariSel === null) Tanggal selesai belum ditentukan
+                                @elseif($sisaHariSel > 0) Sisa {{ $sisaHariSel }} hari lagi
+                                @elseif($sisaHariSel === 0) Hari ini hari terakhir magang
+                                @else Periode sudah berakhir, menunggu Admin menandai magangmu selesai
+                                @endif
+                            </small>
                         </div>
-                        <span class="sk-badge done">Sudah Terbit</span>
+                        @if($sisaHariSel !== null && $sisaHariSel > 0)
+                            <span class="skf-hitung"><strong>{{ $sisaHariSel }}</strong> hari</span>
+                        @endif
                     </div>
-                    <div class="sk-completion-ready">
-                        <i class="bi bi-check-circle-fill"></i>
-                        <span>Surat selesai magangmu sudah diterbitkan oleh BPS Kota Batu. Kamu dapat membukanya melalui Google Drive.</span>
+
+                    <div class="skf-cek-judul">Supaya suratmu cepat terbit:</div>
+                    <ul class="skf-cek">
+                        <li><i class="bi bi-journal-check"></i> Isi logbook harian sampai hari terakhir magang. <a href="{{ route('mahasiswa.logbook') }}">Buka Logbook</a></li>
+                        <li><i class="bi bi-fingerprint"></i> Absen setiap hari kerja sesuai jam absen.</li>
+                        <li><i class="bi bi-person-vcard"></i> Pastikan nama dan NIM di profil sudah benar, karena data ini yang tertulis di surat.</li>
+                    </ul>
+
+                @elseif($langkahSel === 2)
+                    <div class="skf-title">
+                        <span class="skf-badge wait">Langkah 2</span>
+                        <h2>Magang selesai, surat sedang disiapkan</h2>
+                        <p>Selamat, masa magangmu sudah selesai. Admin BPS Kota Batu sedang menyiapkan suratmu. Saat terbit, tautannya muncul di sini dan kamu mendapat notifikasi lonceng.</p>
                     </div>
-                    <div class="sk-completion-actions">
-                        <a href="{{ $linkSelesai }}" class="sk-btn" target="_blank" rel="noopener noreferrer">
-                            <i class="bi bi-box-arrow-up-right"></i>
-                            Buka Surat di Google Drive
-                        </a>
+                    <div class="skf-doc">
+                        <i class="bi bi-hourglass-split skf-doc-ico wait"></i>
+                        <div class="skf-doc-info">
+                            <strong>Surat Keterangan Selesai Magang</strong>
+                            <small>Magang selesai {{ $akhirMagang?->translatedFormat('j F Y') ?? '-' }}</small>
+                        </div>
+                        <span class="sk-badge wait">Menunggu Penerbitan</span>
                     </div>
-                </div>
-            @else
-                {{-- Belum diterbitkan: tampilan menunggu yang lebih informatif --}}
-                <div class="sk-completion-wait">
-                    <div class="sk-completion-wait-icon"><i class="bi bi-file-earmark-clock"></i></div>
-                    <h3>Surat Belum Tersedia</h3>
-                    <p>Surat Keterangan Selesai Magang akan tersedia setelah kamu menyelesaikan masa magang dan Admin BPS Kota Batu menerbitkan dokumen.</p>
-                    <span class="sk-completion-wait-status"><i class="bi bi-clock-history"></i> Menunggu Penerbitan</span>
-                </div>
-                <div class="sk-completion-help">
-                    <i class="bi bi-info-circle"></i>
-                    <span>Kamu tidak perlu mengajukan surat selesai magang secara manual. Setelah diterbitkan, tautan Google Drive akan muncul otomatis di halaman ini.</span>
-                </div>
-            @endif
+
+                @else
+                    <div class="skf-title">
+                        <span class="skf-badge done">Sudah Terbit</span>
+                        <h2>Surat selesai magangmu sudah terbit</h2>
+                        <p>Buka suratnya di Google Drive, lalu unduh atau cetak untuk diserahkan ke kampus.</p>
+                    </div>
+                    <div class="skf-doc terbit">
+                        <i class="bi bi-file-earmark-check skf-doc-ico"></i>
+                        <div class="skf-doc-info">
+                            <strong>Surat Keterangan Selesai Magang{{ data_get($suratSelesai, 'nomor_surat') ? ' · ' . data_get($suratSelesai, 'nomor_surat') : '' }}</strong>
+                            <small>Terbit {{ (data_get($suratSelesai, 'diterbitkan_at') ?? data_get($suratSelesai, 'tanggal_surat'))?->translatedFormat('j F Y') ?? '-' }} · BPS Kota Batu</small>
+                        </div>
+                        <a href="{{ $linkSelesai }}" class="sk-btn" target="_blank" rel="noopener noreferrer"><i class="bi bi-box-arrow-up-right"></i> Buka Surat</a>
+                    </div>
+                    @if(data_get($suratSelesai, 'catatan_admin'))
+                        <div class="skf-catatan info"><strong>Catatan Admin</strong>{{ data_get($suratSelesai, 'catatan_admin') }}</div>
+                    @endif
+                @endif
+            </div>
         </div>
     @endif
 </div>

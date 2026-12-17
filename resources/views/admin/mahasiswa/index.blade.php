@@ -53,12 +53,12 @@
     ];
 
     $tabs = [
-        'semua' => 'Semua',
         'pengajuan' => 'Pengajuan',
         'diterima' => 'Diterima',
         'berlangsung' => 'Aktif Magang',
         'selesai' => 'Selesai',
         'ditolak' => 'Ditolak',
+        'semua' => 'Semua',
     ];
 
     $statusAktif = request('status', 'semua') ?: 'semua';
@@ -116,8 +116,11 @@
     ===================================================== */
 
     .dm-table {
-        min-width: 980px;
+        min-width: 900px;
     }
+
+    .dm-table .dm-action { width: 30px; height: 30px; min-width: 30px; min-height: 30px; border-radius: 7px; }
+    .dm-table .dm-action i { font-size: 13px; }
 
     .dm-table .sa-student {
         min-width: 200px;
@@ -657,7 +660,7 @@
 
         <div class="sa-table-wrap">
 
-            <table class="sa-table dm-table">
+            <table class="sa-table sa-table-ringkas dm-table">
 
                 <thead>
 

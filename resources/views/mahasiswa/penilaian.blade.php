@@ -573,24 +573,75 @@
             width: 100%;
         }
     }
+
+    /* ===== Alur penilaian (3 langkah) ===== */
+    .sim-penilaian .sp-flow{padding:0;overflow:hidden}
+    .sim-penilaian .sp-steps{list-style:none;margin:0;padding:16px 20px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;background:#f7faff;border-bottom:1px solid #e6edf6}
+    .sim-penilaian .sp-step{display:flex;align-items:center;gap:10px;color:#8496ab}
+    .sim-penilaian .sp-step-dot{flex:0 0 30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:800;background:#fff;border:2px solid #d5dfeb;color:#8496ab}
+    .sim-penilaian .sp-step-text{display:flex;flex-direction:column;line-height:1.3;min-width:0}
+    .sim-penilaian .sp-step-text strong{font-size:12.5px;color:inherit}
+    .sim-penilaian .sp-step-text small{font-size:10.5px;color:#9aaabb}
+    .sim-penilaian .sp-step.active{color:#1d4f8b}
+    .sim-penilaian .sp-step.active .sp-step-dot{background:#2563eb;border-color:#2563eb;color:#fff;box-shadow:0 0 0 4px #dbe7ff}
+    .sim-penilaian .sp-step.done{color:#0f7a4f}
+    .sim-penilaian .sp-step.done .sp-step-dot{background:#16a34a;border-color:#16a34a;color:#fff}
+    .sim-penilaian .sp-flow-body{padding:20px 22px}
+    .sim-penilaian .sp-flow-title h2{margin:6px 0 4px;font-size:17px;color:#173e6c}
+    .sim-penilaian .sp-flow-title p{margin:0 0 14px;font-size:12px;color:#6a7e95;line-height:1.6}
+    .sim-penilaian .sp-flow-badge{display:inline-block;font-size:10.5px;font-weight:800;padding:3px 9px;border-radius:20px;background:#e8f0ff;color:#2457a6}
+    .sim-penilaian .sp-flow-badge.wait{background:#fff3e0;color:#b45309}
+    .sim-penilaian .sp-flow-badge.done{background:#e6f7ee;color:#0f7a4f}
+    .sim-penilaian .sp-howto{margin:0 0 16px;padding:12px 14px 12px 32px;background:#f8fafc;border:1px dashed #d6e1ee;border-radius:10px;font-size:12px;color:#40597a;line-height:1.8}
+    .sim-penilaian .sp-flow-2col{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .sim-penilaian .sp-flow-2col .sp-textarea{min-height:80px}
+    .sim-penilaian .sp-wajib{color:#dc2626}
+    .sim-penilaian .sp-opsional{font-weight:500;color:#94a3b8}
+    .sim-penilaian .sp-doc-row{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid #e2e9f2;border-radius:11px;background:#fbfdff}
+    .sim-penilaian .sp-doc-row.hasil{border-color:#bfe6cf;background:#f3fbf6}
+    .sim-penilaian .sp-doc-ico{font-size:24px;color:#2563eb}
+    .sim-penilaian .sp-doc-row.hasil .sp-doc-ico{color:#16a34a}
+    .sim-penilaian .sp-doc-info{flex:1;min-width:0;display:flex;flex-direction:column}
+    .sim-penilaian .sp-doc-info strong{font-size:13px;color:#1e3a5f;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .sim-penilaian .sp-doc-info small{font-size:11px;color:#8496ab}
+    .sim-penilaian .sp-btn-sm{padding:7px 12px;font-size:12px}
+    .sim-penilaian .sp-kv{margin:12px 0 0;display:grid;grid-template-columns:140px 1fr;gap:6px 12px;font-size:12px}
+    .sim-penilaian .sp-kv dt{color:#8496ab;font-weight:700}
+    .sim-penilaian .sp-kv dd{margin:0;color:#334e6b;white-space:pre-wrap;overflow-wrap:anywhere}
+    .sim-penilaian .sp-ganti{margin-top:14px;border-top:1px solid #edf2f8;padding-top:12px}
+    .sim-penilaian .sp-ganti summary{cursor:pointer;font-size:12px;font-weight:700;color:#2563eb;list-style:none}
+    .sim-penilaian .sp-ganti summary::-webkit-details-marker{display:none}
+    .sim-penilaian .sp-ganti[open] summary{margin-bottom:12px}
+    .sim-penilaian .sp-next{display:inline-flex;align-items:center;gap:7px;margin-top:14px;font-size:12.5px;font-weight:700;color:#2563eb;text-decoration:none}
+    @media (max-width:760px){
+        .sim-penilaian .sp-steps{grid-template-columns:1fr}
+        .sim-penilaian .sp-flow-2col,.sim-penilaian .sp-kv{grid-template-columns:1fr}
+    }
+
+    /* ===== Alur sertifikat ===== */
+    .sim-penilaian .sp-cek{display:flex;flex-direction:column;gap:7px;font-size:12.5px;color:#7b8da2}
+    .sim-penilaian .sp-cek i{width:18px;display:inline-block}
+    .sim-penilaian .sp-cek .ok{color:#0f7a4f;font-weight:600}
+    .sim-penilaian .sp-cek .tunggu{color:#b45309;font-weight:600}
+    .sim-penilaian .sp-cert-hitung{display:flex;align-items:center;gap:18px;padding:14px 16px;border:1px solid #e2e9f2;border-radius:12px;background:#fbfdff}
+    .sim-penilaian .sp-cert-hitung-angka{flex:0 0 96px;height:96px;border-radius:14px;background:linear-gradient(135deg,#eff5ff,#e7f0ff);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#1d4f8b}
+    .sim-penilaian .sp-cert-hitung-angka strong{font-size:30px;line-height:1}
+    .sim-penilaian .sp-cert-hitung-angka span{font-size:11px;margin-top:5px;color:#5d7594}
+    .sim-penilaian .sp-flow-body .sp-cert-bar{margin:0}
+    @media (max-width:760px){ .sim-penilaian .sp-cert-hitung{flex-direction:column;align-items:flex-start} }
 </style>
 
 <div class="sim-penilaian">
 
     <!-- HEADER -->
-    <div class="sp-hero">
+    <div class="sp-hero sim-hero">
         <div>
 
             <h1>Penilaian & Sertifikat</h1>
 
-            <p>
-                Kirim tautan Google Drive penilaian kampus beserta deskripsi dan catatan,
-                pantau hasil penilaian BPS Kota Batu,
-                dan terima sertifikat magang setelah diterbitkan.
-            </p>
         </div>
 
-        <div class="sp-icon">
+        <div class="sp-icon sim-hero-icon">
             <svg viewBox="0 0 24 24">
                 <circle cx="12" cy="8" r="5"/>
                 <path d="m8 13-2 8 6-3 6 3-2-8"/>
@@ -708,341 +759,208 @@
 
     @if($tabAktif === 'penilaian')
 
-        <!-- STATUS PENILAIAN -->
-        <div class="sp-panel">
-            <div class="sp-panel-head">
-                <div class="sp-icon">
-                    <svg viewBox="0 0 24 24">
-                        <circle cx="12" cy="12" r="9"/>
-                        <path d="M12 7v5l3 2"/>
-                    </svg>
-                </div>
+        @php
+            // 1 = kirim form, 2 = menunggu BPS, 3 = hasil tersedia
+            $langkahAktif = $penilaianSelesai ? 3 : ($adaTemplate ? 2 : 1);
+            $daftarLangkah = [
+                1 => ['Kirim form penilaian kampus', 'Tempel link Google Drive form dari kampusmu'],
+                2 => ['Diisi oleh BPS Kota Batu', 'Pembimbing lapangan mengisi nilai di form'],
+                3 => ['Hasil penilaian siap', 'Unduh form yang sudah dinilai'],
+            ];
+        @endphp
 
-                <div>
-                    <h2>Status Penilaian</h2>
-                    <p>
-                        Status dokumen berdasarkan proses pengisian
-                        oleh pihak BPS Kota Batu.
-                    </p>
-                </div>
-            </div>
+        {{-- ALUR PENILAIAN: 3 langkah; hanya langkah yang sedang berjalan yang ditampilkan lengkap --}}
+        <div class="sp-panel sp-flow">
+            <ol class="sp-steps">
+                @foreach($daftarLangkah as $no => [$judulLangkah, $ketLangkah])
+                    @php $kelasLangkah = ($no < $langkahAktif || $penilaianSelesai) ? 'done' : ($no === $langkahAktif ? 'active' : ''); @endphp
+                    <li class="sp-step {{ $kelasLangkah }}">
+                        <span class="sp-step-dot">@if($kelasLangkah === 'done')<i class="bi bi-check-lg"></i>@else{{ $no }}@endif</span>
+                        <span class="sp-step-text"><strong>{{ $judulLangkah }}</strong><small>{{ $ketLangkah }}</small></span>
+                    </li>
+                @endforeach
+            </ol>
 
-            @if($penilaianSelesai)
-                <span class="sp-badge done">
-                    Penilaian Selesai
-                </span>
-            @elseif($adaTemplate)
-                <span class="sp-badge wait">
-                    Menunggu Penilaian BPS
-                </span>
-            @else
-                <span class="sp-badge empty">
-                    Menunggu Template Kampus
-                </span>
-            @endif
-
-            <div class="sp-help">
-                @if($penilaianSelesai)
-                    Dokumen hasil penilaian telah dikirim oleh
-                    Admin BPS dan dapat kamu akses di bawah.
-                @elseif($adaTemplate)
-                    Template telah dikirim.
-                    Admin BPS akan mengisi penilaian menggunakan
-                    format yang disediakan universitas.
-                @else
-                    Silakan kirim tautan Google Drive template
-                    penilaian dari universitas terlebih dahulu.
-                @endif
-            </div>
-        </div>
-
-        <!-- FORM TEMPLATE -->
-        @if(!$penilaianSelesai)
-
-            <div class="sp-panel">
-                <div class="sp-panel-head">
-                    <div class="sp-icon">
-                        <svg viewBox="0 0 24 24">
-                            <path d="M12 16V3M7 8l5-5 5 5"/>
-                            <path d="M4 16v4h16v-4"/>
-                        </svg>
+            @if($langkahAktif === 1)
+                <div class="sp-flow-body">
+                    <div class="sp-flow-title">
+                        <span class="sp-flow-badge">Langkah 1</span>
+                        <h2>Kirim form penilaian dari kampus</h2>
+                        <p>BPS Kota Batu akan mengisi nilai magangmu memakai form resmi dari kampus.</p>
                     </div>
 
-                    <div>
-                        <h2>
-                            {{ $adaTemplate
-                                ? 'Perbarui Template Penilaian'
-                                : 'Kirim Template Penilaian Kampus' }}
-                        </h2>
-                        <p>
-                            Kirim tautan Google Drive dokumen penilaian resmi
-                            yang diberikan oleh universitas.
-                        </p>
-                    </div>
-                </div>
+                    <ol class="sp-howto">
+                        <li>Minta form penilaian magang ke kampus atau fakultasmu.</li>
+                        <li>Unggah form ke Google Drive, lalu salin link-nya.</li>
+                        <li>Tempel link di bawah dan klik <strong>Kirim ke Admin BPS</strong>.</li>
+                    </ol>
 
-                <form
-                   id="sp-template-form"
-                   method="POST"
-                   action="{{ $modePreview ? '#' : route('mahasiswa.penilaian.template.kirim') }}"
-                >
+                    <form id="sp-template-form" method="POST" action="{{ $modePreview ? '#' : route('mahasiswa.penilaian.template.kirim') }}">
                     @csrf
 
                     <div class="sp-field">
-                        <label for="sp-template-url">
-                            Link Google Drive *
-                        </label>
+                        <label for="sp-template-url">Link Google Drive form penilaian <span class="sp-wajib">*</span></label>
+                        <input id="sp-template-url" class="sp-input" type="url" name="template_url" required maxlength="2000"
+                               placeholder="https://drive.google.com/..." value="{{ old('template_url', $berkas?->template_url) }}">
+                        <div class="sp-help">Pastikan akses tautan diatur ke <strong>"Siapa saja yang memiliki link"</strong> agar Admin BPS bisa membukanya.</div>
+                    </div>
 
-                        <input
-                            id="sp-template-url"
-                            class="sp-input"
-                            type="url"
-                            name="template_url"
-                            required
-                            maxlength="2000"
-                            placeholder="https://..."
-                            value="{{ old('template_url', $berkas?->template_url) }}"
-                        >
-
-                        <div class="sp-help">
-                            Unggah dokumen ke Google Drive terlebih dahulu, lalu tempel tautannya di sini.
-                            Pastikan Admin BPS memiliki izin akses ke dokumen.
+                    <div class="sp-flow-2col">
+                        <div class="sp-field">
+                            <label for="sp-description">Keterangan form <span class="sp-opsional">(opsional)</span></label>
+                            <textarea id="sp-description" name="deskripsi_template" class="sp-textarea" maxlength="3000"
+                                      placeholder="Contoh: Form penilaian Fakultas Teknik, aspek kedisiplinan, kemampuan teknis, dan kerja sama.">{{ old('deskripsi_template', $berkas?->deskripsi_template) }}</textarea>
+                        </div>
+                        <div class="sp-field">
+                            <label for="sp-note">Pesan untuk Admin <span class="sp-opsional">(opsional)</span></label>
+                            <textarea id="sp-note" name="catatan_mahasiswa" class="sp-textarea" maxlength="2000"
+                                      placeholder="Contoh: Mohon diisi bagian evaluasi dan ditandatangani pembimbing.">{{ old('catatan_mahasiswa', $berkas?->catatan_mahasiswa) }}</textarea>
                         </div>
                     </div>
+
+                        <div class="sp-actions">
+                            <span></span>
+                            <button type="submit" class="sp-btn" @disabled($modePreview)><i class="bi bi-send"></i> Kirim ke Admin BPS</button>
+                        </div>
+                    </form>
+                </div>
+
+            @elseif($langkahAktif === 2)
+                <div class="sp-flow-body">
+                    <div class="sp-flow-title">
+                        <span class="sp-flow-badge wait">Langkah 2</span>
+                        <h2>Form terkirim, menunggu BPS mengisi penilaian</h2>
+                        <p>Kamu tidak perlu melakukan apa-apa. Hasilnya muncul di halaman ini dan kamu mendapat notifikasi lonceng.</p>
+                    </div>
+
+                    <div class="sp-doc-row">
+                        <i class="bi bi-file-earmark-text sp-doc-ico"></i>
+                        <div class="sp-doc-info">
+                            <strong>{{ $berkas->template_nama ?: 'Form Penilaian Kampus' }}</strong>
+                            <small>Dikirim {{ $tanggalTemplate }}</small>
+                        </div>
+                        @if($berkas->template_url)
+                            <a class="sp-btn secondary sp-btn-sm" href="{{ $berkas->template_url }}" target="_blank" rel="noopener noreferrer"><i class="bi bi-box-arrow-up-right"></i> Buka</a>
+                        @endif
+                    </div>
+
+                    @if($berkas->deskripsi_template || $berkas->catatan_mahasiswa)
+                        <dl class="sp-kv">
+                            @if($berkas->deskripsi_template)<dt>Keterangan form</dt><dd>{{ $berkas->deskripsi_template }}</dd>@endif
+                            @if($berkas->catatan_mahasiswa)<dt>Pesan untuk Admin</dt><dd>{{ $berkas->catatan_mahasiswa }}</dd>@endif
+                        </dl>
+                    @endif
+
+                    <details class="sp-ganti" @if($errors->any()) open @endif>
+                        <summary><i class="bi bi-pencil"></i> Salah kirim? Ganti link atau keterangan</summary>
+                        <form id="sp-template-form" method="POST" action="{{ $modePreview ? '#' : route('mahasiswa.penilaian.template.kirim') }}">
+                    @csrf
 
                     <div class="sp-field">
-                        <label for="sp-description">
-                            Deskripsi Dokumen Penilaian Kampus
-                        </label>
+                        <label for="sp-template-url">Link Google Drive form penilaian <span class="sp-wajib">*</span></label>
+                        <input id="sp-template-url" class="sp-input" type="url" name="template_url" required maxlength="2000"
+                               placeholder="https://drive.google.com/..." value="{{ old('template_url', $berkas?->template_url) }}">
+                        <div class="sp-help">Pastikan akses tautan diatur ke <strong>"Siapa saja yang memiliki link"</strong> agar Admin BPS bisa membukanya.</div>
+                    </div>
 
-                        <textarea
-                            id="sp-description"
-                            name="deskripsi_template"
-                            class="sp-textarea"
-                            maxlength="3000"
-                            placeholder="Contoh: Form penilaian dari Fakultas Teknik, berisi aspek kedisiplinan, kemampuan teknis, dan kerja sama."
-                        >{{ old('deskripsi_template', $berkas?->deskripsi_template) }}</textarea>
-
-                        <div class="sp-help">
-                            Jelaskan isi dan tujuan dokumen agar Admin BPS lebih mudah memeriksanya.
+                    <div class="sp-flow-2col">
+                        <div class="sp-field">
+                            <label for="sp-description">Keterangan form <span class="sp-opsional">(opsional)</span></label>
+                            <textarea id="sp-description" name="deskripsi_template" class="sp-textarea" maxlength="3000"
+                                      placeholder="Contoh: Form penilaian Fakultas Teknik, aspek kedisiplinan, kemampuan teknis, dan kerja sama.">{{ old('deskripsi_template', $berkas?->deskripsi_template) }}</textarea>
+                        </div>
+                        <div class="sp-field">
+                            <label for="sp-note">Pesan untuk Admin <span class="sp-opsional">(opsional)</span></label>
+                            <textarea id="sp-note" name="catatan_mahasiswa" class="sp-textarea" maxlength="2000"
+                                      placeholder="Contoh: Mohon diisi bagian evaluasi dan ditandatangani pembimbing.">{{ old('catatan_mahasiswa', $berkas?->catatan_mahasiswa) }}</textarea>
                         </div>
                     </div>
 
-                    <div class="sp-field">
-                        <label for="sp-note">
-                            Catatan untuk Admin
-                        </label>
-
-                        <textarea
-                            id="sp-note"
-                            name="catatan_mahasiswa"
-                            class="sp-textarea"
-                            maxlength="2000"
-                            placeholder="Contoh: Mohon mengisi bagian evaluasi dan tanda tangan pembimbing."
-                        >{{ old('catatan_mahasiswa', $berkas?->catatan_mahasiswa) }}</textarea>
-                    </div>
-
-                    <div class="sp-actions">
-                        <div class="sp-help" style="margin:0">
-                            Template akan dikirim ke dashboard
-                            Penilaian Admin.
-                        </div>
-
-<button
-    type="submit"
-    class="sp-btn"
-    @disabled($modePreview)
->
-                            <svg viewBox="0 0 24 24">
-                                <path d="M22 2 11 13"/>
-                                <path d="m22 2-7 20-4-9-9-4z"/>
-                            </svg>
-
-                            {{ $adaTemplate
-                                ? 'Kirim Pembaruan'
-                                : 'Kirim ke Admin BPS' }}
-                        </button>
-                    </div>
-                </form>
-            </div>
-
-        @endif
-
-        <!-- TEMPLATE TERKIRIM -->
-        <div class="sp-panel sp-compact-panel">
-            <div class="sp-panel-head">
-                <div class="sp-icon">
-                    <svg viewBox="0 0 24 24">
-                        <path d="M5 3h10l4 4v14H5z"/>
-                        <path d="M14 3v5h5M8 12h8M8 16h6"/>
-                    </svg>
-                </div>
-
-                <div>
-                    <h2>Template Kampus Terkirim</h2>
-                    
-                </div>
-            </div>
-
-            @if($adaTemplate)
-                <div class="sp-document">
-                    <div class="sp-document-main">
-
-                        <div>
-                            <div class="sp-document-name">
-                                {{ $berkas->template_nama
-                                    ?: 'Template Penilaian Kampus' }}
+                            <div class="sp-actions">
+                                <span></span>
+                                <button type="submit" class="sp-btn" @disabled($modePreview)><i class="bi bi-arrow-repeat"></i> Kirim Pembaruan</button>
                             </div>
-
-                            <div class="sp-document-date">
-                                Dikirim: {{ $tanggalTemplate }}
-                            </div>
-                        </div>
-                    </div>
-
-                    <span class="sp-badge done">
-                        Terkirim
-                    </span>
+                        </form>
+                    </details>
                 </div>
 
-                @if($berkas->template_url)
-                    <a
-                        class="sp-btn secondary"
-                        href="{{ $berkas->template_url }}"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                    >
-                        Buka Template Kampus
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 5h6v6M19 5l-9 9"/><path d="M19 13v6H5V5h6"/></svg>
+            @else
+                <div class="sp-flow-body">
+                    <div class="sp-flow-title">
+                        <span class="sp-flow-badge done">Selesai</span>
+                        <h2>Hasil penilaian magangmu sudah tersedia</h2>
+                        <p>Unduh form yang sudah dinilai BPS Kota Batu, lalu serahkan ke kampus sesuai ketentuan kampusmu.</p>
+                    </div>
+
+                    @if($berkas->hasil_path || $berkas->hasil_url)
+                        <div class="sp-doc-row hasil">
+                            <i class="bi bi-file-earmark-check sp-doc-ico"></i>
+                            <div class="sp-doc-info">
+                                <strong>{{ $berkas->hasil_nama ?: 'Hasil Penilaian Magang BPS' }}</strong>
+                                <small>Dikirim {{ $tanggalHasil }}</small>
+                            </div>
+                            @if($berkas->hasil_path)
+                                <a class="sp-btn sp-btn-sm" href="{{ route('mahasiswa.penilaian.hasil.unduh', $berkas->id) }}"><i class="bi bi-download"></i> Unduh</a>
+                            @endif
+                            @if($berkas->hasil_url)
+                                <a class="sp-btn {{ $berkas->hasil_path ? 'secondary' : '' }} sp-btn-sm" href="{{ $berkas->hasil_url }}" target="_blank" rel="noopener noreferrer"><i class="bi bi-box-arrow-up-right"></i> Buka</a>
+                            @endif
+                        </div>
+                    @endif
+
+                    @if($berkas->deskripsi_hasil)
+                        <dl class="sp-kv"><dt>Keterangan dari BPS</dt><dd>{{ $berkas->deskripsi_hasil }}</dd></dl>
+                    @endif
+
+                    @if($berkas->template_url)
+                        <p class="sp-help" style="margin-top:12px">Form kampus yang kamu kirim ({{ $tanggalTemplate }}):
+                            <a href="{{ $berkas->template_url }}" target="_blank" rel="noopener noreferrer">buka form asli</a>.</p>
+                    @endif
+
+                    <a class="sp-next" href="{{ route('mahasiswa.penilaian', ['tab' => 'sertifikat']) }}">
+                        <i class="bi bi-award"></i> Lihat Sertifikat Magang <i class="bi bi-arrow-right"></i>
                     </a>
-                @endif
-
-                @if($berkas->template_path)
-                    <div class="sp-help">
-                        File sudah tersimpan secara privat
-                        dan tersedia bagi Admin BPS.
-                    </div>
-                @endif
-
-                @if($berkas->deskripsi_template)
-                    <div class="sp-note">
-                        <strong>Catatan Dokumen Kampus</strong>
-                        <div class="sp-note-content">{{ $berkas->deskripsi_template }}</div>
-                    </div>
-                @endif
-
-
-            @else
-                <div class="sp-empty">
-                    <strong>Belum Ada Template</strong>
-                    <p>
-                        Kamu belum mengirim template penilaian
-                        dari universitas.
-                    </p>
-                </div>
-            @endif
-        </div>
-
-        <!-- HASIL PENILAIAN -->
-        <div class="sp-panel sp-compact-panel">
-            <div class="sp-panel-head">
-                <div class="sp-icon green">
-                    <svg viewBox="0 0 24 24">
-                        <path d="M4 4h16v16H4z"/>
-                        <path d="m8 12 3 3 5-6"/>
-                    </svg>
-                </div>
-
-                <div>
-                    <h2>Hasil Penilaian BPS</h2>
-                </div>
-            </div>
-
-            @if(
-                $penilaianSelesai &&
-                ($berkas->hasil_path || $berkas->hasil_url)
-            )
-                <div class="sp-document">
-                    <div class="sp-document-main">
-
-                        <div>
-                            <div class="sp-document-name">
-                                {{ $berkas->hasil_nama
-                                    ?: 'Hasil Penilaian Magang BPS' }}
-                            </div>
-
-                            <div class="sp-document-date">
-                                Dikirim: {{ $tanggalHasil }}
-                            </div>
-                        </div>
-                    </div>
-
-                    <span class="sp-badge done">Selesai</span>
-                </div>
-
-                <div style="display:flex;gap:9px;flex-wrap:wrap">
-                    @if($berkas->hasil_path)
-                        <a
-                            class="sp-btn"
-                            href="{{ route('mahasiswa.penilaian.hasil.unduh', $berkas->id) }}"
-                        >
-                            Unduh Hasil Penilaian
-                        </a>
-                    @endif
-
-                    @if($berkas->hasil_url)
-                        <a
-                            class="sp-btn secondary"
-                            href="{{ $berkas->hasil_url }}"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                        >
-                            Buka Hasil Penilaian
-                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 5h6v6M19 5l-9 9"/><path d="M19 13v6H5V5h6"/></svg>
-                        </a>
-                    @endif
-                </div>
-
-                @if($berkas->deskripsi_hasil)
-                    <div class="sp-note">
-                        <strong>Keterangan Hasil Penilaian</strong>
-                        <div class="sp-note-content">{{ $berkas->deskripsi_hasil }}</div>
-                    </div>
-                @endif
-
-            @else
-                <div class="sp-empty">
-                    <strong>Belum Ada Hasil Penilaian</strong>
-                    <p>
-                        Dokumen yang sudah diisi oleh pihak BPS
-                        akan muncul di sini setelah dikirim admin.
-                    </p>
                 </div>
             @endif
         </div>
 
     @else
 
-        <!-- SERTIFIKAT MAGANG -->
-        <div class="sp-panel">
-            <div class="sp-panel-head">
-                <div class="sp-icon green">
-                    <svg viewBox="0 0 24 24">
-                        <circle cx="12" cy="8" r="5"/>
-                        <path d="m8 13-2 8 6-3 6 3-2-8"/>
-                    </svg>
-                </div>
+        @php
+            $pelaksanaan = $pengajuan->status_pelaksanaan;
+            $magangSelesai = $pelaksanaan === 'selesai';
+            [, $akhirMagang] = \App\Http\Controllers\Mahasiswa\LogbookController::periode($pengajuan);
+            $akhirMagang = $akhirMagang ? \Illuminate\Support\Carbon::parse($akhirMagang) : null;
+            $sisaHari = $akhirMagang && !$magangSelesai ? (int) now()->startOfDay()->diffInDays($akhirMagang->copy()->startOfDay(), false) : null;
+            // 1 = masih magang, 2 = menunggu admin menerbitkan, 3 = sertifikat terbit
+            $langkahCert = $sertifikatTerbit ? 3 : ($magangSelesai ? 2 : 1);
+            $langkahSertifikat = [
+                1 => ['Selesaikan magang', 'Admin menandai magang selesai'],
+                2 => ['Sertifikat diterbitkan', 'Admin BPS menyiapkan & menandatangani'],
+                3 => ['Siap diunduh', 'Unduh PDF sertifikatmu'],
+            ];
+        @endphp
 
-                <div>
-                    <h2>Sertifikat Magang</h2>
-                    <p>
-                        Sertifikat resmi dari BPS Kota Batu
-                        setelah diterbitkan oleh admin.
-                    </p>
-                </div>
-            </div>
+        {{-- ALUR SERTIFIKAT: 3 langkah --}}
+        <div class="sp-panel sp-flow">
+            <ol class="sp-steps">
+                @foreach($langkahSertifikat as $no => [$judulLangkah, $ketLangkah])
+                    @php $kelasLangkah = ($no < $langkahCert || $sertifikatTerbit) ? 'done' : ($no === $langkahCert ? 'active' : ''); @endphp
+                    <li class="sp-step {{ $kelasLangkah }}">
+                        <span class="sp-step-dot">@if($kelasLangkah === 'done')<i class="bi bi-check-lg"></i>@else{{ $no }}@endif</span>
+                        <span class="sp-step-text"><strong>{{ $judulLangkah }}</strong><small>{{ $ketLangkah }}</small></span>
+                    </li>
+                @endforeach
+            </ol>
 
-            @if($sertifikatTerbit)
+            <div class="sp-flow-body">
+                @if($sertifikatTerbit)
+                    <div class="sp-flow-title">
+                        <span class="sp-flow-badge done">Sudah Terbit</span>
+                        <h2>Selamat, sertifikat magangmu sudah terbit 🎉</h2>
+                        <p>Sertifikat resmi dari BPS Kota Batu. Unduh PDF-nya untuk disimpan atau dilampirkan ke kampus.</p>
+                    </div>
+
                 @php
                     $dariEditor = filled($sertifikat->nama_penandatangan);
                     $adaPdf = filled($sertifikat->file_path);
@@ -1104,28 +1022,56 @@
                         });
                     </script>
                 @endif
-            @else
-                <div class="sp-certificate">
-                    <div class="sp-icon orange">
-                        <svg viewBox="0 0 24 24">
-                            <circle cx="12" cy="8" r="5"/>
-                            <path d="m8 13-2 8 6-3 6 3-2-8"/>
-                        </svg>
+
+                    @if($sertifikat->tanggal_mulai || $sertifikat->nama_penandatangan)
+                        <dl class="sp-kv">
+                            @if($sertifikat->tanggal_mulai)
+                                <dt>Masa magang</dt>
+                                <dd>{{ $sertifikat->tanggal_mulai->translatedFormat('j F Y') }} – {{ $sertifikat->tanggal_selesai?->translatedFormat('j F Y') ?? '-' }}</dd>
+                            @endif
+                            @if($sertifikat->nama_penandatangan)
+                                <dt>Ditandatangani</dt>
+                                <dd>{{ $sertifikat->nama_penandatangan }}@if($sertifikat->jabatan_penandatangan), {{ $sertifikat->jabatan_penandatangan }}@endif</dd>
+                            @endif
+                        </dl>
+                    @endif
+
+                @elseif($magangSelesai)
+                    <div class="sp-flow-title">
+                        <span class="sp-flow-badge wait">Langkah 2</span>
+                        <h2>Magang selesai, sertifikat sedang disiapkan</h2>
+                        <p>Admin BPS Kota Batu sedang menerbitkan sertifikatmu. Kamu tidak perlu melakukan apa-apa; kamu akan mendapat notifikasi lonceng saat sertifikat terbit.</p>
+                    </div>
+                    <div class="sp-cek">
+                        <div class="ok"><i class="bi bi-check-circle-fill"></i> Magang ditandai selesai{{ $akhirMagang ? ' (' . $akhirMagang->translatedFormat('j F Y') . ')' : '' }}</div>
+                        <div class="tunggu"><i class="bi bi-hourglass-split"></i> Menunggu penerbitan sertifikat oleh Admin</div>
                     </div>
 
-                    <span class="sp-badge wait">
-                        Menunggu Penerbitan
-                    </span>
-
-                    <h3>Sertifikat Belum Tersedia</h3>
-
-                    <p>
-                        Sertifikat akan muncul di halaman ini
-                        setelah Admin BPS Kota Batu
-                        menyelesaikan proses penerbitan.
-                    </p>
-                </div>
-            @endif
+                @else
+                    <div class="sp-flow-title">
+                        <span class="sp-flow-badge">Langkah 1</span>
+                        <h2>Sertifikat terbit setelah magang selesai</h2>
+                        <p>Selesaikan masa magangmu. Setelah Admin menandai magang selesai, sertifikat akan diterbitkan dan muncul di sini.</p>
+                    </div>
+                    <div class="sp-cert-hitung">
+                        <div class="sp-cert-hitung-angka">
+                            @if($pelaksanaan === 'belum_mulai')
+                                <strong>—</strong><span>belum mulai</span>
+                            @elseif($sisaHari !== null && $sisaHari > 0)
+                                <strong>{{ $sisaHari }}</strong><span>hari lagi</span>
+                            @else
+                                <strong><i class="bi bi-flag-fill"></i></strong><span>periode berakhir</span>
+                            @endif
+                        </div>
+                        <div class="sp-cek">
+                            <div class="{{ $pelaksanaan === 'belum_mulai' ? '' : 'ok' }}"><i class="bi {{ $pelaksanaan === 'belum_mulai' ? 'bi-circle' : 'bi-check-circle-fill' }}"></i> Magang dimulai</div>
+                            <div><i class="bi bi-circle"></i> Magang selesai{{ $akhirMagang ? ' — dijadwalkan ' . $akhirMagang->translatedFormat('j F Y') : '' }}</div>
+                            <div><i class="bi bi-circle"></i> Sertifikat diterbitkan Admin BPS</div>
+                        </div>
+                    </div>
+                    <p class="sp-help" style="margin-top:12px">Sambil menunggu, pastikan logbook dan penilaian magangmu sudah lengkap.</p>
+                @endif
+            </div>
         </div>
 
     @endif

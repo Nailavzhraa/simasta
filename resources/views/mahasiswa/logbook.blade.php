@@ -11,6 +11,8 @@
 
 @section('content')
 @php
+    // Isi logbook boleh diedit selama magang belum selesai.
+    $bisaEdit = ($pengajuan->status_pelaksanaan ?? null) !== 'selesai';
     [$batasAwal, $batasAkhir] = \App\Http\Controllers\Mahasiswa\LogbookController::periode($pengajuan);
     $hariIni = now()->toDateString();
     $maksTanggal = $batasAkhir && $batasAkhir < $hariIni ? $batasAkhir : $hariIni;
@@ -28,6 +30,9 @@
     $hariIniData = $semuaHari->firstWhere('tanggal', $hariIni);
     $belumAbsenHariIni = $wajibAbsen && $presensiTersedia && !$belumMulai
         && ($hariIniData['presensi']['kode'] ?? null) === 'belum_absen';
+    // Hari ini lewat batas jam absen tanpa absen (bukan libur/izin/sakit).
+    $absenTerlewatHariIni = $wajibAbsen && $presensiTersedia && !$belumMulai
+        && ($hariIniData['presensi']['kode'] ?? null) === 'tidak_hadir';
     $adaYangBisaDiisi = $semuaHari->contains(fn ($h) => $h['bisa_isi'] && $h['di_bulan']);
 
     // Data per tanggal untuk popup (JS).
@@ -159,22 +164,59 @@
 body.lkc-modal-open{overflow:hidden}
 @media(max-width:980px){.lkc-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){.lkc-stats{grid-template-columns:1fr}.lkc-hero{padding:20px}.lkc-hero-icon{display:none}.lkc-head{padding:15px}.lkc-dialog-body{padding:16px}.lkc-row2{grid-template-columns:1fr}}
+/* ===== Kalender ringkas ===== */
+.lkc-calendar{min-width:720px}
+.lkc-weekdays span{font-size:11px;padding:6px 0}
+.lkc-week{grid-template-rows:30px repeat(var(--jalur,1),22px) minmax(18px,1fr);min-height:88px}
+.lkc-day{padding:4px 6px}
+.lkc-dayhead{min-height:22px}
+.lkc-daynum{width:22px;height:22px;font-size:11.5px}
+.lkc-ptag{font-size:8.5px;padding:1px 5px;top:2px}
+.lkc-bar{height:19px;margin:0 3px;padding:0 7px;gap:5px;font-size:10.5px;border-radius:5px}
+.lkc-addhint,.lkc-lockhint{font-size:9.5px}
+/* Atribut hidden harus menang atas display:inline-flex milik .lkc-btn */
+.lkc-overlay [hidden],.lkc [hidden]{display:none !important}
+/* ===== Tabel riwayat ringkas ===== */
+.lkc-table th{padding:8px 10px;font-size:10.5px}
+.lkc-table td{padding:8px 10px;font-size:11.5px;line-height:1.45}
+.lkc-table .lkc-badge{font-size:9.5px;padding:3px 7px}
+.lkc-table .lkc-badge-mini{margin-left:4px;padding:1px 6px;font-size:9px;vertical-align:1px}
+.lkc-field.invalid input,.lkc-field.invalid textarea,.lkc-field.invalid .lkc-inputicon input{border-color:#e05252;background:#fffafa}
+.lkc-field.invalid input:focus,.lkc-field.invalid textarea:focus{box-shadow:0 0 0 3px #fde3e3;border-color:#d93b3b}
+.lkc-err{display:flex;align-items:flex-start;gap:6px;margin:6px 0 0;font-size:11.5px;font-weight:600;color:#c22f2f;line-height:1.45}
+.lkc-err i{margin-top:1px}
+.lkc-editinfo{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;margin-bottom:14px;border-radius:10px;background:#fff8e8;border:1px solid #f5dca4;color:#7a5410;font-size:12px;line-height:1.55}
+.lkc-editinfo i{font-size:16px;color:#d18a07;margin-top:1px}
+.lkc-edit-btn{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:8px;border:1px solid #d6e2ef;background:#fff;color:#225eaa;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap}
+.lkc-edit-btn:hover{background:#f1f7ff;border-color:#9dbbe0}
+.lkc-rincian{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.lkc-rincian li{padding:10px 12px;border:1px solid #e3eaf2;border-radius:10px;background:#f7faff;font-size:13px;color:#294562;line-height:1.55;white-space:pre-wrap}
+.lkc-rincian-head{display:flex;align-items:center;gap:10px;margin-bottom:4px;white-space:normal}
+.lkc-rincian-head strong{font-size:12px;color:#173e6c}
+.lkc-rincian-head .lkc-edit-btn{margin-left:auto}
+.lkc-edit-btn+.lkc-edit-btn{margin-left:5px}
+.lkc-rincian-head .lkc-edit-btn+.lkc-edit-btn{margin-left:0}
+.lkc-edit-btn.hapus{color:#c22f2f;border-color:#f1d0d0}
+.lkc-edit-btn.hapus:hover{background:#fff4f4;border-color:#e6a5a5}
+.lkc-btn.light.danger{color:#c22f2f}
+.lkc-btn.red{background:#d93b3b;border-color:#d93b3b;color:#fff}
+.lkc-btn.red:hover{background:#c22f2f}
+.lkc-hapusbox{display:flex;gap:14px;align-items:flex-start;padding:16px;border-radius:12px;background:#fff6f6;border:1px solid #f5d0d0;margin-bottom:6px}
+.lkc-hapusbox>i{font-size:22px;color:#d93b3b;margin-top:2px}
+.lkc-hapusbox strong{display:block;font-size:15px;color:#7f1d1d;margin-bottom:4px}
+.lkc-hapusbox p{margin:0 0 8px;font-size:12px;color:#8a4a4a}
+.lkc-hapusbox blockquote{margin:0 0 8px;padding:8px 11px;border-left:3px solid #e8a3a3;background:#fff;border-radius:6px;font-size:12.5px;color:#4a2b2b}
+.lkc-hapusbox small{font-size:11px;color:#a05a5a}
+.lkc-aksi{text-align:center;white-space:nowrap}
+.lkc-aksi .lkc-edit-btn{width:30px;height:30px;padding:0;justify-content:center;font-size:13px}
 </style>
 
 <div class="lkc">
-    <header class="lkc-hero">
+    <header class="lkc-hero sim-hero">
         <div>
             <h1>Kalender Logbook Magang</h1>
-            <p>
-                @if($wajibAbsen)
-                    Absen masuk dulu di aplikasi Presensi, lalu klik tanggal untuk mengisi logbook hari itu.
-                @else
-                    Klik tanggal untuk mengisi logbook.
-                @endif
-                Kegiatan yang berlangsung beberapa hari cukup diisi sekali dengan tanggal selesai.
-            </p>
         </div>
-        <i class="bi bi-calendar3 lkc-hero-icon" aria-hidden="true"></i>
+        <i class="bi bi-calendar3 lkc-hero-icon sim-hero-icon" aria-hidden="true"></i>
     </header>
 
     @if(session('success'))
@@ -194,11 +236,16 @@ body.lkc-modal-open{overflow:hidden}
         <div class="lkc-alert" role="status"><i class="bi bi-lock"></i> Logbook dapat diisi setelah Admin menandai magang kamu sudah dimulai. Hubungi Admin BPS Kota Batu jika magang sudah berjalan.</div>
     @elseif($wajibAbsen && !$presensiTersedia)
         <div class="lkc-alert warn" role="status"><i class="bi bi-exclamation-triangle"></i> Data presensi tidak dapat dibaca saat ini, sehingga logbook belum bisa diisi. Coba lagi beberapa saat lagi atau hubungi Admin.</div>
+    @elseif($absenTerlewatHariIni)
+        <div class="lkc-alert error" role="status">
+            <i class="bi bi-lock"></i>
+            <span>Batas absen hari ini ({{ \App\Support\JamAbsen::rentang(now()) }}) sudah lewat dan kamu tidak absen, jadi logbook tanggal ini terkunci.</span>
+        </div>
     @elseif($belumAbsenHariIni)
         <div class="lkc-alert warn" role="status">
             <i class="bi bi-fingerprint"></i>
-            <span>Kamu belum absen masuk hari ini. Logbook hari ini terbuka setelah absen.
-                @if($presensiUrl)<a href="{{ $presensiUrl }}" target="_blank" rel="noopener">Buka aplikasi Presensi <i class="bi bi-box-arrow-up-right"></i></a>@endif
+            <span>Kamu belum absen masuk hari ini. Batas absen <strong>{{ \App\Support\JamAbsen::rentang(now()) }}</strong>; logbook hari ini terbuka setelah absen.
+                @if($presensiUrl && \App\Support\JamAbsen::status() === 'buka')<a href="{{ $presensiUrl }}" target="_blank" rel="noopener">Buka aplikasi Presensi <i class="bi bi-box-arrow-up-right"></i></a>@endif
             </span>
         </div>
     @endif
@@ -254,7 +301,7 @@ body.lkc-modal-open{overflow:hidden}
                                 <span class="lkc-dayhead">
                                     <span class="lkc-daynum {{ $hari['di_bulan'] ? $tandai : '' }}">{{ str_pad($hari['angka'], 2, '0', STR_PAD_LEFT) }}</span>
                                     @if($hari['di_bulan'] && $tandai)
-                                        <span class="lkc-ptag {{ $tandai }}">{{ match($kode) { 'hadir' => $hari['presensi']['jam_masuk'] ?: ($hari['presensi']['label'] === 'Hadir (WFH)' ? 'WFH' : 'Hadir'), 'izin' => 'Izin', 'sakit' => 'Sakit', 'tidak_hadir' => 'Absen', default => 'Belum absen' } }}</span>
+                                        <span class="lkc-ptag {{ $tandai }}">{{ match($kode) { 'hadir' => $hari['presensi']['label'] === 'Hadir (WFH)' ? 'WFH' : 'Hadir', 'izin' => 'Izin', 'sakit' => 'Sakit', 'tidak_hadir' => 'Absen', default => 'Belum absen' } }}</span>
                                     @elseif($hari['di_bulan'] && $hari['libur'])
                                         <span class="lkc-ptag libur">{{ \Illuminate\Support\Str::limit($hari['libur'], 18) }}</span>
                                     @endif
@@ -285,7 +332,7 @@ body.lkc-modal-open{overflow:hidden}
                                     <i class="bi bi-arrow-return-right" aria-label="lanjutan"></i>
                                 @endif
                                 <span class="{{ $bar['judul'] ? '' : 'lkc-sr' }}">{{ $judul }}</span>
-                                @if($lb['berlanjut'])
+                                @if($bar['berlanjut'] ?? $lb['berlanjut'])
                                     <i class="bi bi-hourglass-split" aria-label="belum selesai" style="margin-left:auto"></i>
                                 @endif
                             </{{ $bisaKlik ? 'button' : 'div' }}>
@@ -318,19 +365,17 @@ body.lkc-modal-open{overflow:hidden}
         </div>
         <div class="lkc-table-scroll">
             <table class="lkc-table">
-                <thead><tr><th>Tanggal</th><th>Deskripsi Aktivitas</th><th>Capaian</th><th>Bukti</th><th>Status</th><th>Catatan Admin</th></tr></thead>
+                <thead><tr><th>Tanggal</th><th>Deskripsi Aktivitas</th><th>Capaian</th><th>Bukti</th><th>Status</th><th>Catatan Admin</th>@if($bisaEdit)<th style="text-align:center">Aksi</th>@endif</tr></thead>
                 <tbody>
                     @forelse($logbooks as $logbook)
                         <tr>
                             <td style="white-space:nowrap">{{ $logbook->rentang_label }}</td>
-                            <td class="activity">{{ $logbook->kegiatan }}
-                                @if($logbook->lanjutan_dari)<br><span class="lkc-badge lanjut" style="margin-top:5px"><i class="bi bi-arrow-return-right"></i> Lanjutan</span>@endif
-                                @if($logbook->berlanjut)<br><span class="lkc-badge jalan" style="margin-top:5px"><i class="bi bi-hourglass-split"></i> Belum selesai</span>@endif
-                            </td>
+                            {{-- Kolom ini memakai white-space:pre-wrap, jadi lencana ditulis menempel tanpa baris kosong. --}}
+                            <td class="activity">{{ $logbook->kegiatan }}@if($logbook->lanjutan_dari) <span class="lkc-badge lanjut lkc-badge-mini"><i class="bi bi-arrow-return-right"></i> Lanjutan</span>@endif @if($logbook->berlanjut)<span class="lkc-badge jalan lkc-badge-mini"><i class="bi bi-hourglass-split"></i> Belum selesai</span>@endif</td>
                             <td class="activity">{{ $logbook->capaian ?: '—' }}</td>
                             <td>
                                 @if(\App\Support\Tautan::valid($logbook->link_bukti))
-                                    <a class="lkc-proof-link" href="{{ $logbook->link_bukti }}" target="_blank" rel="noopener noreferrer"><i class="bi bi-box-arrow-up-right"></i> Buka Bukti</a>
+                                    <a class="lkc-proof-link" style="white-space:nowrap" href="{{ $logbook->link_bukti }}" target="_blank" rel="noopener noreferrer"><i class="bi bi-box-arrow-up-right"></i> Buka Bukti</a>
                                 @else — @endif
                             </td>
                             <td>
@@ -341,9 +386,12 @@ body.lkc-modal-open{overflow:hidden}
                                 @endif
                             </td>
                             <td>{{ $logbook->catatan_admin ?: '—' }}</td>
+                            @if($bisaEdit)
+                                <td class="lkc-aksi"><button type="button" class="lkc-edit-btn" data-edit='@json($logbook->untukKalender())' title="Edit kegiatan" aria-label="Edit kegiatan {{ $logbook->rentang_label }}"><i class="bi bi-pencil-square"></i></button><button type="button" class="lkc-edit-btn hapus" data-hapus='@json($logbook->untukKalender())' title="Hapus kegiatan" aria-label="Hapus kegiatan {{ $logbook->rentang_label }}"><i class="bi bi-trash3"></i></button></td>
+                            @endif
                         </tr>
                     @empty
-                        <tr><td colspan="6" style="text-align:center;padding:35px;color:#8193a8">Belum ada logbook. Klik tanggal di kalender untuk mulai mencatat.</td></tr>
+                        <tr><td colspan="{{ $bisaEdit ? 7 : 6 }}" style="text-align:center;padding:35px;color:#8193a8">Belum ada logbook. Klik tanggal di kalender untuk mulai mencatat.</td></tr>
                     @endforelse
                 </tbody>
             </table>
@@ -357,9 +405,13 @@ body.lkc-modal-open{overflow:hidden}
     <div class="lkc-dialog">
         <div class="lkc-dialog-head"><div><h2 id="lkcModalTitle">Tambah Kegiatan</h2><small id="lkcModalSub"></small></div><button type="button" class="lkc-close" data-close aria-label="Tutup">&times;</button></div>
         <div class="lkc-dialog-body">
-            <form action="{{ route('mahasiswa.logbook.simpan') }}" method="POST" id="lkcForm">
+            <form action="{{ route('mahasiswa.logbook.simpan') }}" method="POST" id="lkcForm" novalidate
+                  data-simpan-url="{{ route('mahasiswa.logbook.simpan') }}" data-ubah-url="{{ route('mahasiswa.logbook.ubah', ['logbook' => '__ID__']) }}">
                 @csrf
+                <input id="lkcMethod" type="hidden" name="_method" value="PUT" disabled>
+                <input id="lkcEditId" type="hidden" name="edit_id" value="{{ old('edit_id') }}" disabled>
                 <input id="lkcGanti" type="hidden" name="ganti_id" value="{{ old('ganti_id') }}">
+                <div class="lkc-editinfo" id="lkcEditInfo" hidden><i class="bi bi-pencil-square"></i><div><strong>Mode edit</strong> · <span id="lkcEditTanggal"></span><br>Ubah deskripsi, capaian, atau tautan bukti. Tanggal mulai tetap, tapi <strong>tanggal selesai bisa diperpanjang</strong> (mis. 7 → 8 Des) kalau kegiatannya berlanjut, jadi satu deskripsi mencakup beberapa hari.@if($wajibAbsen) Hari kerja tambahan harus sudah absen.@endif</div></div>
 
                 <div class="lkc-sudah" id="lkcSudah" hidden><strong><i class="bi bi-check2-circle"></i> Sudah diisi di tanggal ini:</strong><ul id="lkcSudahList"></ul>Isi kegiatan lain dengan topik berbeda di bawah.</div>
 
@@ -377,18 +429,18 @@ body.lkc-modal-open{overflow:hidden}
                         <p class="lkc-help">Pilih kegiatan yang belum selesai supaya tidak perlu mengetik ulang deskripsinya. Cukup isi capaian/progres hari ini.</p>
                     </div>
                 @endif
-                <div class="lkc-row2">
+                <div class="lkc-row2" id="lkcRowTanggal">
                     <div class="lkc-field">
                         <label>Tanggal mulai</label>
                         <div class="lkc-datebox"><i class="bi bi-calendar-event"></i><span id="lkcTanggalLabel">—</span></div>
                         <input id="lkcTanggal" type="hidden" name="tanggal" value="{{ old('tanggal') }}">
                     </div>
                     <div class="lkc-field">
-                        <label for="lkcSelesai">Tanggal selesai *</label>
+                        <label for="lkcSelesai" id="lkcSelesaiLabel">Tanggal selesai *</label>
                         <input id="lkcSelesai" type="date" name="tanggal_selesai" max="{{ $maksTanggal }}" value="{{ old('tanggal_selesai') }}" required>
                     </div>
                 </div>
-                <p class="lkc-help" style="margin:-8px 0 16px">Kegiatan satu hari: tanggal selesai sama dengan tanggal mulai. Jika dikerjakan beberapa hari (mis. tanggal 1–3), pilih tanggal terakhirnya; cukup satu deskripsi.@if($wajibAbsen) Setiap hari kerja dalam rentang harus sudah absen masuk.@endif</p>
+                <p class="lkc-help" id="lkcHelpTanggal" style="margin:-8px 0 16px">Kegiatan satu hari: tanggal selesai sama dengan tanggal mulai. Jika dikerjakan beberapa hari (mis. tanggal 1–3), pilih tanggal terakhirnya; cukup satu deskripsi.@if($wajibAbsen) Setiap hari kerja dalam rentang harus sudah absen masuk.@endif</p>
 
                 <div class="lkc-field">
                     <label for="lkcKegiatan">Deskripsi aktivitas * <span class="lkc-count" data-count-for="lkcKegiatan"></span></label>
@@ -414,14 +466,37 @@ body.lkc-modal-open{overflow:hidden}
                 <div class="lkc-view-row"><strong>Tanggal</strong><div id="lkcExistingDate"></div></div>
                 <div class="lkc-view-row"><strong>Status</strong><div id="lkcExistingStatus"></div></div>
                 <div class="lkc-view-row"><strong>Deskripsi Aktivitas</strong><div class="lkc-readonly" id="lkcExistingText"></div></div>
-                <div class="lkc-view-row"><strong>Capaian</strong><div class="lkc-readonly" id="lkcExistingCapaian"></div></div>
+                <div class="lkc-view-row" id="lkcExistingCapaianRow"><strong>Capaian</strong><div class="lkc-readonly" id="lkcExistingCapaian"></div></div>
+                <div class="lkc-view-row" id="lkcRincianRow" hidden><strong>Capaian per hari</strong><ol class="lkc-rincian" id="lkcRincian"></ol></div>
                 <div class="lkc-view-row" id="lkcExistingBuktiRow"><strong>Bukti Kegiatan</strong><a id="lkcExistingBukti" class="lkc-proof-link" target="_blank" rel="noopener noreferrer"></a></div>
                 <div class="lkc-view-row" id="lkcExistingNoteRow"><strong>Catatan Admin</strong><div class="lkc-readonly" id="lkcExistingNote"></div></div>
                 <div class="lkc-dialog-actions">
                     <button type="button" class="lkc-btn light" data-close>Tutup</button>
+                    <button type="button" class="lkc-btn light danger" id="lkcHapus" hidden><i class="bi bi-trash3"></i> Hapus</button>
+                    <button type="button" class="lkc-btn light" id="lkcEdit" hidden><i class="bi bi-pencil-square"></i> Edit</button>
                     <button type="button" class="lkc-btn light" id="lkcTambahLain" hidden><i class="bi bi-plus-lg"></i> Tambah Kegiatan Lain</button>
                     <button type="button" class="lkc-btn" id="lkcIsiUlang" hidden><i class="bi bi-arrow-repeat"></i> Isi Ulang</button>
                 </div>
+            </div>
+
+            <div id="lkcHapusView" hidden>
+                <div class="lkc-hapusbox">
+                    <i class="bi bi-trash3"></i>
+                    <div>
+                        <strong>Hapus kegiatan ini?</strong>
+                        <p id="lkcHapusInfo"></p>
+                        <blockquote id="lkcHapusTeks"></blockquote>
+                        <small>Kegiatan yang dihapus tidak bisa dikembalikan.</small>
+                    </div>
+                </div>
+                <form method="POST" id="lkcHapusForm" data-url="{{ route('mahasiswa.logbook.hapus', ['logbook' => '__ID__']) }}">
+                    @csrf
+                    @method('DELETE')
+                    <div class="lkc-dialog-actions">
+                        <button type="button" class="lkc-btn light" id="lkcHapusBatal">Batal</button>
+                        <button type="submit" class="lkc-btn red" id="lkcHapusYa"><i class="bi bi-trash3"></i> Ya, Hapus</button>
+                    </div>
+                </form>
             </div>
 
             <div id="lkcLocked" hidden>
@@ -450,6 +525,7 @@ body.lkc-modal-open{overflow:hidden}
     const gantiInput = $('lkcGanti');
     const lanjutSelect = $('lkcLanjut'), lanjutWrap = $('lkcLanjutWrap');
     const berjalan = @json($kegiatanBerjalan->keyBy('id'));
+    const bisaEdit = @json($bisaEdit);
 
     // Pilih kegiatan yang belum selesai: deskripsi & tautan terisi otomatis.
     const pakaiLanjutan = () => {
@@ -512,11 +588,66 @@ body.lkc-modal-open{overflow:hidden}
     let lastTrigger = null;
     const open = () => { modal.classList.add('open'); modal.setAttribute('aria-hidden', 'false'); document.body.classList.add('lkc-modal-open'); modal.querySelector('.lkc-close').focus(); };
     const close = () => { modal.classList.remove('open'); modal.setAttribute('aria-hidden', 'true'); document.body.classList.remove('lkc-modal-open'); lastTrigger?.focus(); };
-    const only = el => { [form, existing, locked].forEach(x => x.hidden = x !== el); };
+    const hapusView = $('lkcHapusView');
+    const only = el => { [form, existing, locked, hapusView].forEach(x => x.hidden = x !== el); };
+
+    // Konfirmasi hapus di dalam popup (bukan dialog bawaan browser).
+    let kembaliDariHapus = null;
+    const showHapus = (lb, kembali) => {
+        only(hapusView);
+        kembaliDariHapus = kembali || null;
+        title.textContent = 'Hapus Kegiatan';
+        sub.textContent = lb.rentang || '';
+        $('lkcHapusInfo').textContent = 'Tanggal: ' + (lb.rentang || '-') + (lb.lanjutan ? ' · isian lanjutan' : '');
+        $('lkcHapusTeks').textContent = (lb.kegiatan || '').split('\n')[0].slice(0, 160);
+        const f = $('lkcHapusForm');
+        f.action = f.dataset.url.replace('__ID__', lb.id);
+        $('lkcHapusYa').disabled = false;
+        $('lkcHapusYa').innerHTML = '<i class="bi bi-trash3"></i> Ya, Hapus';
+        open();
+    };
+    $('lkcHapusBatal').addEventListener('click', () => kembaliDariHapus ? kembaliDariHapus() : close());
+    $('lkcHapusForm').addEventListener('submit', () => { $('lkcHapusYa').disabled = true; $('lkcHapusYa').textContent = 'Menghapus...'; });
+
+    // Mode form: tambah (POST simpan) atau edit (PUT ubah/{id}).
+    const methodInput = $('lkcMethod'), editIdInput = $('lkcEditId');
+    const setMode = (lb) => {
+        const edit = !!lb;
+        form.action = edit ? form.dataset.ubahUrl.replace('__ID__', lb.id) : form.dataset.simpanUrl;
+        methodInput.disabled = !edit; editIdInput.disabled = !edit;
+        editIdInput.value = edit ? lb.id : '';
+        $('lkcEditInfo').hidden = !edit;
+        $('lkcHelpTanggal').hidden = edit;
+        dateInput.disabled = edit; gantiInput.disabled = edit;
+        $('lkcSelesaiLabel').textContent = edit ? 'Tanggal selesai (bisa diperpanjang) *' : 'Tanggal selesai *';
+        if (lanjutWrap) { if (edit) lanjutWrap.hidden = true; if (lanjutSelect) lanjutSelect.disabled = edit; }
+        if (edit) $('lkcSudah').hidden = true;
+        clearErrors();
+    };
+
+    const showEdit = (lb) => {
+        only(form);
+        setMode(lb);
+        title.textContent = 'Edit Kegiatan';
+        sub.textContent = lb.rentang + (lb.status === 'ditolak' ? ' · ditolak Admin, perbaiki lalu simpan' : '');
+        $('lkcEditTanggal').textContent = lb.rentang;
+        dateInput.value = lb.tanggal;
+        $('lkcTanggalLabel').textContent = fmtTgl(lb.tanggal, true);
+        endInput.min = lb.tanggal; endInput.max = maxDate;
+        endInput.value = lb.tanggal_selesai || lb.tanggal;
+        textarea.value = lb.kegiatan || ''; capaianInput.value = lb.capaian || ''; buktiInput.value = lb.link_bukti || '';
+        textarea.classList.remove('terisi');
+        saveButton.disabled = false;
+        saveButton.innerHTML = '<i class="bi bi-check2-circle"></i> Simpan Perubahan';
+        counters();
+        open();
+        textarea.focus();
+    };
 
     const showForm = (date, keep) => {
         const d = days[date];
         only(form);
+        setMode(null);
         title.textContent = 'Tambah Kegiatan';
         sub.textContent = (d ? d.label : date) + (d ? ' · ' + presensiText(d.presensi) : '');
         dateInput.value = date;
@@ -537,6 +668,16 @@ body.lkc-modal-open{overflow:hidden}
         open();
     };
 
+    const BLN = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+    const fmtTgl = (iso, tahun) => { const [y, m, dd] = iso.split('-'); return dd + ' ' + BLN[+m - 1] + (tahun ? ' ' + y : ''); };
+    const fmtRentang = (a, b) => (!b || a === b) ? fmtTgl(a, true)
+        : (a.slice(0, 4) === b.slice(0, 4) ? fmtTgl(a) : fmtTgl(a, true)) + ' – ' + fmtTgl(b, true);
+    const jumlahHari = (a, b) => Math.round((new Date(b) - new Date(a)) / 864e5) + 1;
+    // Semua isian satu rangkaian (kegiatan yang dilanjutkan) yang tampil di bulan ini.
+    const rangkaianDari = lb => Object.values(entries)
+        .filter(e => e.rangkaian === lb.rangkaian && e.status !== 'ditolak')
+        .sort((a, b) => a.tanggal.localeCompare(b.tanggal) || a.id - b.id);
+
     const showEntry = (date, id) => {
         const d = days[date] || days[entries[id]?.tanggal];
         const lb = entries[id];
@@ -544,7 +685,28 @@ body.lkc-modal-open{overflow:hidden}
         only(existing);
         title.textContent = 'Detail Kegiatan';
         sub.textContent = presensiText(d.presensi);
-        $('lkcExistingDate').textContent = lb.rentang + (lb.jumlah_hari > 1 ? ' (' + lb.jumlah_hari + ' hari)' : '');
+        const rk = lb.status === 'ditolak' ? [lb] : rangkaianDari(lb);
+        const awalRk = rk[0].tanggal, akhirRk = rk.reduce((m, e) => (e.tanggal_selesai || e.tanggal) > m ? (e.tanggal_selesai || e.tanggal) : m, awalRk);
+        const nHari = jumlahHari(awalRk, akhirRk);
+        $('lkcExistingDate').textContent = fmtRentang(awalRk, akhirRk) + (nHari > 1 ? ' (' + nHari + ' hari)' : '');
+        // Rangkaian beberapa isian: tampilkan capaian tiap hari, masing-masing bisa diedit.
+        const multi = rk.length > 1;
+        $('lkcExistingCapaianRow').hidden = multi;
+        $('lkcRincianRow').hidden = !multi;
+        const ol = $('lkcRincian'); ol.innerHTML = '';
+        if (multi) rk.forEach(e => {
+            const li = document.createElement('li');
+            const head = document.createElement('div'); head.className = 'lkc-rincian-head';
+            const tgl = document.createElement('strong'); tgl.textContent = fmtRentang(e.tanggal, e.tanggal_selesai);
+            head.append(tgl);
+            if (validUrl(e.link_bukti)) { const a = document.createElement('a'); a.href = e.link_bukti; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.className = 'lkc-proof-link'; a.innerHTML = '<i class="bi bi-box-arrow-up-right"></i> Bukti'; head.append(a); }
+            if (bisaEdit) {
+                const b = document.createElement('button'); b.type = 'button'; b.className = 'lkc-edit-btn'; b.innerHTML = '<i class="bi bi-pencil-square"></i> Edit'; b.onclick = () => showEdit(e); head.append(b);
+                const h = document.createElement('button'); h.type = 'button'; h.className = 'lkc-edit-btn hapus'; h.innerHTML = '<i class="bi bi-trash3"></i> Hapus'; h.onclick = () => showHapus(e, () => showEntry(date, id)); head.append(h);
+            }
+            const p = document.createElement('div'); p.textContent = e.capaian || '—';
+            li.append(head, p); ol.append(li);
+        });
         $('lkcExistingStatus').innerHTML = (lb.status === 'ditolak'
             ? '<span class="lkc-badge no"><i class="bi bi-x-circle"></i> Ditolak Admin</span>'
             : '<span class="lkc-badge ok"><i class="bi bi-check-circle"></i> Disetujui</span>')
@@ -554,7 +716,7 @@ body.lkc-modal-open{overflow:hidden}
         $('lkcExistingCapaian').textContent = lb.capaian || '—';
         const link = $('lkcExistingBukti');
         const ok = validUrl(lb.link_bukti);
-        $('lkcExistingBuktiRow').hidden = !ok;
+        $('lkcExistingBuktiRow').hidden = !ok || multi;
         if (ok) { link.href = lb.link_bukti; link.textContent = lb.link_bukti; } else { link.removeAttribute('href'); }
         $('lkcExistingNoteRow').hidden = !lb.catatan_admin;
         $('lkcExistingNote').textContent = lb.catatan_admin || '';
@@ -566,6 +728,13 @@ body.lkc-modal-open{overflow:hidden}
         // Satu tindakan utama: kegiatan ditolak -> Isi Ulang; selain itu -> Tambah Kegiatan Lain.
         lain.hidden = !(days[date]?.bisa_isi) || !ulang.hidden;
         lain.onclick = () => showForm(date);
+        const edit = $('lkcEdit');
+        edit.hidden = !bisaEdit;
+        edit.onclick = () => showEdit(lb);
+        const hapus = $('lkcHapus');
+        // Rangkaian beberapa isian: hapus per hari lewat daftar "Capaian per hari".
+        hapus.hidden = !bisaEdit || multi;
+        hapus.onclick = () => showHapus(lb, () => showEntry(date, id));
         open();
     };
 
@@ -575,7 +744,7 @@ body.lkc-modal-open{overflow:hidden}
         sub.textContent = presensiText(d.presensi);
         $('lkcLockedText').textContent = d.kunci || 'Tanggal ini tidak dapat diisi.';
         const pl = $('lkcPresensiLink');
-        if (pl) pl.hidden = d.presensi.kode !== 'belum_absen';
+        if (pl) pl.hidden = !(d.presensi.kode === 'belum_absen' && d.presensi.bisa_absen);
         open();
     };
 
@@ -596,6 +765,16 @@ body.lkc-modal-open{overflow:hidden}
         else show(btn.dataset.tambahTanggal);
     }));
 
+    document.querySelectorAll('[data-hapus]').forEach(btn => btn.addEventListener('click', () => {
+        lastTrigger = btn;
+        try { showHapus(JSON.parse(btn.dataset.hapus)); } catch (_) {}
+    }));
+
+    document.querySelectorAll('[data-edit]').forEach(btn => btn.addEventListener('click', () => {
+        lastTrigger = btn;
+        try { showEdit(JSON.parse(btn.dataset.edit)); } catch (_) {}
+    }));
+
     $('lkcTambah')?.addEventListener('click', () => {
         lastTrigger = $('lkcTambah');
         const kosong = Object.keys(days).filter(t => days[t].bisa_isi);
@@ -607,18 +786,59 @@ body.lkc-modal-open{overflow:hidden}
     modal.addEventListener('mousedown', e => { if (e.target === modal) close(); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && modal.classList.contains('open')) close(); });
 
+    // Validasi sendiri (form novalidate) dengan pesan bahasa Indonesia di bawah kolom,
+    // menggantikan balon bawaan browser "Please fill out this field".
+    function setError(el, msg) {
+        const field = el.closest('.lkc-field');
+        if (!field) return;
+        let box = field.querySelector('.lkc-err');
+        if (!msg) { field.classList.remove('invalid'); box?.remove(); return; }
+        if (!box) { box = document.createElement('p'); box.className = 'lkc-err'; field.append(box); }
+        box.innerHTML = '<i class="bi bi-exclamation-circle-fill"></i> ';
+        box.append(document.createTextNode(msg));
+        field.classList.add('invalid');
+    }
+    function clearErrors() { [textarea, capaianInput, buktiInput, endInput].forEach(el => setError(el, '')); }
+    const cekForm = () => {
+        const errs = [];
+        const keg = textarea.value.trim(), cap = capaianInput.value.trim(), url = buktiInput.value.trim();
+        if (!endInput.disabled) {
+            if (!endInput.value) errs.push([endInput, 'Tanggal selesai wajib diisi.']);
+            else if (endInput.value < dateInput.value) errs.push([endInput, 'Tanggal selesai tidak boleh sebelum tanggal mulai.']);
+            else if (endInput.max && endInput.value > endInput.max) errs.push([endInput, 'Tanggal selesai tidak boleh melewati hari ini atau akhir masa magang.']);
+        }
+        if (!keg) errs.push([textarea, 'Deskripsi aktivitas belum diisi. Ceritakan kegiatan yang kamu kerjakan.']);
+        else if (keg.length < 5) errs.push([textarea, 'Deskripsi aktivitas minimal 5 karakter.']);
+        if (!cap) errs.push([capaianInput, 'Capaian belum diisi. Tuliskan hasil dari kegiatan ini.']);
+        else if (cap.length < 5) errs.push([capaianInput, 'Capaian minimal 5 karakter.']);
+        if (!url) errs.push([buktiInput, 'Tautan bukti kegiatan belum diisi. Tempel link Google Drive atau tautan lain.']);
+        else if (!validUrl(url)) errs.push([buktiInput, 'Tautan belum valid. Pastikan diawali https:// (contoh: https://drive.google.com/...).']);
+        return errs;
+    };
     form.addEventListener('submit', e => {
-        [textarea, capaianInput].forEach(el => el.setCustomValidity(el.value.trim().length < 5 ? 'Minimal 5 karakter.' : ''));
-        buktiInput.setCustomValidity(validUrl(buktiInput.value.trim()) ? '' : 'Masukkan tautan yang diawali http:// atau https://');
-        if (!endInput.value) endInput.setCustomValidity('Tanggal selesai wajib diisi.');
-        else if (endInput.value < dateInput.value) endInput.setCustomValidity('Tanggal selesai tidak boleh sebelum tanggal mulai.');
-        else endInput.setCustomValidity('');
-        if (!form.checkValidity()) { e.preventDefault(); form.reportValidity(); return; }
+        clearErrors();
+        const errs = cekForm();
+        if (errs.length) {
+            e.preventDefault();
+            errs.forEach(([el, msg]) => setError(el, msg));
+            errs[0][0].focus();
+            errs[0][0].closest('.lkc-field')?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+            return;
+        }
         saveButton.disabled = true; saveButton.textContent = 'Menyimpan...';
     });
-    [textarea, capaianInput, buktiInput, endInput].forEach(el => el.addEventListener('input', () => el.setCustomValidity('')));
+    [textarea, capaianInput, buktiInput, endInput].forEach(el => el.addEventListener('input', () => setError(el, '')));
 
-    @if($errors->any() && old('tanggal'))
+    @if($errors->any() && old('edit_id'))
+        @php $lbLama = \App\Models\Logbook::where('user_id', auth()->id())->find((int) old('edit_id'))?->untukKalender(); @endphp
+        @if($lbLama)
+            showEdit(Object.assign(@json($lbLama), { kegiatan: @json(old('kegiatan', '')), capaian: @json(old('capaian', '')), link_bukti: @json(old('link_bukti', '')) }));
+            if (@json(old('tanggal_selesai'))) endInput.value = @json(old('tanggal_selesai'));
+        @endif
+        @foreach(['tanggal_selesai' => 'lkcSelesai', 'kegiatan' => 'lkcKegiatan', 'capaian' => 'lkcCapaian', 'link_bukti' => 'lkcBukti'] as $kolom => $idEl)
+            @error($kolom) setError($('{{ $idEl }}'), @json($message)); @enderror
+        @endforeach
+    @elseif($errors->any() && old('tanggal'))
         const oldDate = @json(old('tanggal'));
         if (days[oldDate]) {
             showForm(oldDate, true);
@@ -645,14 +865,25 @@ document.getElementById('lkcUnduhPdf')?.addEventListener('click', async function
         const doc = new window.jspdf.jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
         const lebar = doc.internal.pageSize.getWidth(), kiri = 20, kanan = lebar - 20;
 
+        // Kotak kop surat kampus/fakultas (diganti mahasiswa), lalu garis ganda.
+        doc.setDrawColor(140); doc.setLineWidth(0.3); doc.setLineDashPattern([1.5, 1.2], 0);
+        doc.rect(kiri, 12, kanan - kiri, 26);
+        doc.setLineDashPattern([], 0); doc.setDrawColor(0);
+        doc.setTextColor(127); doc.setFont('helvetica', 'bolditalic'); doc.setFontSize(10);
+        doc.text(d.kop.judul, lebar / 2, 22, { align: 'center' });
+        doc.setFont('helvetica', 'italic'); doc.setFontSize(8.5);
+        doc.text(doc.splitTextToSize(d.kop.keterangan, kanan - kiri - 16), lebar / 2, 28, { align: 'center' });
+        doc.setTextColor(0);
+        doc.setLineWidth(0.9); doc.line(kiri, 41, kanan, 41);
+        doc.setLineWidth(0.3); doc.line(kiri, 42.3, kanan, 42.3);
+
         doc.setFont('helvetica', 'bold'); doc.setFontSize(12);
-        doc.text(d.instansi, lebar / 2, 22, { align: 'center' });
+        doc.text(d.instansi, lebar / 2, 51, { align: 'center' });
         doc.setFontSize(14);
-        doc.text(d.judul, lebar / 2, 30, { align: 'center' });
-        doc.setLineWidth(0.4); doc.line(kiri, 34, kanan, 34);
+        doc.text(d.judul, lebar / 2, 58, { align: 'center' });
 
         doc.autoTable({
-            startY: 39, theme: 'plain', margin: { left: kiri, right: 20 },
+            startY: 64, theme: 'plain', margin: { left: kiri, right: 20 },
             styles: { font: 'helvetica', fontSize: 10, cellPadding: { top: 0.8, bottom: 0.8, left: 0, right: 1 }, textColor: 20 },
             columnStyles: { 0: { cellWidth: 45 }, 1: { cellWidth: 4 } },
             body: d.identitas.map(([l, v]) => [l, ':', v]),
@@ -674,16 +905,17 @@ document.getElementById('lkcUnduhPdf')?.addEventListener('click', async function
         if (y + 48 > doc.internal.pageSize.getHeight() - 12) { doc.addPage(); y = 25; }
         const t = d.ttd, kolKiri = kiri + 40, kolKanan = kanan - 40;
         doc.setFont('helvetica', 'normal'); doc.setFontSize(10);
+        // Kiri: mahasiswa. Kanan: tempat & tanggal, lalu pembimbing lapangan.
         doc.text(t.kota_tanggal, kolKanan, y, { align: 'center' });
-        doc.text('Mengetahui,', kolKiri, y + 6, { align: 'center' });
-        doc.text('Pembimbing Lapangan', kolKiri, y + 12, { align: 'center' });
-        doc.text('Mahasiswa', kolKanan, y + 12, { align: 'center' });
+        doc.text('Mengetahui,', kolKanan, y + 6, { align: 'center' });
+        doc.text('Pembimbing Lapangan', kolKanan, y + 12, { align: 'center' });
+        doc.text('Mahasiswa', kolKiri, y + 12, { align: 'center' });
         doc.setFont('helvetica', 'bold');
-        doc.text(t.pembimbing || '(......................................)', kolKiri, y + 40, { align: 'center' });
-        doc.text(t.mahasiswa, kolKanan, y + 40, { align: 'center' });
+        doc.text(t.mahasiswa, kolKiri, y + 40, { align: 'center' });
+        doc.text(t.pembimbing || '(......................................)', kolKanan, y + 40, { align: 'center' });
         doc.setFont('helvetica', 'normal');
-        doc.text('NIP. ' + (t.nip_pembimbing || '........................'), kolKiri, y + 46, { align: 'center' });
-        doc.text('NIM. ' + (t.nim || '..............'), kolKanan, y + 46, { align: 'center' });
+        doc.text('NIM. ' + (t.nim || '..............'), kolKiri, y + 46, { align: 'center' });
+        doc.text('NIP. ' + (t.nip_pembimbing || '........................'), kolKanan, y + 46, { align: 'center' });
 
         const total = doc.getNumberOfPages();
         for (let i = 1; i <= total; i++) {

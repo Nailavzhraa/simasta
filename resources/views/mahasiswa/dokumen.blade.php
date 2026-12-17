@@ -103,15 +103,64 @@
     .pmw-review{background:#f6f9fc;padding:15px;border-radius:12px;border:1px solid #e1eaf3;font-size:12px;line-height:1.8;margin-top:15px}
     .pmw-review dt{font-weight:800;color:#183c66}.pmw-review dd{margin:0 0 8px;color:#556a80;overflow-wrap:anywhere}
     @media(max-width:750px){.pmw-hero{padding:20px}.pmw-hero-icon{display:none}.pmw-hero h1{font-size:23px}.pmw-card-header{padding:17px}.pmw-steps{padding:20px 11px 15px;gap:3px}.pmw-step-dot{width:29px;height:29px}.pmw-step-label{font-size:9px}.pmw-legend{padding:0 14px 16px}.pmw-panel{padding:19px 16px}.pmw-grid{grid-template-columns:1fr}.pmw-full,.pmw-period-result{grid-column:auto}.pmw-doc{padding:12px}.pmw-footer{flex-wrap:wrap;padding:16px}.pmw-save{width:100%}.pmw-btns{width:100%;justify-content:flex-end}}
+    /* ===== Status pengajuan aktif ===== */
+    .pgs-banner{display:flex;align-items:flex-start;gap:16px;padding:20px 24px;border-radius:16px;margin-bottom:16px;border:1px solid}
+    .pgs-banner.ok{background:linear-gradient(135deg,#ecfdf3,#f4fbff);border-color:#bfe9d1}
+    .pgs-banner.wait{background:linear-gradient(135deg,#fff8ec,#f7faff);border-color:#f6dcb0}
+    .pgs-banner-ico{flex:0 0 50px;height:50px;border-radius:14px;display:grid;place-items:center;font-size:24px;background:#fff}
+    .pgs-banner.ok .pgs-banner-ico{color:#16a34a;box-shadow:0 0 0 1px #bfe9d1}
+    .pgs-banner.wait .pgs-banner-ico{color:#d97706;box-shadow:0 0 0 1px #f6dcb0}
+    .pgs-chip{display:inline-block;font-size:10.5px;font-weight:800;padding:3px 10px;border-radius:20px}
+    .pgs-banner.ok .pgs-chip{background:#d9f5e5;color:#0f7a4f}
+    .pgs-banner.wait .pgs-chip{background:#ffedd2;color:#b45309}
+    .pgs-banner-text h2{margin:6px 0 4px;font-size:18px;color:#143c69}
+    .pgs-banner-text p{margin:0;font-size:12.5px;color:#5d7389;line-height:1.6}
+    .pgs-card{padding:0;overflow:hidden}
+    .pgs-steps{list-style:none;margin:0;padding:16px 24px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;background:#f7faff;border-bottom:1px solid #e6edf6}
+    .pgs-step{display:flex;align-items:center;gap:10px;color:#8496ab;min-width:0}
+    .pgs-dot{flex:0 0 30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:800;background:#fff;border:2px solid #d5dfeb}
+    .pgs-step-text{display:flex;flex-direction:column;line-height:1.3;min-width:0}
+    .pgs-step-text strong{font-size:12.5px}
+    .pgs-step-text small{font-size:10.5px;color:#9aaabb}
+    .pgs-step.active{color:#1d4f8b}
+    .pgs-step.active .pgs-dot{background:#2563eb;border-color:#2563eb;color:#fff;box-shadow:0 0 0 4px #dbe7ff}
+    .pgs-step.done{color:#0f7a4f}
+    .pgs-step.done .pgs-dot{background:#16a34a;border-color:#16a34a;color:#fff}
+    .pgs-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+    .pgs-col{padding:20px 24px}
+    .pgs-col+.pgs-col{border-left:1px solid #edf1f6}
+    .pgs-col h3{display:flex;align-items:center;gap:8px;margin:0 0 12px;font-size:14px;color:#173e6c}
+    .pgs-col h3 i{color:#2563eb}
+    .pgs-kv{margin:0;display:grid;grid-template-columns:100px 1fr;gap:8px 12px;font-size:12.5px}
+    .pgs-kv dt{color:#8496ab;font-weight:600}
+    .pgs-kv dd{margin:0;color:#1e3a5f;font-weight:600;overflow-wrap:anywhere}
+    .pgs-docs{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+    .pgs-docs li{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid #e3eaf2;border-radius:10px;font-size:12.5px;color:#1e3a5f;background:#fbfdff}
+    .pgs-docs li>i{font-size:17px;color:#16a34a}
+    .pgs-docs li span{flex:1;font-weight:600}
+    .pgs-docs li a{font-size:11.5px;font-weight:700;color:#2563eb;text-decoration:none;white-space:nowrap}
+    .pgs-docs li.kosong>i{color:#b6c2d0}
+    .pgs-docs li.kosong span{color:#8496ab}
+    .pgs-docs li em{font-size:11px;color:#9aaabb}
+    .pgs-note{display:flex;gap:7px;align-items:flex-start;margin:12px 0 0;font-size:11.5px;color:#7a8ea3;line-height:1.55}
+    .pgs-next{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 24px;border-top:1px solid #edf1f6;background:#fbfcfe}
+    .pgs-next>span{font-size:12px;font-weight:800;color:#5d7389}
+    .pgs-actions{display:flex;gap:8px;flex-wrap:wrap}
+    .pgs-btn{display:inline-flex;align-items:center;gap:7px;padding:9px 14px;border-radius:10px;border:1px solid #d6e2ef;background:#fff;color:#1d4f8b;font-size:12px;font-weight:700;text-decoration:none}
+    .pgs-btn:hover{border-color:#9dbbe0}
+    .pgs-btn.primary{background:#2563eb;border-color:#2563eb;color:#fff}
+    .pgs-btn.primary:hover{background:#1d4fd0}
+    @media(max-width:860px){.pgs-steps{grid-template-columns:1fr 1fr}.pgs-body{grid-template-columns:1fr}.pgs-col+.pgs-col{border-left:0;border-top:1px solid #edf1f6}}
+    @media(max-width:520px){.pgs-steps{grid-template-columns:1fr}.pgs-banner{padding:16px}.pgs-banner-ico{display:none}.pgs-kv{grid-template-columns:1fr}.pgs-kv dt{margin-top:4px}}
 </style>
 
 <div class="pmw">
-    <header class="pmw-hero">
+    <header class="pmw-hero sim-hero">
         <div>
             <h1>Pengajuan Magang</h1>
-            <p>Lengkapi pengajuan dalam lima langkah. Progres pengisian disimpan otomatis, sehingga kamu dapat melanjutkannya nanti.</p>
+            <p>{{ $aktif ? 'Pantau status pengajuan magangmu, lihat ringkasan data, dan dokumen yang sudah kamu kirim.' : 'Lengkapi pengajuan dalam lima langkah. Progres pengisian disimpan otomatis, sehingga kamu dapat melanjutkannya nanti.' }}</p>
         </div>
-        <div class="pmw-hero-icon"><i class="bi bi-file-earmark-text"></i></div>
+        <div class="pmw-hero-icon sim-hero-icon"><i class="bi bi-file-earmark-text"></i></div>
     </header>
 
     @if(session('success'))
@@ -128,13 +177,106 @@
     @endif
 
     @if($aktif)
-        <section class="pmw-card">
-            <div class="pmw-card-header"><div><h2>Pengajuan Telah Tercatat</h2><p>Pengajuan aktif tidak dapat dikirim ulang.</p></div><span class="pmw-pill">Status Pengajuan</span></div>
-            <div class="pmw-status-box">
-                <h3>Pengajuan magangmu sedang ditangani</h3>
-                <span class="pmw-status-tag {{ $status === 'diterima' ? 'accepted' : '' }}">{{ $statusLabels[$status] ?? ucfirst($status) }}</span>
-                <p>Periode: {{ $pengajuan->periode_mulai?->format('d/m/Y') ?? '-' }} — {{ $pengajuan->periode_selesai?->format('d/m/Y') ?? '-' }}</p>
-                <p>{{ $status === 'diterima' ? 'Selamat! Pengajuan kamu diterima. Silakan lihat informasi penempatan dan layanan magang yang tersedia.' : 'Silakan menunggu pemeriksaan Admin BPS Kota Batu. Status pengajuan akan diperbarui melalui sistem.' }}</p>
+        @php
+            $diterimaP = $status === 'diterima';
+            // Langkah: 1 dikirim, 2 diperiksa admin, 3 berkas diverifikasi, 4 diterima
+            $langkahP = match ($status) { 'diproses' => 2, 'diverifikasi' => 3, default => 4 };
+            $daftarLangkahP = [
+                1 => ['Pengajuan dikirim', $pengajuan->created_at?->translatedFormat('j M Y') ?? ''],
+                2 => ['Diperiksa Admin', 'Data & berkas dicek'],
+                3 => ['Berkas diverifikasi', 'Berkas dinyatakan lengkap'],
+                4 => ['Diterima', 'Siap mulai magang'],
+            ];
+            $linkAman = fn ($url) => filled($url) && filter_var($url, FILTER_VALIDATE_URL) && str_starts_with($url, 'https://') ? $url : null;
+            $dokumenP = collect([
+                ['Curriculum Vitae (CV)', $linkAman($pengajuan->link_cv)],
+                ['Surat Pengantar', $linkAman($pengajuan->link_surat)],
+                ['Proposal Magang', $linkAman($pengajuan->link_proposal)],
+            ]);
+            $penempatanP = $pengajuan->nama_penempatan;
+            $pembimbingP = $pengajuan->pembimbingRef?->nama ?? $pengajuan->pembimbing;
+        @endphp
+
+        {{-- BANNER STATUS --}}
+        <section class="pgs-banner {{ $diterimaP ? 'ok' : 'wait' }}">
+            <div class="pgs-banner-ico"><i class="bi {{ $diterimaP ? 'bi-patch-check-fill' : 'bi-hourglass-split' }}"></i></div>
+            <div class="pgs-banner-text">
+                <span class="pgs-chip">{{ $statusLabels[$status] ?? ucfirst($status) }}</span>
+                <h2>{{ $diterimaP ? 'Selamat, pengajuan magangmu diterima!' : ($status === 'diverifikasi' ? 'Berkasmu sudah diverifikasi' : 'Pengajuanmu sedang diperiksa') }}</h2>
+                <p>
+                    @if($diterimaP)
+                        Kamu resmi menjadi peserta magang BPS Kota Batu. Lihat detail penempatanmu di Profil › Penempatan Posisi Magang, lalu mulai isi logbook saat magang berjalan.
+                    @elseif($status === 'diverifikasi')
+                        Berkasmu lengkap dan tinggal menunggu keputusan akhir dari Admin BPS Kota Batu. Hasilnya akan dikirim lewat notifikasi lonceng.
+                    @else
+                        Admin BPS Kota Batu sedang memeriksa data dan berkasmu. Kamu tidak perlu mengirim ulang, karena hasilnya akan dikirim lewat notifikasi lonceng.
+                    @endif
+                </p>
+            </div>
+        </section>
+
+        <section class="pmw-card pgs-card">
+            {{-- TAHAPAN --}}
+            <ol class="pgs-steps">
+                @foreach($daftarLangkahP as $no => [$judulL, $ketL])
+                    @php $kelasL = ($no < $langkahP || $langkahP === 4) ? 'done' : ($no === $langkahP ? 'active' : ''); @endphp
+                    <li class="pgs-step {{ $kelasL }}">
+                        <span class="pgs-dot">@if($kelasL === 'done')<i class="bi bi-check-lg"></i>@else{{ $no }}@endif</span>
+                        <span class="pgs-step-text"><strong>{{ $judulL }}</strong><small>{{ $ketL }}</small></span>
+                    </li>
+                @endforeach
+            </ol>
+
+            <div class="pgs-body">
+                {{-- RINGKASAN DATA --}}
+                <div class="pgs-col">
+                    <h3><i class="bi bi-card-checklist"></i> Ringkasan Pengajuan</h3>
+                    <dl class="pgs-kv">
+                        <dt>Nama</dt><dd>{{ $mahasiswa?->nama ?: (auth()->user()->name ?? '-') }}</dd>
+                        <dt>NIM</dt><dd>{{ $mahasiswa?->nim ?: '-' }}</dd>
+                        <dt>Kampus</dt><dd>{{ $mahasiswa?->perguruan_tinggi ?: '-' }}{{ $mahasiswa?->program_studi ? ' · ' . $mahasiswa->program_studi : '' }}</dd>
+                        <dt>Periode</dt><dd>{{ $pengajuan->periode_mulai?->translatedFormat('j M Y') ?? '-' }} – {{ $pengajuan->periode_selesai?->translatedFormat('j M Y') ?? '-' }}</dd>
+                        <dt>Dikirim</dt><dd>{{ $pengajuan->created_at?->translatedFormat('j F Y, H.i') ?? '-' }}</dd>
+                        @if($diterimaP)
+                            <dt>Tim Kerja</dt><dd>{{ $penempatanP ?: 'Menunggu penempatan Admin' }}</dd>
+                            <dt>Pembimbing</dt><dd>{{ $pembimbingP ?: 'Menunggu penempatan Admin' }}</dd>
+                        @endif
+                    </dl>
+                </div>
+
+                {{-- DOKUMEN --}}
+                <div class="pgs-col">
+                    <h3><i class="bi bi-folder2-open"></i> Dokumen yang Dikirim</h3>
+                    <ul class="pgs-docs">
+                        @foreach($dokumenP as [$namaDok, $urlDok])
+                            <li class="{{ $urlDok ? '' : 'kosong' }}">
+                                <i class="bi {{ $urlDok ? 'bi-file-earmark-check' : 'bi-file-earmark-x' }}"></i>
+                                <span>{{ $namaDok }}</span>
+                                @if($urlDok)
+                                    <a href="{{ $urlDok }}" target="_blank" rel="noopener noreferrer">Buka <i class="bi bi-box-arrow-up-right"></i></a>
+                                @else
+                                    <em>Tidak dilampirkan</em>
+                                @endif
+                            </li>
+                        @endforeach
+                    </ul>
+                    <p class="pgs-note"><i class="bi bi-lock"></i> Pengajuan aktif tidak bisa dikirim ulang atau diubah. Jika ada data yang salah, hubungi Admin lewat menu Bantuan.</p>
+                </div>
+            </div>
+
+            {{-- LANGKAH BERIKUTNYA --}}
+            <div class="pgs-next">
+                <span>Langkah berikutnya</span>
+                <div class="pgs-actions">
+                    @if($diterimaP)
+                        <a href="{{ route('mahasiswa.logbook') }}" class="pgs-btn primary"><i class="bi bi-journal-text"></i> Buka Logbook</a>
+                        <a href="{{ route('mahasiswa.surat') }}" class="pgs-btn"><i class="bi bi-file-earmark-text"></i> Surat Keterangan</a>
+                        <a href="{{ route('mahasiswa.penempatan') }}" class="pgs-btn"><i class="bi bi-briefcase"></i> Lihat Penempatan</a>
+                    @else
+                        <a href="{{ route('mahasiswa.dashboard') }}" class="pgs-btn primary"><i class="bi bi-house"></i> Ke Beranda</a>
+                        <a href="{{ route('mahasiswa.bantuan') }}" class="pgs-btn"><i class="bi bi-question-circle"></i> Hubungi Admin</a>
+                    @endif
+                </div>
             </div>
         </section>
     @else

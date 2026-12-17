@@ -1891,6 +1891,18 @@
             font-weight: 700;
         }
 
+        /* TABEL RINGKAS (Verifikasi Magang & Data Mahasiswa memakai ukuran yang sama) */
+
+        .sa-table.sa-table-ringkas th { padding: 9px 10px; font-size: 10px; }
+        .sa-table.sa-table-ringkas td { padding: 8px 10px; font-size: 11.5px; line-height: 1.4; }
+        .sa-table.sa-table-ringkas .sa-table-title { font-size: 12px; line-height: 1.3; }
+        .sa-table.sa-table-ringkas .sa-muted { font-size: 10.5px; line-height: 1.35; }
+        .sa-table.sa-table-ringkas .sa-student { gap: 9px; }
+        .sa-table.sa-table-ringkas .sa-avatar { width: 32px; height: 32px; border-radius: 9px; font-size: 11px; }
+        .sa-table.sa-table-ringkas .sa-badge { padding: 3px 8px; font-size: 10.5px; }
+        .sa-table.sa-table-ringkas .sa-btn-small { min-height: 30px; padding: 5px 10px; font-size: 11px; gap: 5px; }
+        .sa-table.sa-table-ringkas .sa-actions { gap: 6px; }
+
         /* STATUS */
 
         .sa-badge {

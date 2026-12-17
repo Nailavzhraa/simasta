@@ -15,10 +15,24 @@
     $perluDiproses = $menunggu + $diverifikasi;
 
     $statistik = [
-        ['label' => 'Total Mahasiswa', 'nilai' => $totalMahasiswa, 'ket' => 'Mahasiswa terdaftar', 'warna' => 'blue', 'icon' => 'bi-people', 'url' => route('admin.mahasiswa.index')],
-        ['label' => 'Pengajuan Magang', 'nilai' => $totalPengajuan, 'ket' => 'Total pengajuan', 'warna' => 'green', 'icon' => 'bi-inbox', 'url' => route('admin.pengajuan.index')],
-        ['label' => 'Perlu Diproses', 'nilai' => $perluDiproses, 'ket' => 'Menunggu verifikasi & keputusan', 'warna' => 'orange', 'icon' => 'bi-hourglass-split', 'url' => route('admin.pengajuan.index', ['status' => 'diproses'])],
-        ['label' => 'Pembimbing', 'nilai' => $totalPembimbing, 'ket' => 'Pembimbing lapangan', 'warna' => 'purple', 'icon' => 'bi-person-badge', 'url' => route('admin.pembimbing.index')],
+        ['label' => 'Pengajuan Magang Perlu Diproses', 'nilai' => $perluDiproses, 'satuan' => 'Pengajuan',
+         'ket' => 'Menunggu keputusan Terima / Tolak', 'warna' => 'orange', 'icon' => 'bi-hourglass-split',
+         'url' => route('admin.pengajuan.index', ['status' => 'diproses']), 'tindakan' => $perluDiproses > 0],
+        ['label' => 'Total Mahasiswa Magang Diterima', 'nilai' => $statMahasiswa['diterima'], 'satuan' => 'Mahasiswa',
+         'ket' => 'Belum mulai, aktif, dan selesai', 'warna' => 'blue', 'icon' => 'bi-person-check',
+         'url' => route('admin.mahasiswa.index', ['status' => 'diterima'])],
+        ['label' => 'Mahasiswa Magang Belum Mulai', 'nilai' => $statMahasiswa['belum_mulai'], 'satuan' => 'Mahasiswa',
+         'ket' => 'Sudah diterima, menunggu tanggal mulai', 'warna' => 'purple', 'icon' => 'bi-calendar-event',
+         'url' => route('admin.mahasiswa.index', ['status' => 'belum_mulai'])],
+        ['label' => 'Mahasiswa Magang Aktif', 'nilai' => $statMahasiswa['berlangsung'], 'satuan' => 'Mahasiswa',
+         'ket' => 'Sedang menjalani magang', 'warna' => 'green', 'icon' => 'bi-person-workspace',
+         'url' => route('admin.mahasiswa.index', ['status' => 'berlangsung'])],
+        ['label' => 'Mahasiswa Magang Selesai', 'nilai' => $statMahasiswa['selesai'], 'satuan' => 'Mahasiswa',
+         'ket' => 'Masa magang sudah berakhir', 'warna' => 'teal', 'icon' => 'bi-mortarboard',
+         'url' => route('admin.mahasiswa.index', ['status' => 'selesai'])],
+        ['label' => 'Pembimbing Magang', 'nilai' => $totalPembimbing, 'satuan' => 'Pembimbing',
+         'ket' => 'Pembimbing lapangan terdaftar', 'warna' => 'slate', 'icon' => 'bi-person-badge',
+         'url' => route('admin.pembimbing.index')],
     ];
 
     $statusPengajuan = [
@@ -39,6 +53,21 @@
     .db-chart .trend-chart{height:170px}
     .db-chart .trend-bar.zero{background:#e3e8ef}
     .db-legend{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px}
+    /* Kartu ringkasan: 3 per baris, seluruh kartu bisa diklik */
+    .db-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+    @media(max-width:1100px){.db-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:640px){.db-stats{grid-template-columns:1fr}}
+    .db-stats .sa-stat{position:relative;transition:transform .15s,box-shadow .15s,border-color .15s}
+    .db-stats .sa-stat:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(15,23,42,.08);border-color:#cbd5e1}
+    .db-stats .sa-stat-value{display:flex;align-items:baseline;gap:6px}
+    .db-stats .db-satuan{font-size:13px;font-weight:600;color:var(--sa-muted)}
+    .db-stats .db-buka{position:absolute;top:14px;right:14px;color:#94a3b8;font-size:14px;transition:color .15s,transform .15s}
+    .db-stats .sa-stat:hover .db-buka{color:var(--sa-primary);transform:translateX(2px)}
+    .db-stats .db-tindakan{display:inline-flex;align-items:center;gap:4px;margin-top:6px;padding:2px 8px;border-radius:999px;
+        background:#fff1e1;color:#c2410c;font-size:11px;font-weight:700}
+    .db-stats .sa-stat.db-perlu{border-color:#fdba74;background:linear-gradient(180deg,#fffaf5,#fff)}
+    .sa-icon-teal{background:#e6fffa;color:#0d9488}
+    .sa-icon-slate{background:#eef2f7;color:#475569}
 </style>
 
 <div class="sa-page">
@@ -56,16 +85,20 @@
     </header>
 
     {{-- STATISTIK --}}
-    <div class="sa-stats">
+    <div class="sa-stats db-stats">
         @foreach($statistik as $stat)
-            <a href="{{ $stat['url'] }}" class="sa-stat">
+            <a href="{{ $stat['url'] }}" class="sa-stat {{ !empty($stat['tindakan']) ? 'db-perlu' : '' }}" title="Buka daftar {{ strtolower($stat['label']) }}">
+                <i class="bi bi-arrow-right db-buka" aria-hidden="true"></i>
                 <div class="sa-stat-icon sa-icon-{{ $stat['warna'] }}">
                     <i class="bi {{ $stat['icon'] }}"></i>
                 </div>
                 <div class="sa-stat-content">
                     <div class="sa-stat-label">{{ $stat['label'] }}</div>
-                    <div class="sa-stat-value">{{ number_format($stat['nilai'], 0, ',', '.') }}</div>
+                    <div class="sa-stat-value">{{ number_format($stat['nilai'], 0, ',', '.') }} <span class="db-satuan">{{ $stat['satuan'] }}</span></div>
                     <div class="sa-stat-description">{{ $stat['ket'] }}</div>
+                    @if(!empty($stat['tindakan']))
+                        <span class="db-tindakan"><i class="bi bi-exclamation-circle"></i> Perlu tindakan</span>
+                    @endif
                 </div>
             </a>
         @endforeach

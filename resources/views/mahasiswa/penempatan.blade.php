@@ -114,7 +114,7 @@
         <div class="placement-item">
 
             <span>
-                Posisi Magang
+                Penempatan Posisi Magang
             </span>
 
             <strong>

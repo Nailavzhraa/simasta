@@ -346,14 +346,6 @@
 
         <div class="pg-status-tabs">
 
-            <a href="{{ route('admin.pengajuan.index', array_filter([
-                'q' => request('q')
-            ])) }}"
-               class="sa-btn sa-btn-light sa-btn-small
-               {{ !request()->filled('status') ? 'pg-tab-active' : '' }}">
-                Semua ({{ $hitung['semua'] }})
-            </a>
-
             {{-- Tab "Diverifikasi" tidak ditampilkan; tetap bisa dipilih lewat dropdown status. --}}
             @foreach(\Illuminate\Support\Arr::except($statusLabels, ['diverifikasi']) as $status => $label)
                 <a href="{{ route('admin.pengajuan.index', array_filter([
@@ -367,6 +359,14 @@
 
                 </a>
             @endforeach
+
+            <a href="{{ route('admin.pengajuan.index', array_filter([
+                'q' => request('q')
+            ])) }}"
+               class="sa-btn sa-btn-light sa-btn-small
+               {{ !request()->filled('status') ? 'pg-tab-active' : '' }}">
+                Semua ({{ $hitung['semua'] }})
+            </a>
 
         </div>
 
@@ -423,7 +423,7 @@
 
         <div class="sa-table-wrap">
 
-            <table class="sa-table pg-table">
+            <table class="sa-table sa-table-ringkas pg-table">
 
                 <thead>
                     <tr>

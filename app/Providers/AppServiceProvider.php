@@ -22,5 +22,9 @@ class AppServiceProvider extends ServiceProvider
         $this->app->make('hash')->extend('bcrypt', fn ($app) =>
             new \App\Hashing\UnifiedBcryptHasher($app['config']['hashing.bcrypt'] ?? [])
         );
+
+        // Tampilan bawaan Laravel butuh Tailwind (tidak dipakai di sini), panah SVG-nya jadi raksasa.
+        \Illuminate\Pagination\Paginator::defaultView('pagination.simasta');
+        \Illuminate\Pagination\Paginator::defaultSimpleView('pagination.simasta');
     }
 }

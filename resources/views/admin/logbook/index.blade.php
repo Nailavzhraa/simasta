@@ -769,6 +769,26 @@
     .ml-cell .ml-pdot { position:absolute; top:3px; right:3px; width:7px; height:7px; border-radius:50%; border:1px solid #fff; }
     .ml-pdot.hadir { background:#10b981; } .ml-pdot.izin { background:#f59e0b; } .ml-pdot.sakit { background:#3b82f6; } .ml-pdot.tidak_hadir { background:#ef4444; }
     .ml-present { box-shadow: inset 0 0 0 2px #a7f3d0; }
+
+    /* ===== Tabel ringkas: kolom mahasiswa dan kotak tanggal lebih kecil ===== */
+    .ml-sticky { width:180px; min-width:180px; max-width:180px; }
+    .ml-calendar thead .ml-sticky { padding:10px 12px; }
+    .ml-calendar tbody .ml-sticky { padding:4px 8px; }
+    .ml-student { gap:8px; }
+    .ml-avatar { width:26px; height:26px; font-size:11px; }
+    .ml-name { font-size:11px; line-height:1.25; margin-bottom:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .ml-sub { font-size:9px; line-height:1.3; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .ml-student-detail { margin-top:0; font-size:9px; }
+    .ml-date-head { width:30px; min-width:30px; padding:5px 1px; }
+    .ml-date-number { width:19px; height:19px; font-size:10px; margin-bottom:1px; }
+    .ml-day-name { font-size:8px; }
+    .ml-date-cell { padding:2px 1px; min-width:30px; }
+    .ml-cell { width:24px; height:24px; border-radius:5px; font-size:11px; }
+    .ml-cell .ml-letter { font-size:10px; }
+    .ml-cell .ml-count { min-width:13px; height:13px; font-size:8px; bottom:-3px; right:-3px; }
+    .ml-cell .ml-pdot { top:2px; right:2px; width:6px; height:6px; }
+    .ml-total-head, .ml-total-cell { min-width:64px; }
+    @media (max-width: 768px) { .ml-sticky { width:160px; min-width:160px; max-width:160px; } }
     .ml-legend-group { font-size:10px; font-weight:800; color:#475569; text-transform:uppercase; letter-spacing:.05em; }
     .ml-legend-color.ml-absent, .ml-legend-color.ml-izin, .ml-legend-color.ml-sakit, .ml-legend-color.ml-hadir, .ml-legend-color.ml-done { display:inline-flex; align-items:center; justify-content:center; width:17px; height:17px; font-size:9px; font-weight:800; }
     .ml-sum { display:flex; gap:4px; justify-content:center; flex-wrap:wrap; }
@@ -974,9 +994,9 @@
                                             @if($foto)<img src="{{ $foto }}" alt="Foto profil" loading="lazy" onerror="this.remove()">@endif
                                         </div>
                                         <div class="ml-student-info">
-                                            <div class="ml-name">{{ $nama }}</div>
+                                            <div class="ml-name" title="{{ $nama }}">{{ $nama }}</div>
                                             <div class="ml-sub">NIM: {{ $mhs?->nim ?: '—' }}</div>
-                                            <div class="ml-sub">{{ $timNama }}</div>
+                                            <div class="ml-sub" title="{{ $timNama }}">{{ $timNama }}</div>
                                             <a href="{{ $detailUrl }}" class="ml-student-detail">Lihat Detail <i class="bi bi-chevron-right"></i></a>
                                         </div>
                                     </div>

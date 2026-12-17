@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Logbook;
 use App\Models\Pengajuan;
 use App\Services\PresensiService;
+use App\Support\JamAbsen;
 use App\Support\Tautan;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -316,6 +317,159 @@ class LogbookController extends Controller
     }
 
     /**
+     * Edit kegiatan milik sendiri: deskripsi, capaian, tautan bukti, dan tanggal selesai
+     * (perpanjang mis. 7 → 8 Des). Tanggal mulai tetap; hari tambahan tetap wajib absen
+     * dan tunduk pada batas kegiatan per hari.
+     */
+    public function update(Request $request, Logbook $logbook)
+    {
+        $user = auth()->user();
+        $pengajuan = $user->pengajuanDiterima() ?? abort(404);
+
+        abort_unless(
+            (int) $logbook->user_id === (int) $user->id && (int) $logbook->pengajuan_id === (int) $pengajuan->id,
+            403
+        );
+
+        if ($pengajuan->status_pelaksanaan === 'selesai') {
+            return back()->withErrors(['kegiatan' => 'Magang sudah selesai, jadi logbook tidak dapat diedit lagi.']);
+        }
+
+        [, $batasAkhir] = self::periode($pengajuan);
+        $mulai = $logbook->tanggal->toDateString();
+        $aturanSelesai = ['nullable', 'date_format:Y-m-d', 'after_or_equal:' . $mulai, 'before_or_equal:today'];
+        if ($batasAkhir) {
+            $aturanSelesai[] = 'before_or_equal:' . $batasAkhir;
+        }
+
+        $data = $request->validate([
+            'tanggal_selesai' => $aturanSelesai,
+            'kegiatan' => ['required', 'string', 'min:5', 'max:5000'],
+            'capaian' => ['required', 'string', 'min:5', 'max:3000'],
+            'link_bukti' => ['required', 'string', 'max:2048', Tautan::aturan('Tautan bukti kegiatan harus berupa alamat web yang valid (diawali http:// atau https://).')],
+        ], [
+            'tanggal_selesai.date_format' => 'Format tanggal selesai tidak valid.',
+            'tanggal_selesai.after_or_equal' => 'Tanggal selesai tidak boleh sebelum tanggal mulai kegiatan.',
+            'tanggal_selesai.before_or_equal' => 'Tanggal selesai tidak boleh melewati hari ini atau akhir masa magang.',
+            'kegiatan.required' => 'Deskripsi aktivitas wajib diisi.',
+            'kegiatan.min' => 'Deskripsi aktivitas minimal 5 karakter.',
+            'kegiatan.max' => 'Deskripsi aktivitas maksimal 5000 karakter.',
+            'capaian.required' => 'Capaian wajib diisi.',
+            'capaian.min' => 'Capaian minimal 5 karakter.',
+            'capaian.max' => 'Capaian maksimal 3000 karakter.',
+            'link_bukti.required' => 'Tautan bukti kegiatan wajib diisi.',
+            'link_bukti.max' => 'Tautan bukti kegiatan terlalu panjang.',
+        ]);
+
+        // Perpanjang / persingkat rentang: tanggal mulai tetap, tanggal selesai boleh diubah.
+        $selesaiBaru = $data['tanggal_selesai'] ?? $logbook->tanggal_akhir->toDateString();
+        $akhirLama = $logbook->tanggal_akhir->toDateString();
+
+        if ($selesaiBaru !== $akhirLama) {
+            if (Carbon::parse($mulai)->diffInDays(Carbon::parse($selesaiBaru)) + 1 > self::MAKS_HARI_RENTANG) {
+                throw ValidationException::withMessages([
+                    'tanggal_selesai' => 'Satu kegiatan paling lama mencakup ' . self::MAKS_HARI_RENTANG . ' hari.',
+                ]);
+            }
+
+            if ($selesaiBaru > $akhirLama) {
+                try {
+                    $this->pastikanSudahAbsen($user->id, $mulai, $selesaiBaru);
+                } catch (ValidationException $e) {
+                    throw ValidationException::withMessages(['tanggal_selesai' => $e->errors()['tanggal'] ?? $e->getMessage()]);
+                }
+
+                $lain = Logbook::query()
+                    ->where('user_id', $user->id)
+                    ->where('pengajuan_id', $pengajuan->id)
+                    ->where('status', '!=', Logbook::DITOLAK)
+                    ->whereKeyNot($logbook->id)
+                    ->dalamRentang($mulai, $selesaiBaru)
+                    ->get();
+
+                for ($tgl = Carbon::parse($akhirLama)->addDay(); $tgl->lte(Carbon::parse($selesaiBaru)); $tgl->addDay()) {
+                    $iso = $tgl->toDateString();
+                    if ($lain->filter(fn (Logbook $l) => in_array($iso, $l->daftarTanggal(), true))->count() >= self::MAKS_PER_HARI) {
+                        throw ValidationException::withMessages([
+                            'tanggal_selesai' => 'Tanggal ' . $tgl->translatedFormat('d M Y') . ' sudah berisi '
+                                . self::MAKS_PER_HARI . ' kegiatan, jadi rentang tidak bisa diperpanjang ke tanggal itu.',
+                        ]);
+                    }
+                }
+            }
+        }
+
+        $dariDitolak = $logbook->status === Logbook::DITOLAK;
+
+        $logbook->update([
+            'tanggal_selesai' => $selesaiBaru === $mulai ? null : $selesaiBaru,
+            'kegiatan' => trim($data['kegiatan']),
+            'capaian' => trim($data['capaian']),
+            'link_bukti' => $data['link_bukti'],
+        ] + ($dariDitolak ? [
+            // Perbaikan atas logbook yang ditolak dianggap kiriman ulang.
+            'status' => Logbook::DISETUJUI,
+            'catatan_admin' => null,
+            'ditinjau_at' => null,
+        ] : []));
+
+        return redirect()
+            ->route('mahasiswa.logbook', ['bulan' => $logbook->tanggal->format('Y-m')])
+            ->with('tanggal_tersimpan', $logbook->tanggal->toDateString())
+            ->with('success', 'Logbook ' . $logbook->rentang_label . ' berhasil diperbarui.'
+                . ($dariDitolak ? ' Status kembali menjadi Disetujui.' : ''));
+    }
+
+    /**
+     * Hapus kegiatan milik sendiri (selama magang belum selesai). Bila yang dihapus
+     * kepala rangkaian kegiatan berlanjut, isian berikutnya menjadi kepala baru.
+     */
+    public function destroy(Logbook $logbook)
+    {
+        $user = auth()->user();
+        $pengajuan = $user->pengajuanDiterima() ?? abort(404);
+
+        abort_unless(
+            (int) $logbook->user_id === (int) $user->id && (int) $logbook->pengajuan_id === (int) $pengajuan->id,
+            403
+        );
+
+        if ($pengajuan->status_pelaksanaan === 'selesai') {
+            return back()->withErrors(['kegiatan' => 'Magang sudah selesai, jadi logbook tidak dapat dihapus lagi.']);
+        }
+
+        $label = $logbook->rentang_label;
+        $bulan = $logbook->tanggal->format('Y-m');
+
+        DB::transaction(function () use ($logbook) {
+            $kepala = $logbook->rangkaian_id;
+            $anggota = Logbook::query()
+                ->where('user_id', $logbook->user_id)
+                ->where('pengajuan_id', $logbook->pengajuan_id)
+                ->where(fn ($q) => $q->whereKey($kepala)->orWhere('lanjutan_dari', $kepala))
+                ->whereKeyNot($logbook->id)
+                ->orderBy('tanggal')->orderBy('id')
+                ->lockForUpdate()
+                ->get();
+
+            if ($anggota->isNotEmpty()) {
+                // Kepala rangkaian dihapus: isian berikutnya menjadi kepala baru.
+                if ((int) $logbook->id === $kepala) {
+                    $baru = $anggota->first();
+                    $baru->update(['lanjutan_dari' => null]);
+                    Logbook::whereIn('id', $anggota->skip(1)->pluck('id'))->update(['lanjutan_dari' => $baru->id]);
+                }
+            }
+
+            $logbook->delete();
+        });
+
+        return redirect()
+            ->route('mahasiswa.logbook', ['bulan' => $bulan])
+            ->with('success', 'Logbook ' . $label . ' berhasil dihapus.');
+    }
+
+    /**
      * Logbook hanya dapat diisi untuk hari ketika mahasiswa absen masuk.
      * Pada rentang multi-hari, setiap hari kerja (Senin–Jumat) harus hadir;
      * Sabtu/Minggu dan tanggal merah di tengah rentang boleh tanpa absen.
@@ -481,7 +635,33 @@ class LogbookController extends Controller
             }
             unset($sg);
 
-            $hasil[$m] = ['bar' => $segmen, 'jalur' => count($jalurAkhir)];
+            // Lanjutan yang sejalur dan menempel langsung digabung jadi SATU bar,
+            // sehingga deskripsi tertulis utuh memanjang (mis. 7–8 Des), bukan "↳" kosong.
+            $gabung = [];
+            foreach ($segmen as $sg) {
+                $kunci = $sg['logbook']['rangkaian'] ?? null;
+                $idx = null;
+                if (!empty($sg['sambung_kiri'])) {
+                    foreach ($gabung as $i => $g) {
+                        if (($g['logbook']['rangkaian'] ?? null) === $kunci && $g['jalur'] === $sg['jalur']
+                            && $g['kolom'] + $g['lebar'] === $sg['kolom']) {
+                            $idx = $i;
+                            break;
+                        }
+                    }
+                }
+                if ($idx === null) {
+                    $gabung[] = $sg;
+                    continue;
+                }
+                $gabung[$idx]['lebar'] += $sg['lebar'];
+                $gabung[$idx]['akhir'] = $sg['akhir'];
+                $gabung[$idx]['sambung_kanan'] = $sg['sambung_kanan'] ?? false;
+                $gabung[$idx]['berlanjut'] = $sg['logbook']['berlanjut'];
+                $gabung[$idx]['digabung'] = true;
+            }
+
+            $hasil[$m] = ['bar' => $gabung, 'jalur' => count($jalurAkhir)];
         }
 
         return $hasil;
@@ -581,6 +761,12 @@ class LogbookController extends Controller
             $diPeriode = (!$batasAwal || $iso >= $batasAwal) && (!$batasAkhir || $iso <= $batasAkhir);
             $info = $presensiHari[$iso] ?? null;
             $status = PresensiService::klasifikasi($info, $iso, $hariIni, $diPeriode, $presensiTersedia, $libur[$iso] ?? null);
+
+            // Jam absen: 07.30–16.00 (Jumat 16.30). Lewat batas tanpa absen = tidak masuk, terkunci.
+            $jamAbsen = $status['kode'] === 'belum_absen' ? JamAbsen::status() : null;
+            if ($jamAbsen === 'lewat') {
+                $status = ['kode' => 'tidak_hadir', 'label' => 'Tidak absen (batas pukul ' . str_replace(':', '.', JamAbsen::tutup($tgl)) . ' terlewat)'];
+            }
             $daftarLogbook = $perTanggal[$iso] ?? [];
             $jumlahAktif = count(array_filter($daftarLogbook, fn ($l) => $l['status'] !== Logbook::DITOLAK));
 
@@ -598,13 +784,17 @@ class LogbookController extends Controller
                 $kunci = 'Data presensi tidak dapat dibaca saat ini. Coba lagi nanti atau hubungi Admin.';
             } elseif ($wajibAbsen && ($info['status'] ?? null) !== 'hadir') {
                 $kunci = match ($status['kode']) {
-                    'belum_absen' => 'Kamu belum absen masuk hari ini. Absen dulu di aplikasi Presensi, lalu muat ulang halaman ini.',
+                    'belum_absen' => $jamAbsen === 'sebelum'
+                        ? 'Absen masuk dibuka pukul 07.30 (' . JamAbsen::rentang($tgl) . '). Setelah absen, logbook hari ini bisa diisi.'
+                        : 'Kamu belum absen masuk hari ini. Absen dulu di aplikasi Presensi (batas ' . JamAbsen::rentang($tgl) . '), lalu muat ulang halaman ini.',
                     'izin' => 'Kamu tercatat izin pada tanggal ini, jadi tidak ada logbook.',
                     'sakit' => 'Kamu tercatat sakit pada tanggal ini, jadi tidak ada logbook.',
                     'libur' => isset($libur[$iso])
                         ? 'Libur: ' . $libur[$iso] . '. Tanggal ini tidak perlu diisi logbook.'
                         : 'Sabtu/Minggu tanpa absen masuk tidak perlu diisi logbook.',
-                    default => 'Tidak ada absen masuk pada tanggal ini, jadi logbook tidak dapat diisi.',
+                    default => $iso === $hariIni
+                        ? 'Batas absen hari ini (' . JamAbsen::rentang($tgl) . ') sudah lewat dan kamu tidak absen, jadi logbook tanggal ini terkunci.'
+                        : 'Tidak ada absen masuk pada tanggal ini, jadi logbook tidak dapat diisi.',
                 };
             }
 
@@ -621,6 +811,8 @@ class LogbookController extends Controller
                     'jam_masuk' => $info['jam_masuk'] ?? null,
                     'jam_pulang' => $info['jam_pulang'] ?? null,
                     'keterangan' => $info['keterangan'] ?? null,
+                    // Tombol "Buka Presensi" hanya muncul saat jam absen hari ini masih terbuka.
+                    'bisa_absen' => $jamAbsen === 'buka',
                 ],
                 // Satu tanggal boleh berisi beberapa kegiatan (bar bertumpuk).
                 'logbooks' => $daftarLogbook,

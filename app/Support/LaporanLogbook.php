@@ -41,6 +41,12 @@ class LaporanLogbook
             ->all();
 
         return [
+            // Kotak kosong di atas halaman: mahasiswa menempelkan kop surat kampus/fakultasnya sendiri.
+            'kop' => [
+                'judul' => 'TEMPAT KOP SURAT UNIVERSITAS / FAKULTAS',
+                'keterangan' => 'Ganti kotak ini dengan kop surat dari kampus atau fakultas masing-masing '
+                    . '(logo, nama universitas, fakultas/program studi, alamat, dan kontak).',
+            ],
             'judul' => 'LAPORAN LOGBOOK KEGIATAN MAGANG',
             'instansi' => 'BADAN PUSAT STATISTIK KOTA BATU',
             'identitas' => [
@@ -116,6 +122,8 @@ class LaporanLogbook
     {
         $rPr = '<w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/>'
             . (!empty($o['b']) ? '<w:b/>' : '')
+            . (!empty($o['i']) ? '<w:i/>' : '')
+            . (isset($o['color']) ? '<w:color w:val="' . $o['color'] . '"/>' : '')
             . '<w:sz w:val="' . ($o['sz'] ?? 20) . '"/>';
         $baris = array_map(fn ($b) => '<w:t xml:space="preserve">' . self::teks($b) . '</w:t>', explode("\n", $teks));
         $pPr = '<w:pPr><w:spacing w:before="0" w:after="' . ($o['after'] ?? 0) . '" w:line="264" w:lineRule="auto"/>'
@@ -151,7 +159,21 @@ class LaporanLogbook
 
     private static function dokumenXml(array $d): string
     {
-        $isi = self::p($d['instansi'], ['b' => true, 'sz' => 24, 'jc' => 'center'])
+        // Kotak kop surat (garis putus-putus), lalu garis ganda khas kop surat.
+        $kop = $d['kop'];
+        $tepiKop = '';
+        foreach (['top', 'left', 'bottom', 'right'] as $sisi) {
+            $tepiKop .= '<w:' . $sisi . ' w:val="dashed" w:sz="6" w:space="0" w:color="8C8C8C"/>';
+        }
+        $isi = '<w:tbl><w:tblPr><w:tblW w:w="9638" w:type="dxa"/><w:tblLayout w:type="fixed"/>'
+            . '<w:tblBorders>' . $tepiKop . '</w:tblBorders></w:tblPr><w:tblGrid><w:gridCol w:w="9638"/></w:tblGrid>'
+            . '<w:tr><w:trPr><w:trHeight w:val="1500" w:hRule="atLeast"/></w:trPr>'
+            . self::sel($kop['judul'] . "\n" . $kop['keterangan'], 9638, ['i' => true, 'color' => '7F7F7F', 'sz' => 18, 'jc' => 'center', 'v' => 'center'])
+            . '</w:tr></w:tbl>'
+            . '<w:p><w:pPr><w:pBdr><w:bottom w:val="thinThickSmallGap" w:sz="18" w:space="1" w:color="000000"/></w:pBdr>'
+            . '<w:spacing w:before="0" w:after="240"/></w:pPr></w:p>';
+
+        $isi .= self::p($d['instansi'], ['b' => true, 'sz' => 24, 'jc' => 'center'])
             . self::p($d['judul'], ['b' => true, 'sz' => 28, 'jc' => 'center', 'after' => 280]);
 
         // Identitas (tanpa garis).
@@ -189,9 +211,10 @@ class LaporanLogbook
 
         // Tanda tangan (kosong, diisi manual).
         $t = $d['ttd'];
-        $kiri = "\nMengetahui,\nPembimbing Lapangan\n\n\n\n" . ($t['pembimbing'] ?: '(................................................)')
+        // Kiri: mahasiswa. Kanan: tempat & tanggal, lalu pembimbing lapangan.
+        $kiri = "\n\nMahasiswa\n\n\n\n" . $t['mahasiswa'] . "\nNIM. " . ($t['nim'] ?: '................');
+        $kanan = $t['kota_tanggal'] . "\nMengetahui,\nPembimbing Lapangan\n\n\n\n" . ($t['pembimbing'] ?: '(................................................)')
             . "\nNIP. " . ($t['nip_pembimbing'] ?: '................................');
-        $kanan = $t['kota_tanggal'] . "\n\nMahasiswa\n\n\n\n" . $t['mahasiswa'] . "\nNIM. " . ($t['nim'] ?: '................');
         $isi .= self::tabel([4819, 4819], '<w:tr><w:trPr><w:cantSplit/></w:trPr>' . self::sel($kiri, 4819, ['jc' => 'center'])
             . self::sel($kanan, 4819, ['jc' => 'center']) . '</w:tr>', false);
 

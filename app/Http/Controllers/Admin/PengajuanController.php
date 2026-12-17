@@ -70,7 +70,11 @@ class PengajuanController extends Controller
             ->orderByDesc('id');
 
         if ($request->filled('status')) {
-            $query->where('status', $filter['status']);
+            // Tahap verifikasi terpisah sudah tidak dipakai: pengajuan lama yang
+            // berstatus "diverifikasi" tetap menunggu keputusan Terima/Tolak.
+            $filter['status'] === 'diproses'
+                ? $query->whereIn('status', ['diproses', 'diverifikasi'])
+                : $query->where('status', $filter['status']);
         }
 
         if ($request->filled('q')) {
@@ -107,7 +111,7 @@ class PengajuanController extends Controller
 
         $hitung = [
             'semua' => (int) $jumlahStatus->sum(),
-            'diproses' => (int) $jumlahStatus->get('diproses', 0),
+            'diproses' => (int) $jumlahStatus->get('diproses', 0) + (int) $jumlahStatus->get('diverifikasi', 0),
             'diverifikasi' => (int) $jumlahStatus->get('diverifikasi', 0),
             'diterima' => (int) $jumlahStatus->get('diterima', 0),
             'ditolak' => (int) $jumlahStatus->get('ditolak', 0),

@@ -73,7 +73,7 @@ Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->n
 |--------------------------------------------------------------------------
 */
 
-Route::middleware(['auth', 'role:mahasiswa'])
+Route::middleware(['auth', 'role:mahasiswa', \App\Http\Middleware\IngatkanAbsen::class])
     ->prefix('mahasiswa')
     ->name('mahasiswa.')
     ->group(function () {
@@ -104,6 +104,8 @@ Route::middleware(['auth', 'role:mahasiswa'])
 
                 Route::get('/logbook', [MahasiswaLogbookController::class, 'index'])->name('logbook');
                 Route::post('/logbook', [MahasiswaLogbookController::class, 'store'])->name('logbook.simpan');
+                Route::put('/logbook/{logbook}', [MahasiswaLogbookController::class, 'update'])->whereNumber('logbook')->name('logbook.ubah');
+                Route::delete('/logbook/{logbook}', [MahasiswaLogbookController::class, 'destroy'])->whereNumber('logbook')->name('logbook.hapus');
                 Route::get('/logbook/laporan', [MahasiswaLogbookController::class, 'laporan'])->name('logbook.laporan');
 
                 Route::get('/penilaian', [MahasiswaPenilaianController::class, 'index'])->name('penilaian');

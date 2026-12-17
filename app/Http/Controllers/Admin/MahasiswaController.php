@@ -32,6 +32,73 @@ class MahasiswaController extends Controller
     |--------------------------------------------------------------------------
     */
 
+    /**
+     * Jumlah mahasiswa per status, berdasarkan pengajuan terakhir masing-masing.
+     * Dipakai di halaman Data Mahasiswa dan Dashboard agar angkanya selalu sama.
+     */
+    public static function hitungStatistik(): array
+    {
+        $stat = (new static)->queryMahasiswa()
+            ->toBase()
+            ->selectRaw("
+                COUNT(mahasiswas.id) as total,
+
+                SUM(CASE
+                    WHEN p.id IS NULL
+                    THEN 1 ELSE 0
+                END) as belum,
+
+                SUM(CASE
+                    WHEN p.status IN (
+                        'diproses',
+                        'diverifikasi',
+                        'perlu_revisi'
+                    )
+                    THEN 1 ELSE 0
+                END) as pengajuan,
+
+                SUM(CASE
+                    WHEN p.status = 'diterima'
+                    THEN 1 ELSE 0
+                END) as diterima,
+
+                SUM(CASE
+                    WHEN p.status = 'diterima'
+                    AND p.status_pelaksanaan = 'belum_mulai'
+                    THEN 1 ELSE 0
+                END) as belum_mulai,
+
+                SUM(CASE
+                    WHEN p.status = 'diterima'
+                    AND p.status_pelaksanaan = 'berlangsung'
+                    THEN 1 ELSE 0
+                END) as berlangsung,
+
+                SUM(CASE
+                    WHEN p.status = 'diterima'
+                    AND p.status_pelaksanaan = 'selesai'
+                    THEN 1 ELSE 0
+                END) as selesai,
+
+                SUM(CASE
+                    WHEN p.status = 'ditolak'
+                    THEN 1 ELSE 0
+                END) as ditolak
+            ")
+            ->first();
+
+        return [
+            'total' => (int) ($stat->total ?? 0),
+            'belum' => (int) ($stat->belum ?? 0),
+            'pengajuan' => (int) ($stat->pengajuan ?? 0),
+            'diterima' => (int) ($stat->diterima ?? 0),
+            'belum_mulai' => (int) ($stat->belum_mulai ?? 0),
+            'berlangsung' => (int) ($stat->berlangsung ?? 0),
+            'selesai' => (int) ($stat->selesai ?? 0),
+            'ditolak' => (int) ($stat->ditolak ?? 0),
+        ];
+    }
+
     private function queryMahasiswa()
     {
         return Mahasiswa::query()
@@ -96,65 +163,7 @@ class MahasiswaController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        $stat = $this->queryMahasiswa()
-            ->toBase()
-            ->selectRaw("
-                COUNT(mahasiswas.id) as total,
-
-                SUM(CASE
-                    WHEN p.id IS NULL
-                    THEN 1 ELSE 0
-                END) as belum,
-
-                SUM(CASE
-                    WHEN p.status IN (
-                        'diproses',
-                        'diverifikasi',
-                        'perlu_revisi'
-                    )
-                    THEN 1 ELSE 0
-                END) as pengajuan,
-
-                SUM(CASE
-                    WHEN p.status = 'diterima'
-                    THEN 1 ELSE 0
-                END) as diterima,
-
-                SUM(CASE
-                    WHEN p.status = 'diterima'
-                    AND p.status_pelaksanaan = 'belum_mulai'
-                    THEN 1 ELSE 0
-                END) as belum_mulai,
-
-                SUM(CASE
-                    WHEN p.status = 'diterima'
-                    AND p.status_pelaksanaan = 'berlangsung'
-                    THEN 1 ELSE 0
-                END) as berlangsung,
-
-                SUM(CASE
-                    WHEN p.status = 'diterima'
-                    AND p.status_pelaksanaan = 'selesai'
-                    THEN 1 ELSE 0
-                END) as selesai,
-
-                SUM(CASE
-                    WHEN p.status = 'ditolak'
-                    THEN 1 ELSE 0
-                END) as ditolak
-            ")
-            ->first();
-
-        $statistik = [
-            'total' => (int) ($stat->total ?? 0),
-            'belum' => (int) ($stat->belum ?? 0),
-            'pengajuan' => (int) ($stat->pengajuan ?? 0),
-            'diterima' => (int) ($stat->diterima ?? 0),
-            'belum_mulai' => (int) ($stat->belum_mulai ?? 0),
-            'berlangsung' => (int) ($stat->berlangsung ?? 0),
-            'selesai' => (int) ($stat->selesai ?? 0),
-            'ditolak' => (int) ($stat->ditolak ?? 0),
-        ];
+        $statistik = static::hitungStatistik();
 
         /*
         |--------------------------------------------------------------------------

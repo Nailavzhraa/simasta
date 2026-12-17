@@ -46,6 +46,8 @@ class DashboardController extends Controller
 
         $totalPembimbing = Pembimbing::count();
 
+        $statMahasiswa = MahasiswaController::hitungStatistik();
+
         $totalTimKerja = TimKerja::count();
 
         /*
@@ -189,7 +191,8 @@ class DashboardController extends Controller
             'dataBulan',
             'totalTahunan',
             'maksGrafik',
-            'statusLabels'
+            'statusLabels',
+            'statMahasiswa'
         ));
     }
 }

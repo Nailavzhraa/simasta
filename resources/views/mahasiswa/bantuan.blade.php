@@ -28,7 +28,7 @@
 
     $faq = [
         ['Kenapa beberapa menu terkunci?',
-         'Presensi, Posisi Magang, Logbook, serta Penilaian & Sertifikat hanya terbuka setelah kamu dinyatakan diterima magang di BPS Kota Batu.'],
+         'Presensi, Penempatan Posisi Magang, Logbook, serta Penilaian & Sertifikat hanya terbuka setelah kamu dinyatakan diterima magang di BPS Kota Batu.'],
         ['Kenapa logbook hari ini belum bisa diisi?',
          'Logbook terbuka setelah kamu absen masuk di aplikasi Presensi pada hari itu. Setelah absen, muat ulang halaman Logbook. Tanggal saat kamu izin, sakit, atau tidak masuk tidak perlu diisi.'],
         ['Bagaimana jika satu tugas dikerjakan beberapa hari?',
@@ -98,12 +98,11 @@ a.bt-contact-row:focus-visible{outline:2px solid #2e77c4;outline-offset:2px}
 </style>
 
 <div class="bt">
-    <header class="bt-hero">
+    <header class="bt-hero sim-hero">
         <div>
             <h1>Pusat Bantuan</h1>
-            <p>Panduan singkat memakai SIMASTA, jawaban atas pertanyaan yang sering muncul, dan cara menghubungi Admin BPS Kota Batu.</p>
         </div>
-        <i class="bi bi-question-circle bt-hero-icon" aria-hidden="true"></i>
+        <i class="bi bi-question-circle bt-hero-icon sim-hero-icon" aria-hidden="true"></i>
     </header>
 
     <section class="bt-panel" aria-labelledby="btAlur">

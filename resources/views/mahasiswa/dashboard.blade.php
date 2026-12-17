@@ -99,7 +99,6 @@
     $namaDivisi = $pengajuan?->divisi?->nama ?: $pengajuan?->bidang;
     $namaTimKerja = $pengajuan?->timKerja?->nama;
     $namaPembimbing = $pengajuan?->pembimbingRef?->nama ?: $pengajuan?->pembimbing;
-    $jobdeskPenempatan = $pengajuan?->jobdesk;
     $sudahDitempatkan = filled($namaDivisi) || filled($namaTimKerja) || filled($namaPembimbing);
 
     $statusPelaksanaan = $pengajuan?->status_pelaksanaan ?? 'belum_mulai';
@@ -124,7 +123,6 @@
     .sd-page *{box-sizing:border-box}
     .sd-welcome{position:relative;overflow:hidden;border:1px solid #d4e5f1;border-radius:17px;background:linear-gradient(110deg,#dcf6e9 0%,#e5f1fb 58%,#dfe9ff 100%);padding:24px 27px}
     .sd-welcome:after{content:"";position:absolute;width:160px;height:160px;border-radius:50%;right:-45px;top:-78px;background:rgba(242,151,60,.13);pointer-events:none}
-    .sd-eyebrow{display:inline-block;background:rgba(255,255,255,.85);color:#147a59;font-weight:750;letter-spacing:.35px;font-size:10px;border-radius:99px;padding:6px 11px;margin-bottom:10px}
     .sd-welcome h1{font-size:clamp(21px,2.5vw,27px);line-height:1.35;margin:0 0 7px;color:#163b61}
     .sd-welcome p{font-size:13px;color:#5b7086;line-height:1.6;margin:0}
     .sd-section-head{margin:0 0 12px}.sd-section-head h2{font-size:18px;color:#173b61;margin:0 0 5px}.sd-section-head p{font-size:12px;color:#718096;line-height:1.6;margin:0}
@@ -156,8 +154,11 @@
     .sd-placement-label{font-size:11px;color:#64748b;margin-bottom:7px;display:flex;align-items:center;gap:7px}
     .sd-placement-value{font-size:14px;font-weight:750;color:#173b61;overflow-wrap:anywhere;line-height:1.55}
     .sd-placement-full{grid-column:1/-1}
+    .sd-placement-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+    @media(max-width:900px){.sd-placement-3{grid-template-columns:1fr}}
+    .sd-apply-action{gap:8px;flex-wrap:wrap}
+    .sd-apply-link-2{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.55)}.sd-apply-link-2:hover{background:rgba(255,255,255,.26);color:#fff}
     .sd-placement-desc{font-size:12px;color:#718096;line-height:1.65;margin:0 0 15px}
-    .sd-placement-jobdesk{white-space:pre-line;font-weight:500}
 
     /* Pesan status berada di dalam kartu pengajuan, bukan pop-up terpisah. */
     .sd-apply{align-items:stretch;flex-wrap:wrap}
@@ -174,13 +175,46 @@
     @media(max-width:600px){.sd-placement-grid{grid-template-columns:1fr}}
     @media(max-width:1050px){.sd-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
     @media(max-width:760px){.sd-steps{grid-template-columns:1fr;gap:10px}.sd-step{text-align:left;display:grid;grid-template-columns:45px 1fr;column-gap:12px;align-items:center;padding:0}.sd-light{grid-row:1/3;margin:0}.sd-step:not(:last-child):before{top:36px;left:21px;width:4px;height:calc(100% + 10px)}.sd-step h3{margin:0}.sd-step p{grid-column:2}.sd-bottom{grid-template-columns:1fr}.sd-apply{align-items:flex-start;flex-direction:column}}
-    @media(max-width:520px){.sd-page{gap:16px}.sd-welcome{padding:20px}.sd-panel{padding:17px}.sd-stats{grid-template-columns:1fr}.sd-stat{min-height:unset}.sd-legend{gap:10px}}
+    @media(max-width:760px){
+        /* flex-basis 500px berubah jadi TINGGI saat kolom, sehingga kartu hijau jadi sangat panjang */
+        .sd-apply{gap:14px;padding:18px}
+        .sd-apply-content{flex:0 0 auto}
+        .sd-apply-action{width:100%}
+        .sd-apply-link{width:100%;justify-content:center}
+    }
+    @media(max-width:520px){
+        .sd-page{gap:16px}
+        .sd-welcome{padding:18px 18px 16px;border-radius:15px}
+        .sd-welcome h1{font-size:19px}
+        .sd-welcome p{font-size:12px}
+        .sd-apply h2{font-size:16px}
+        .sd-section-head h2{font-size:16px}
+        .sd-section-head p{font-size:11.5px}
+        .sd-panel{padding:15px;border-radius:14px}
+        /* Ringkasan: tetap 2 kolom tapi ringkas */
+        .sd-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+        .sd-stat{min-height:unset;padding:12px;border-radius:12px}
+        .sd-stat-top{margin-bottom:8px}
+        .sd-stat-label{font-size:10.5px;line-height:1.3}
+        .sd-stat-icon{width:28px;height:28px;font-size:13px;border-radius:8px;flex-shrink:0}
+        .sd-stat-value{font-size:14px;margin-bottom:4px}
+        .sd-stat-desc{font-size:10px;line-height:1.45}
+        /* Tahapan vertikal lebih rapat */
+        .sd-steps{gap:8px;padding:4px 0 0}
+        .sd-step{grid-template-columns:34px 1fr;column-gap:10px}
+        .sd-light{width:34px;height:34px;font-size:13px;border-width:3px}
+        .sd-step:not(:last-child):before{top:28px;left:15px;height:calc(100% + 8px)}
+        .sd-step h3{font-size:12px}
+        .sd-legend{gap:10px;font-size:10.5px;margin-top:12px;padding-top:11px}
+        .sd-placement-item{padding:11px 13px}
+        .sd-placement-value{font-size:13px}
+        .sd-placement-desc{font-size:11.5px;margin-bottom:11px}
+    }
 </style>
 
 <div class="sd-page">
     {{-- 1. SAMBUTAN --}}
-    <section class="sd-welcome">
-        <span class="sd-eyebrow"><i class="bi bi-building"></i>SIMASTA · BPS KOTA BATU</span>
+    <section class="sd-welcome sim-hero">
         <h1>Selamat Datang, {{ $user->name ?? 'Mahasiswa' }} 👋</h1>
         <p>Pantau proses pengajuan dan kelola informasi magang melalui dashboard SIMASTA.</p>
     </section>
@@ -195,7 +229,7 @@
                 {{ $diterima ? 'Selamat, Pengajuan Diterima!' : ($ditolak ? 'Pengajuan Memerlukan Tindak Lanjut' : ($pengajuanAktif ? 'Pengajuan Magang Sudah Dikirim' : ($punyaDraft ? 'Lanjutkan Form Pengajuan Magang' : 'Isi Form Pengajuan Magang'))) }}
             </h2>
             <p>
-                {{ $diterima ? 'Informasi penempatan dan pelaksanaan magang dapat kamu pantau di dashboard ini.' : ($ditolak ? 'Periksa catatan Admin dan perbaiki pengajuan sebelum mencoba kembali.' : ($pengajuanAktif ? 'Pengajuan telah tercatat dan sedang melalui proses pemeriksaan BPS Kota Batu.' : 'Isi formulir lima tahap dan tautan dokumen Google Drive. Isian akan tersimpan otomatis sebagai draft.')) }}
+                {{ $diterima ? 'Tim kerja, pembimbing, dan jobdesk-mu ada di menu Profil › Penempatan Posisi Magang.' : ($ditolak ? 'Periksa catatan Admin dan perbaiki pengajuan sebelum mencoba kembali.' : ($pengajuanAktif ? 'Pengajuan telah tercatat dan sedang melalui proses pemeriksaan BPS Kota Batu.' : 'Isi formulir lima tahap dan tautan dokumen Google Drive. Isian akan tersimpan otomatis sebagai draft.')) }}
             </p>
         </div>
         <div class="sd-apply-action">
@@ -203,6 +237,9 @@
                 <i class="bi {{ $pengajuanAktif ? 'bi-folder2-open' : 'bi-arrow-right-circle' }}"></i>
                 {{ $ditolak ? 'Ajukan Kembali' : ($pengajuanAktif ? 'Lihat Pengajuan' : ($punyaDraft ? 'Lanjutkan Pengisian' : 'Mulai Pengajuan')) }}
             </a>
+            @if($diterima)
+                <a href="{{ route('mahasiswa.penempatan') }}" class="sd-apply-link sd-apply-link-2"><i class="bi bi-briefcase"></i> Lihat Penempatan</a>
+            @endif
         </div>
         <div class="sd-apply-inline" role="status">
             <i class="bi {{ $diterima ? 'bi-check-circle-fill' : ($ditolak ? 'bi-exclamation-circle-fill' : ($pengajuanAktif ? 'bi-clock-history' : ($punyaDraft ? 'bi-cloud-check' : 'bi-info-circle'))) }}"></i>
@@ -294,53 +331,6 @@
                 <h3 class="sd-stat-value">{{ $diterima ? 'Lihat Menu Penilaian' : 'Terkunci' }}</h3>
                 <p class="sd-stat-desc">{{ $diterima ? 'Periksa hasil penilaian dan sertifikat pada menu Penilaian.' : 'Tersedia setelah pengajuan diterima.' }}</p>
             </article>
-        </div>
-    </section>
-
-    {{-- 6. INFORMASI PENEMPATAN MAGANG --}}
-    <section id="informasi-penempatan">
-        <div class="sd-section-head">
-            <h2>Informasi Penempatan Magang</h2>
-            <p>Divisi, tim kerja, dan pembimbing yang ditetapkan oleh Admin BPS Kota Batu.</p>
-        </div>
-        <div class="sd-panel">
-            @if(!$diterima)
-                <div class="sd-alert info">
-                    Informasi penempatan akan tersedia setelah pengajuan magang diterima dan Admin menetapkan penempatan.
-                </div>
-            @elseif(!$sudahDitempatkan)
-                <div class="sd-alert info">
-                    Pengajuan kamu sudah diterima. Penempatan divisi dan pembimbing masih menunggu pengaturan dari Admin.
-                </div>
-            @else
-                <p class="sd-placement-desc">Informasi ini mengikuti data penempatan terbaru yang disimpan Admin.</p>
-                <div class="sd-placement-grid">
-                    <div class="sd-placement-item">
-                        <div class="sd-placement-label"><i class="bi bi-diagram-3"></i> Divisi / Bagian</div>
-                        <div class="sd-placement-value">{{ $namaDivisi ?: 'Belum ditentukan' }}</div>
-                    </div>
-                    <div class="sd-placement-item">
-                        <div class="sd-placement-label"><i class="bi bi-people"></i> Tim Kerja</div>
-                        <div class="sd-placement-value">{{ $namaTimKerja ?: 'Belum ditentukan' }}</div>
-                    </div>
-                    <div class="sd-placement-item">
-                        <div class="sd-placement-label"><i class="bi bi-person-badge"></i> Pembimbing Lapangan</div>
-                        <div class="sd-placement-value">{{ $namaPembimbing ?: 'Belum ditentukan' }}</div>
-                    </div>
-                    <div class="sd-placement-item">
-                        <div class="sd-placement-label"><i class="bi bi-calendar-event"></i> Periode Magang</div>
-                        <div class="sd-placement-value">
-                            {{ filled($pengajuan?->periode_mulai) ? \Illuminate\Support\Carbon::parse($pengajuan->periode_mulai)->format('d/m/Y') : '—' }}
-                            –
-                            {{ filled($pengajuan?->periode_selesai) ? \Illuminate\Support\Carbon::parse($pengajuan->periode_selesai)->format('d/m/Y') : '—' }}
-                        </div>
-                    </div>
-                    <div class="sd-placement-item sd-placement-full">
-                        <div class="sd-placement-label"><i class="bi bi-list-task"></i> Jobdesk Magang</div>
-                        <div class="sd-placement-value sd-placement-jobdesk">{{ $jobdeskPenempatan ?: 'Belum ditentukan' }}</div>
-                    </div>
-                </div>
-            @endif
         </div>
     </section>
 

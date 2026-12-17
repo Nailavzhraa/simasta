@@ -12,6 +12,23 @@
     </title>
 
     <style>
+        /* ===== Kotak judul halaman mahasiswa: ukuran seragam di semua menu ===== */
+        body .sim-hero.sim-hero{box-sizing:border-box;min-height:108px;margin:0 0 18px;padding:22px 26px;border:1px solid #d9e6f0;border-radius:16px;
+            background:linear-gradient(110deg,#fff 0%,#eef5ff 60%,#e9f8ee 100%);display:flex;align-items:center;justify-content:space-between;gap:18px;position:relative;overflow:hidden;box-shadow:none}
+        body .sim-hero.sim-hero::before,body .sim-hero.sim-hero::after{display:none}
+        body .sim-hero.sim-hero h1{margin:0 0 6px;font-size:24px;line-height:31px;font-weight:700;color:#153d6b;letter-spacing:0}
+        body .sim-hero.sim-hero p{margin:0;max-width:900px;font-size:12.5px;line-height:1.6;color:#617891}
+        body .sim-hero.sim-hero h1:last-child{margin-bottom:0}
+        body .sim-hero .sim-hero-icon.sim-hero-icon{flex:0 0 52px;width:52px;height:52px;display:grid;place-items:center;margin:0;padding:0;border-radius:14px;background:#dbeeff;color:#2563a8;font-size:24px;box-shadow:none}
+        body .sim-hero .sim-hero-icon svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2}
+        body .sd-page > .sim-hero.sim-hero{margin-bottom:0;flex-direction:column;align-items:flex-start;justify-content:center;gap:0}
+        @media (max-width:640px){
+            body .sim-hero.sim-hero{min-height:0;padding:18px;border-radius:14px}
+            body .sim-hero.sim-hero h1{font-size:20px}
+            body .sim-hero.sim-hero p{font-size:12px}
+            body .sim-hero .sim-hero-icon.sim-hero-icon{display:none}
+        }
+
 
         * {
             margin: 0;

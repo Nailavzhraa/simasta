@@ -255,8 +255,8 @@ class LogbookPresensiTest extends TestCase
             ->assertSessionHasNoErrors();
 
         $this->actingAs(User::factory()->create(['role' => 'admin']))
-            ->get(route('admin.logbook.index', ['bulan' => 12, 'tahun' => 2026, 'tampilan' => 'presensi']))
-            ->assertOk()->assertSee('Rani Uji · 2026-12-25 · Hari Raya Natal', false);
+            ->get(route('admin.logbook.index', ['bulan' => 12, 'tahun' => 2026]))
+            ->assertOk()->assertSee('title="Hari Raya Natal"', false);
         $this->get(route('admin.logbook.show', $student))->assertOk()->assertSee('Libur');
     }
 
@@ -279,8 +279,10 @@ class LogbookPresensiTest extends TestCase
         $this->actingAs($admin)->get(route('admin.logbook.index', $bulan))
             ->assertOk()->assertSee('Rani Uji · ' . $kemarin->toDateString() . ' · Sakit', false)
             ->assertDontSee('Data presensi belum dapat dibaca');
+        // Tab Presensi sudah dihapus; rekap H/I/S/A tampil di kolom akhir tabel Logbook.
         $this->get(route('admin.logbook.index', $bulan + ['tampilan' => 'presensi']))
-            ->assertOk()->assertSee('Rekap Presensi Mahasiswa');
+            ->assertOk()->assertSee('H / I / S / A')->assertSee('title="Sakit">1</span>', false)
+            ->assertDontSee('Rekap Presensi Mahasiswa')->assertDontSee('bi-fingerprint');
         $this->get(route('admin.logbook.show', $student))->assertOk();
     }
 }

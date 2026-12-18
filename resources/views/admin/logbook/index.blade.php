@@ -768,7 +768,8 @@
     .ml-entry-tab.aktif { background:#245fa6; border-color:#245fa6; color:#fff; }
     .ml-cell .ml-pdot { position:absolute; top:3px; right:3px; width:7px; height:7px; border-radius:50%; border:1px solid #fff; }
     .ml-pdot.hadir { background:#10b981; } .ml-pdot.izin { background:#f59e0b; } .ml-pdot.sakit { background:#3b82f6; } .ml-pdot.tidak_hadir { background:#ef4444; }
-    .ml-present { box-shadow: inset 0 0 0 2px #a7f3d0; }
+    /* Hadir tapi belum isi logbook: H hijau muda; setelah diisi menjadi H hijau pekat (.ml-done). */
+    .ml-present { background:#dcfce7; color:#15803d; border:1px solid #86efac; }
 
     /* ===== Tabel ringkas: kolom mahasiswa dan kotak tanggal lebih kecil ===== */
     .ml-sticky { width:180px; min-width:180px; max-width:180px; }
@@ -787,10 +788,15 @@
     .ml-cell .ml-letter { font-size:10px; }
     .ml-cell .ml-count { min-width:13px; height:13px; font-size:8px; bottom:-3px; right:-3px; }
     .ml-cell .ml-pdot { top:2px; right:2px; width:6px; height:6px; }
-    .ml-total-head, .ml-total-cell { min-width:64px; }
+    /* Rekap H/I/S/A menempel di kanan agar selalu terlihat tanpa menggeser tabel. */
+    .ml-total-head, .ml-total-cell { min-width:118px; position:sticky; right:0; z-index:3; box-shadow:-3px 0 6px rgba(15,23,42,.05); }
+    .ml-calendar thead .ml-total-head { z-index:4; background:#f8fafc; }
+    .ml-calendar tbody .ml-total-cell { background:#ffffff; }
+    .ml-sum { flex-wrap:nowrap !important; }
+    .ml-panel .ml-filter { margin-top:16px; }
     @media (max-width: 768px) { .ml-sticky { width:160px; min-width:160px; max-width:160px; } }
     .ml-legend-group { font-size:10px; font-weight:800; color:#475569; text-transform:uppercase; letter-spacing:.05em; }
-    .ml-legend-color.ml-absent, .ml-legend-color.ml-izin, .ml-legend-color.ml-sakit, .ml-legend-color.ml-hadir, .ml-legend-color.ml-done { display:inline-flex; align-items:center; justify-content:center; width:17px; height:17px; font-size:9px; font-weight:800; }
+    .ml-legend-color.ml-absent, .ml-legend-color.ml-izin, .ml-legend-color.ml-sakit, .ml-legend-color.ml-hadir, .ml-legend-color.ml-done, .ml-legend-color.ml-present { display:inline-flex; align-items:center; justify-content:center; width:17px; height:17px; font-size:9px; font-weight:800; }
     .ml-sum { display:flex; gap:4px; justify-content:center; flex-wrap:wrap; }
     .ml-sum span { min-width:22px; padding:2px 5px; border-radius:6px; font-size:10px; font-weight:800; }
     .ml-banner { display:flex; gap:10px; align-items:flex-start; padding:12px 14px; margin-bottom:15px; border-radius:10px; font-size:12px; line-height:1.6; background:#fff8eb; border:1px solid #f9dcae; color:#8a5507; }
@@ -858,17 +864,7 @@
             </p>
         </div>
 
-        <nav class="ml-tabs" aria-label="Tampilan monitoring">
-            <a href="{{ route('admin.logbook.index', array_merge(request()->except(['page', 'tampilan']), ['tampilan' => 'logbook'])) }}" class="ml-tab {{ $modePresensi ? '' : 'active' }}" @if(!$modePresensi) aria-current="page" @endif>
-                <i class="bi bi-journal-text"></i> Logbook
-            </a>
-            <a href="{{ route('admin.logbook.index', array_merge(request()->except(['page', 'tampilan']), ['tampilan' => 'presensi'])) }}" class="ml-tab {{ $modePresensi ? 'active' : '' }}" @if($modePresensi) aria-current="page" @endif>
-                <i class="bi bi-fingerprint"></i> Presensi
-            </a>
-        </nav>
-
         <form action="{{ route('admin.logbook.index') }}" method="GET" class="ml-filter">
-            <input type="hidden" name="tampilan" value="{{ $tampilan }}">
             <div class="ml-filter-item ml-filter-search">
                 <label for="mlSearch">Cari Mahasiswa</label>
                 <input id="mlSearch" class="sa-input" type="search" name="q" placeholder="Nama, NIM, kampus..." value="{{ request('q') }}">
@@ -913,7 +909,7 @@
             </div>
             <div class="ml-filter-actions">
                 <button type="submit" class="sa-btn sa-btn-primary"><i class="bi bi-search"></i> Filter</button>
-                <a href="{{ route('admin.logbook.index', ['tampilan' => $tampilan]) }}" class="sa-btn sa-btn-light"><i class="bi bi-arrow-clockwise"></i> Reset</a>
+                <a href="{{ route('admin.logbook.index') }}" class="sa-btn sa-btn-light"><i class="bi bi-arrow-clockwise"></i> Reset</a>
             </div>
         </form>
 
@@ -948,7 +944,7 @@
                 <span class="ml-legend-group">Logbook</span>
                 <span class="ml-legend-item"><span class="ml-legend-color ml-done">H</span> Hadir, logbook disetujui</span>
                 <span class="ml-legend-item"><span class="ml-legend-color ml-rejected"></span> Ditolak</span>
-                <span class="ml-legend-item"><span class="ml-legend-color ml-empty ml-present"></span> Hadir, belum isi</span>
+                <span class="ml-legend-item"><span class="ml-legend-color ml-present">H</span> Hadir, belum isi</span>
                 <span class="ml-legend-group">Tanpa logbook</span>
                 <span class="ml-legend-item"><span class="ml-legend-color ml-izin">I</span> Izin</span>
                 <span class="ml-legend-item"><span class="ml-legend-color ml-sakit">S</span> Sakit</span>
@@ -971,7 +967,7 @@
                                     <span class="ml-day-name">{{ $tgl['hari'] }}</span>
                                 </th>
                             @endforeach
-                            <th class="ml-total-head">{{ $modePresensi ? 'H / I / S / A' : 'Logbook' }}</th>
+                            <th class="ml-total-head">H / I / S / A</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -1055,21 +1051,14 @@
                                 @endforeach
 
                                 <td class="ml-total-cell">
-                                    @if($modePresensi)
-                                        @if($presensiTersedia)
-                                            <div class="ml-sum">
-                                                <span class="ml-hadir" title="Hadir">{{ $hit['hadir'] ?? 0 }}</span>
-                                                <span class="ml-izin" title="Izin">{{ $hit['izin'] ?? 0 }}</span>
-                                                <span class="ml-sakit" title="Sakit">{{ $hit['sakit'] ?? 0 }}</span>
-                                                <span class="ml-absent" title="Tidak masuk">{{ $hit['tidak_hadir'] ?? 0 }}</span>
-                                            </div>
-                                        @else — @endif
-                                    @else
-                                        {{ $hit['logbook'] ?? 0 }}
-                                        @if(($hit['ditolak'] ?? 0) > 0)
-                                            <div style="font-size:10px;color:#dc2626;font-weight:700">{{ $hit['ditolak'] }} ditolak</div>
-                                        @endif
-                                    @endif
+                                    @if($presensiTersedia)
+                                        <div class="ml-sum">
+                                            <span class="ml-hadir" title="Hadir">{{ $hit['hadir'] ?? 0 }}</span>
+                                            <span class="ml-izin" title="Izin">{{ $hit['izin'] ?? 0 }}</span>
+                                            <span class="ml-sakit" title="Sakit">{{ $hit['sakit'] ?? 0 }}</span>
+                                            <span class="ml-absent" title="Tidak masuk">{{ $hit['tidak_hadir'] ?? 0 }}</span>
+                                        </div>
+                                    @else — @endif
                                 </td>
                             </tr>
                         @endforeach
@@ -1170,7 +1159,7 @@ document.addEventListener('DOMContentLoaded', function () {
     let lastTrigger = null;
     const setText = (id, value) => { const el = $(id); if (el) el.textContent = value || '—'; };
     const validUrl = value => { if (!value) return false; try { const u = new URL(value); return ['http:', 'https:'].includes(u.protocol) && !!u.hostname; } catch (e) { return false; } };
-    const statusClasses = ['ml-done', 'ml-rejected', 'ml-izin', 'ml-sakit', 'ml-absent', 'ml-empty', 'ml-holiday', 'ml-future', 'ml-outside'];
+    const statusClasses = ['ml-done', 'ml-present', 'ml-rejected', 'ml-izin', 'ml-sakit', 'ml-absent', 'ml-empty', 'ml-holiday', 'ml-future', 'ml-outside'];
     const kosong = {
         izin: 'Mahasiswa izin pada tanggal ini.', sakit: 'Mahasiswa sakit pada tanggal ini.',
         tidak_hadir: 'Mahasiswa tidak masuk tanpa izin/sakit dan tidak mengisi logbook.',

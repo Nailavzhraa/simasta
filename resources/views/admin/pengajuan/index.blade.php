@@ -549,14 +549,18 @@
                             <td>
                                 <div class="sa-actions">
 
-                                    <button type="button"
-                                            class="sa-btn sa-btn-primary sa-btn-small"
-                                            data-pg-open="pg-dok-{{ $p->id }}">
+                                    {{-- Periksa Berkas hanya untuk pengajuan yang masih menunggu keputusan.
+                                         Pengajuan diterima/ditolak cukup lewat Detail (dokumen juga ada di sana). --}}
+                                    @if(in_array($p->status, ['diproses', 'diverifikasi'], true))
+                                        <button type="button"
+                                                class="sa-btn sa-btn-primary sa-btn-small"
+                                                data-pg-open="pg-dok-{{ $p->id }}">
 
-                                        <i class="bi bi-folder2-open"></i>
-                                        Periksa Berkas
+                                            <i class="bi bi-folder2-open"></i>
+                                            Periksa Berkas
 
-                                    </button>
+                                        </button>
+                                    @endif
 
                                     <a href="{{ route('admin.pengajuan.show', $p) }}"
                                        class="sa-btn sa-btn-light sa-btn-small">

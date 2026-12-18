@@ -36,8 +36,9 @@
     ];
 
     $statusPengajuan = [
-        ['diproses', 'Menunggu Verifikasi', $menunggu, '#f97316'],
-        ['diverifikasi', 'Diverifikasi', $diverifikasi, '#3b82f6'],
+        // Pengajuan berstatus diverifikasi masih menunggu keputusan, jadi digabung ke Menunggu Verifikasi
+        // (sama seperti kartu di halaman Verifikasi Magang).
+        ['diproses', 'Menunggu Verifikasi', $perluDiproses, '#f97316'],
         ['diterima', 'Diterima', $diterima, '#10b981'],
         ['ditolak', 'Ditolak', $ditolak, '#dc2626'],
     ];

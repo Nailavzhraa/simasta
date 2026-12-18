@@ -48,7 +48,8 @@ class LogbookController extends Controller
             'tampilan' => 'nullable|in:logbook,presensi',
         ]);
 
-        $tampilan = $filter['tampilan'] ?? 'logbook';
+        // Tab Presensi dihapus: rekap H/I/S/A kini tampil di kolom akhir tampilan Logbook.
+        $tampilan = 'logbook';
         $bulan = (int) ($filter['bulan'] ?? now()->month);
         $tahun = (int) ($filter['tahun'] ?? now()->year);
         $awalBulan = Carbon::create($tahun, $bulan, 1)->startOfDay();
@@ -467,7 +468,7 @@ class LogbookController extends Controller
             'izin' => ['kelas' => 'ml-izin', 'label' => 'Izin', 'ikon' => '', 'huruf' => 'I'],
             'sakit' => ['kelas' => 'ml-sakit', 'label' => 'Sakit', 'ikon' => '', 'huruf' => 'S'],
             'tidak_hadir' => ['kelas' => 'ml-absent', 'label' => 'Tidak masuk (tanpa izin/sakit)', 'ikon' => '', 'huruf' => 'A'],
-            'hadir' => ['kelas' => 'ml-empty ml-present', 'label' => 'Hadir, belum mengisi logbook', 'ikon' => 'bi-dash-lg', 'huruf' => ''],
+            'hadir' => ['kelas' => 'ml-present', 'label' => 'Hadir, belum mengisi logbook', 'ikon' => '', 'huruf' => 'H'],
             'belum_absen' => ['kelas' => 'ml-empty', 'label' => 'Belum absen hari ini', 'ikon' => 'bi-hourglass', 'huruf' => ''],
             'libur' => ['kelas' => 'ml-holiday', 'label' => $presensi['label'], 'ikon' => 'bi-dash', 'huruf' => ''],
             'mendatang' => ['kelas' => 'ml-future', 'label' => 'Tanggal mendatang', 'ikon' => 'bi-dash', 'huruf' => ''],

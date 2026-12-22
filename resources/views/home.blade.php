@@ -92,6 +92,13 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--blue-dark);outline-
 
 .hero-content{position:relative;z-index:2;max-width:680px}
 
+.hero-content{max-width:760px}
+
+/* Foto kantor samar di sisi kanan hero */
+.hero-foto{position:absolute;top:0;right:0;bottom:0;width:62%;z-index:1;pointer-events:none;background:url("{{ asset('images/kantor-bps-batu.jpg') }}") center 62%/cover no-repeat;opacity:.45;filter:saturate(.75);-webkit-mask-image:linear-gradient(to right,transparent 0%,#000 38%,#000 80%,transparent 100%),linear-gradient(to bottom,transparent 0%,#000 18%,#000 72%,transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent 0%,#000 38%,#000 80%,transparent 100%),linear-gradient(to bottom,transparent 0%,#000 18%,#000 72%,transparent 100%);mask-composite:intersect}
+
+@media (max-width:900px){.hero-foto{width:100%;opacity:.16}}
+
 .hero-badge{display:inline-flex;align-items:center;gap:8px;background:white;border:1px solid var(--neon-soft);color:var(--neon-dark);padding:8px 16px;border-radius:30px;font-size:11px;font-weight:700;letter-spacing:.8px;margin-bottom:22px;box-shadow:0 4px 12px rgba(16,185,129,.12)}
 
 .hero-badge::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:var(--neon)}
@@ -426,17 +433,19 @@ footer a:hover{color:var(--neon)}
 
 <section class="hero" id="beranda">
 
+  <div class="hero-foto" aria-hidden="true"></div>
+
   <div class="hero-content">
 
     <span class="hero-badge">SISTEM INFORMASI MAGANG RESMI BADAN PUSAT STATISTIK KOTA BATU</span>
 
     <h1>Magang Statistik yang Terarah, <span>Diakui BPS Kota Batu</span></h1>
 
-    <p>SIMASTA membantu mahasiswa dari berbagai kampus dan universitas mengikuti program magang di BPS Kota Batu secara digital — mulai dari pendaftaran, penempatan bidang, logbook harian, hingga penilaian dan sertifikat resmi, semuanya terpantau dalam satu sistem.</p>
+    <p>SIMASTA adalah layanan digital pengelolaan magang BPS Kota Batu bagi mahasiswa dari berbagai perguruan tinggi. Pendaftaran, penempatan bidang, logbook harian, penilaian, dan sertifikat resmi terintegrasi dalam satu sistem.</p>
 
     <div class="hero-buttons">
 
-      <a href="/login" class="btn-primary">Masuk ke Aplikasi →</a>
+      <a href="/register" class="btn-primary">Daftar Magang Sekarang →</a>
 
     </div>
 
@@ -683,7 +692,7 @@ footer a:hover{color:var(--neon)}
 
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
 
-          <span>Jl. Melati, Songgokerto, Kec. Batu, Kota Batu, Jawa Timur, Indonesia</span>
+          <a href="https://www.google.com/maps/search/?api=1&amp;query=Badan+Pusat+Statistik+Kota+Batu%2C+Jl.+Melati+No.1%2C+Songgokerto%2C+Batu" target="_blank" rel="noopener" title="Buka lokasi di Google Maps">Jl. Melati, Songgokerto, Kec. Batu, Kota Batu, Jawa Timur, Indonesia</a>
 
         </li>
 
@@ -691,7 +700,7 @@ footer a:hover{color:var(--neon)}
 
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.920v3a2 2 0 0 1-2.180 2 19.790 19.790 0 0 1-8.630-3.070 19.500 19.500 0 0 1-6-6A19.790 19.790 0 0 1 2.120 4.180 2 2 0 0 1 4.110 2h3a2 2 0 0 1 2 1.720c.130.960.360 1.900.700 2.810a2 2 0 0 1-.450 2.110L8.090 9.910a16 16 0 0 0 6 6l1.270-1.270a2 2 0 0 1 2.110-.450c.910.340 1.850.570 2.810.700A2 2 0 0 1 22 16.920z"/></svg>
 
-          <a href="https://wa.me/6282190003579" target="\_blank" rel="noopener">+62 821-9000-3579</a>
+          <a href="https://wa.me/6282190003579" target="_blank" rel="noopener">+62 821-9000-3579</a>
 
         </li>
 
@@ -707,7 +716,7 @@ footer a:hover{color:var(--neon)}
 
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.300 15.300 0 0 1 4 10 15.300 15.300 0 0 1-4 10 15.300 15.300 0 0 1-4-10 15.300 15.300 0 0 1 4-10z"/></svg>
 
-          <a href="https://batukota.bps.go.id/id" target="\_blank" rel="noopener">batukota.bps.go.id</a>
+          <a href="https://batukota.bps.go.id/id" target="_blank" rel="noopener">batukota.bps.go.id</a>
 
         </li>
 
@@ -721,15 +730,15 @@ footer a:hover{color:var(--neon)}
 
       <div class="social-row">
 
-        <a href="https://www.instagram.com/bpskotabatu" target="\_blank" rel="noopener" aria-label="Instagram BPS Kota Batu" title="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.500" cy="6.500" r="1" fill="currentColor"/></svg></a>
+        <a href="https://www.instagram.com/bpskotabatu" target="_blank" rel="noopener" aria-label="Instagram BPS Kota Batu" title="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.500" cy="6.500" r="1" fill="currentColor"/></svg></a>
 
-        <a href="https://wa.me/6282190003579" target="\_blank" rel="noopener" aria-label="WhatsApp BPS Kota Batu" title="WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-13.400 7.800L3 21l1.300-4.500A9 9 0 1 1 21 12z"/><path d="M9 9c0 3 3 6 6 6l1.500-1.500-2-1-1 .8c-.8-.4-1.700-1.300-2.100-2.100l.8-1-1-2z"/></svg></a>
+        <a href="https://wa.me/6282190003579" target="_blank" rel="noopener" aria-label="WhatsApp BPS Kota Batu" title="WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-13.400 7.800L3 21l1.300-4.500A9 9 0 1 1 21 12z"/><path d="M9 9c0 3 3 6 6 6l1.500-1.500-2-1-1 .8c-.8-.4-1.700-1.300-2.100-2.100l.8-1-1-2z"/></svg></a>
 
-        <a href="https://www.linkedin.com/company/badan-pusat-statistik-kota-batu/" target="\_blank" rel="noopener" aria-label="LinkedIn BPS Kota Batu" title="LinkedIn"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4.980 3.500a2.500 2.500 0 1 1 0 5 2.500 2.500 0 0 1 0-5zM3 9.500h4V21H3zM9.500 9.500h3.800v1.600h.1c.5-1 1.800-2 3.800-2 4 0 4.800 2.600 4.800 6V21h-4v-5c0-1.300 0-3-1.800-3s-2.100 1.400-2.100 2.900V21h-4z"/></svg></a>
+        <a href="https://www.linkedin.com/company/badan-pusat-statistik-kota-batu/" target="_blank" rel="noopener" aria-label="LinkedIn BPS Kota Batu" title="LinkedIn"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4.980 3.500a2.500 2.500 0 1 1 0 5 2.500 2.500 0 0 1 0-5zM3 9.500h4V21H3zM9.500 9.500h3.800v1.600h.1c.5-1 1.800-2 3.800-2 4 0 4.800 2.600 4.800 6V21h-4v-5c0-1.300 0-3-1.800-3s-2.100 1.400-2.100 2.900V21h-4z"/></svg></a>
 
-        <a href="https://www.youtube.com/channel/UC_pcLwhiv5VU5y7WNVIA1pQ" target="\_blank" rel="noopener" aria-label="YouTube BPS Kota Batu" title="YouTube"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M22.500 6.800a2.800 2.800 0 0 0-2-2C18.800 4.300 12 4.300 12 4.300s-6.800 0-8.500.5a2.800 2.800 0 0 0-2 2C1 8.500 1 12 1 12s0 3.500.5 5.200a2.800 2.800 0 0 0 2 2c1.700.5 8.500.5 8.500.5s6.800 0 8.500-.5a2.800 2.800 0 0 0 2-2c.5-1.700.5-5.200.5-5.200s0-3.500-.5-5.200zM9.800 15.100V8.900l5.700 3.100-5.700 3.100z"/></svg></a>
+        <a href="https://www.youtube.com/channel/UC_pcLwhiv5VU5y7WNVIA1pQ" target="_blank" rel="noopener" aria-label="YouTube BPS Kota Batu" title="YouTube"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M22.500 6.800a2.800 2.800 0 0 0-2-2C18.800 4.300 12 4.300 12 4.300s-6.800 0-8.500.5a2.800 2.800 0 0 0-2 2C1 8.500 1 12 1 12s0 3.500.5 5.200a2.800 2.800 0 0 0 2 2c1.700.5 8.500.5 8.500.5s6.800 0 8.500-.5a2.800 2.800 0 0 0 2-2c.5-1.700.5-5.200.5-5.200s0-3.500-.5-5.200zM9.800 15.100V8.900l5.700 3.100-5.700 3.100z"/></svg></a>
 
-        <a href="https://batukota.bps.go.id/id" target="\_blank" rel="noopener" aria-label="Website resmi BPS Kota Batu" title="Website"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.300 15.300 0 0 1 4 10 15.300 15.300 0 0 1-4 10 15.300 15.300 0 0 1-4-10 15.300 15.300 0 0 1 4-10z"/></svg></a>
+        <a href="https://batukota.bps.go.id/id" target="_blank" rel="noopener" aria-label="Website resmi BPS Kota Batu" title="Website"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.300 15.300 0 0 1 4 10 15.300 15.300 0 0 1-4 10 15.300 15.300 0 0 1-4-10 15.300 15.300 0 0 1 4-10z"/></svg></a>
 
       </div>
 

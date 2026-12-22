@@ -615,9 +615,9 @@
         <div class="pb-tabs">
 
             @foreach([
-                'semua' => ['Semua', 'total'],
                 'aktif' => ['Sedang Membimbing', 'aktif'],
                 'tidak_aktif' => ['Tidak Sedang Membimbing', 'tidak_aktif'],
+                'semua' => ['Semua', 'total'],
             ] as $key => [$label, $statKey])
 
                 <a href="{{ route('admin.pembimbing.index', [

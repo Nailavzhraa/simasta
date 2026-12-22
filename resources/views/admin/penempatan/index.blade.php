@@ -671,10 +671,10 @@
         <div class="pn-tabs">
 
             @foreach([
-                '' => ['Semua', 'total'],
                 'belum_mulai' => ['Belum Mulai', 'belum_mulai'],
                 'berlangsung' => ['Aktif Magang', 'berlangsung'],
                 'selesai' => ['Selesai Magang', 'selesai'],
+                '' => ['Semua', 'total'],
             ] as $key => [$label, $statKey])
 
                 <a href="{{ route('admin.penempatan.index', [

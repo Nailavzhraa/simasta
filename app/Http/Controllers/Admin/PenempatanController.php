@@ -370,33 +370,9 @@ class PenempatanController extends Controller
     // KONFIRMASI MULAI MAGANG
     // =========================================
 
-    public function mulai(
-        Request $request,
-        Pengajuan $pengajuan
-    ) {
-
-        $data = $request->validate([
-
-            'tanggal_mulai_aktual' => [
-                'required',
-                'date_format:Y-m-d',
-                'before_or_equal:today',
-            ],
-
-        ], [
-
-            'tanggal_mulai_aktual.required' =>
-                'Tanggal mulai aktual wajib diisi.',
-
-            'tanggal_mulai_aktual.date_format' =>
-                'Format tanggal mulai tidak valid.',
-
-            'tanggal_mulai_aktual.before_or_equal' =>
-                'Tanggal mulai tidak boleh melebihi hari ini.',
-
-        ]);
-
-        DB::transaction(function () use ($data, $pengajuan) {
+    public function mulai(Pengajuan $pengajuan)
+    {
+        DB::transaction(function () use ($pengajuan) {
 
             $pengajuanAktual = Pengajuan::query()
                 ->lockForUpdate()
@@ -463,8 +439,10 @@ class PenempatanController extends Controller
 
                 'status_pelaksanaan' => 'berlangsung',
 
+                // Tidak diisi Admin: mengikuti rencana, atau hari ini
+                // bila magang dimulai lebih awal. Dipakai logbook & sertifikat.
                 'tanggal_mulai_aktual' =>
-                    $data['tanggal_mulai_aktual'],
+                    $this->tanggalOtomatis($pengajuanAktual->periode_mulai),
 
                 'tanggal_selesai_aktual' => null,
 
@@ -490,33 +468,9 @@ class PenempatanController extends Controller
     // KONFIRMASI SELESAI MAGANG
     // =========================================
 
-    public function selesai(
-        Request $request,
-        Pengajuan $pengajuan
-    ) {
-
-        $data = $request->validate([
-
-            'tanggal_selesai_aktual' => [
-                'required',
-                'date_format:Y-m-d',
-                'before_or_equal:today',
-            ],
-
-        ], [
-
-            'tanggal_selesai_aktual.required' =>
-                'Tanggal selesai aktual wajib diisi.',
-
-            'tanggal_selesai_aktual.date_format' =>
-                'Format tanggal selesai tidak valid.',
-
-            'tanggal_selesai_aktual.before_or_equal' =>
-                'Tanggal selesai tidak boleh melebihi hari ini.',
-
-        ]);
-
-        DB::transaction(function () use ($data, $pengajuan) {
+    public function selesai(Pengajuan $pengajuan)
+    {
+        DB::transaction(function () use ($pengajuan) {
 
             $pengajuanAktual = Pengajuan::query()
                 ->lockForUpdate()
@@ -534,33 +488,20 @@ class PenempatanController extends Controller
                 ]);
             }
 
-            if (!$pengajuanAktual->tanggal_mulai_aktual) {
+            $mulai = ($pengajuanAktual->tanggal_mulai_aktual
+                ?: $this->tanggalOtomatis($pengajuanAktual->periode_mulai));
 
-                throw ValidationException::withMessages([
-                    'tanggal_selesai_aktual' =>
-                        'Tanggal mulai aktual belum tersedia.',
-                ]);
-            }
-
-            if (
-                $data['tanggal_selesai_aktual']
-                < $pengajuanAktual
-                    ->tanggal_mulai_aktual
-                    ->format('Y-m-d')
-            ) {
-
-                throw ValidationException::withMessages([
-                    'tanggal_selesai_aktual' =>
-                        'Tanggal selesai tidak boleh sebelum tanggal mulai magang.',
-                ]);
-            }
+            // Mengikuti rencana selesai, atau hari ini bila selesai lebih awal.
+            $selesai = $this->tanggalOtomatis($pengajuanAktual->periode_selesai);
 
             $pengajuanAktual->update([
 
                 'status_pelaksanaan' => 'selesai',
 
+                'tanggal_mulai_aktual' => $mulai,
+
                 'tanggal_selesai_aktual' =>
-                    $data['tanggal_selesai_aktual'],
+                    $selesai->lt($mulai) ? $mulai : $selesai,
 
             ]);
 
@@ -578,5 +519,13 @@ class PenempatanController extends Controller
             'success',
             'Pelaksanaan magang berhasil diselesaikan. Administrasi akhir dapat dilanjutkan.'
         );
+    }
+
+    /**
+     * Tanggal rencana bila sudah tiba, selain itu hari ini.
+     */
+    private function tanggalOtomatis(?\Carbon\CarbonInterface $rencana): \Carbon\CarbonInterface
+    {
+        return $rencana && $rencana->lte(today()) ? $rencana->copy() : today();
     }
 }

@@ -284,7 +284,7 @@
     @else
         @if($status === 'ditolak')
             <div class="pmw-alert pmw-alert-warning"><strong>Pengajuan sebelumnya ditolak.</strong> Kamu dapat mengajukan kembali setelah memperbaiki persyaratan.
-                @if($pengajuan?->catatan_admin)<div style="margin-top:7px">Catatan Admin: {{ $pengajuan->catatan_admin }}</div>@endif
+                @if($pengajuan?->catatan_admin)<div style="margin-top:7px">Alasan Penolakan: {{ $pengajuan->catatan_admin }}</div>@endif
             </div>
         @endif
 

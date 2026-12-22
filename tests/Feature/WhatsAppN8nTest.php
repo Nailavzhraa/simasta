@@ -30,7 +30,7 @@ class WhatsAppN8nTest extends TestCase
         $mahasiswa = User::factory()->create(['role' => 'mahasiswa', 'name' => 'Rani Uji']);
         $mahasiswa->mahasiswa()->create([
             'nama' => 'Rani Uji', 'email' => $mahasiswa->email, 'nim' => 'NIM-' . $mahasiswa->id,
-            'no_telepon' => '081111111111', 'no_wa' => '0812-3456-7890', 'perguruan_tinggi' => 'Universitas Uji',
+            'no_telepon' => '0812-3456-7890', 'no_wa' => '081111111111', 'perguruan_tinggi' => 'Universitas Uji',
             'program_studi' => 'Informatika', 'jenis_kelamin' => 'Perempuan',
             'alamat_kampus' => 'Alamat Uji', 'semester' => 6, 'dosen_pembimbing' => 'Dosen Uji',
             'foto' => 'foto-profil/rani.jpg',

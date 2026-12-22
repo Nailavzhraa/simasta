@@ -90,6 +90,7 @@ class LogbookPresensiTest extends TestCase
     public function test_logbook_opens_only_after_checking_in(): void
     {
         config(['services.presensi.wajib_absen' => true]);
+        $this->travelTo('2026-12-16 09:00:00'); // hari kerja, agar tidak gagal saat dijalankan di akhir pekan
         $student = $this->mahasiswa();
 
         $this->actingAs($student)->get('/mahasiswa/logbook')->assertOk()->assertSee('belum absen masuk hari ini');

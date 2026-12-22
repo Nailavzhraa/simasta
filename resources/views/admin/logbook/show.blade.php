@@ -220,6 +220,13 @@
                             <span class="ld-review-date">Diubah Admin {{ $logbook->ditinjau_at->translatedFormat('d M Y, H:i') }}</span>
                         @endif
                     </div>
+                    <p class="ld-hint" style="margin:-4px 0 10px">
+                        @if($ditolakLb)
+                            Logbook ini ditolak. Klik <b>Terima Kembali</b> bila isinya sudah sesuai.
+                        @else
+                            Logbook otomatis disetujui. Gunakan <b>Tolak</b> bila isinya tidak sesuai.
+                        @endif
+                    </p>
                     <div class="ld-actions">
                         {{-- Satu tindakan sesuai status: diterima -> Tolak, ditolak -> Terima Kembali. --}}
                         @if($ditolakLb)

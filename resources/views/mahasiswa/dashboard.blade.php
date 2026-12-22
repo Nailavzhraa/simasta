@@ -52,7 +52,7 @@
         'diproses' => 'Pengajuan terkirim dan menunggu pemeriksaan Admin.',
         'diverifikasi' => 'Berkas telah diverifikasi dan menunggu keputusan BPS Kota Batu.',
         'diterima' => 'Pengajuan telah diterima oleh BPS Kota Batu.',
-        'ditolak' => 'Pengajuan ditolak. Baca catatan Admin dan ajukan kembali bila diperbolehkan.',
+        'ditolak' => 'Pengajuan ditolak. Baca alasan penolakannya dan ajukan kembali bila diperbolehkan.',
     ][$status] ?? 'Pantau perkembangan pengajuan melalui dashboard.';
 
     $tahapan = [
@@ -103,7 +103,7 @@
 
     $statusPelaksanaan = $pengajuan?->status_pelaksanaan ?? 'belum_mulai';
     $statusMagang = !$diterima ? 'Belum Aktif' : match ($statusPelaksanaan) {
-        'berlangsung' => 'Sedang Berlangsung',
+        'berlangsung' => 'Aktif Magang',
         'selesai' => 'Selesai Magang',
         default => 'Diterima — Menunggu Mulai',
     };
@@ -229,7 +229,7 @@
                 {{ $diterima ? 'Selamat, Pengajuan Diterima!' : ($ditolak ? 'Pengajuan Memerlukan Tindak Lanjut' : ($pengajuanAktif ? 'Pengajuan Magang Sudah Dikirim' : ($punyaDraft ? 'Lanjutkan Form Pengajuan Magang' : 'Isi Form Pengajuan Magang'))) }}
             </h2>
             <p>
-                {{ $diterima ? 'Tim kerja, pembimbing, dan jobdesk-mu ada di menu Profil › Penempatan Posisi Magang.' : ($ditolak ? 'Periksa catatan Admin dan perbaiki pengajuan sebelum mencoba kembali.' : ($pengajuanAktif ? 'Pengajuan telah tercatat dan sedang melalui proses pemeriksaan BPS Kota Batu.' : 'Isi formulir lima tahap dan tautan dokumen Google Drive. Isian akan tersimpan otomatis sebagai draft.')) }}
+                {{ $diterima ? 'Tim kerja, pembimbing, dan jobdesk-mu ada di menu Profil › Penempatan Posisi Magang.' : ($ditolak ? 'Periksa alasan penolakan dan perbaiki pengajuan sebelum mencoba kembali.' : ($pengajuanAktif ? 'Pengajuan telah tercatat dan sedang melalui proses pemeriksaan BPS Kota Batu.' : 'Isi formulir lima tahap dan tautan dokumen Google Drive. Isian akan tersimpan otomatis sebagai draft.')) }}
             </p>
         </div>
         <div class="sd-apply-action">
@@ -247,7 +247,7 @@
                 @if($diterima)
                     <strong>Diterima.</strong> Pengajuan magang sudah disetujui.
                 @elseif($ditolak)
-                    <strong>Ditolak.</strong> Periksa catatan Admin sebelum mengajukan kembali.
+                    <strong>Ditolak.</strong> Periksa alasan penolakan sebelum mengajukan kembali.
                 @elseif($status === 'diverifikasi')
                     <strong>Terverifikasi.</strong> Menunggu keputusan Admin.
                 @elseif($status === 'diproses')
@@ -260,7 +260,7 @@
             </span>
         </div>
         @if($ditolak && filled($pengajuan?->catatan_admin))
-            <div class="sd-apply-admin-note"><strong>Catatan Admin:</strong> {{ $pengajuan->catatan_admin }}</div>
+            <div class="sd-apply-admin-note"><strong>Alasan Penolakan:</strong> {{ $pengajuan->catatan_admin }}</div>
         @endif
     </section>
 

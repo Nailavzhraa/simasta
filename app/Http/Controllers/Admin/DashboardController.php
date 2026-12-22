@@ -20,6 +20,7 @@ class DashboardController extends Controller
         */
 
         $tahunSekarang = now()->year;
+        $tahunAwal = 2025; // SIMASTA mulai dipakai tahun 2025.
 
         $tahun = filter_var(
             $request->query('tahun', $tahunSekarang),
@@ -28,8 +29,8 @@ class DashboardController extends Controller
 
         if (
             $tahun === false
-            || $tahun < 2000
-            || $tahun > $tahunSekarang
+            || $tahun < $tahunAwal
+            || $tahun > max($tahunSekarang, $tahunAwal)
         ) {
             $tahun = $tahunSekarang;
         }
@@ -101,10 +102,11 @@ class DashboardController extends Controller
 
         // Dikelompokkan di PHP agar sama di MySQL, PostgreSQL, dan SQLite
         // (MONTH()/YEAR() hanya ada di MySQL).
-        $perBulan = Pengajuan::query()
+        $pengajuanTahun = Pengajuan::query()
             ->whereYear('created_at', $tahun)
-            ->pluck('created_at')
-            ->countBy(fn ($tanggal) => $tanggal->month);
+            ->get(['created_at', 'status']);
+
+        $perBulan = $pengajuanTahun->countBy(fn ($p) => $p->created_at->month);
 
         $namaBulan = [
             'Jan',
@@ -131,27 +133,32 @@ class DashboardController extends Controller
 
         $maksGrafik = max(max($dataBulan), 1);
 
+        // Pilihan bulan (opsional): grafik berganti menjadi jumlah pengajuan per tanggal.
+        $bulanDipilih = (int) $request->integer('bulan');
+        $bulanDipilih = $bulanDipilih >= 1 && $bulanDipilih <= 12 ? $bulanDipilih : null;
+
+        if ($bulanDipilih) {
+            $jumlahHari = \Illuminate\Support\Carbon::create($tahun, $bulanDipilih, 1)->daysInMonth;
+            $perHari = $pengajuanTahun
+                ->filter(fn ($p) => $p->created_at->month === $bulanDipilih)
+                ->countBy(fn ($p) => $p->created_at->day);
+            $grafikData = array_map(fn ($h) => (int) $perHari->get($h, 0), range(1, $jumlahHari));
+            $grafikLabel = array_map(fn ($h) => (string) $h, range(1, $jumlahHari));
+            $grafikSorot = $tahun === $tahunSekarang && $bulanDipilih === now()->month ? now()->day - 1 : null;
+        } else {
+            $grafikData = $dataBulan;
+            $grafikLabel = $namaBulan;
+            $grafikSorot = $tahun === $tahunSekarang ? now()->month - 1 : null;
+        }
+
         /*
         |--------------------------------------------------------------------------
         | DAFTAR TAHUN TERSEDIA
         |--------------------------------------------------------------------------
         */
 
-        $tahunPertama = Pengajuan::query()->min('created_at');
-        $tahunPertama = $tahunPertama
-            ? \Illuminate\Support\Carbon::parse($tahunPertama)->year
-            : $tahunSekarang;
-
-        $daftarTahun = collect(range(max(2000, $tahunPertama), $tahunSekarang))
-            ->push($tahunSekarang)
-            ->push($tahun)
-            ->filter(fn ($nilai) =>
-                $nilai >= 2000
-                && $nilai <= $tahunSekarang
-            )
-            ->unique()
-            ->sortDesc()
-            ->values();
+        // Pilihan tahun dimulai 2025 sampai tahun berjalan, urut dari yang terlama.
+        $daftarTahun = collect(range($tahunAwal, max($tahunSekarang, $tahunAwal)));
 
         /*
         |--------------------------------------------------------------------------
@@ -191,6 +198,10 @@ class DashboardController extends Controller
             'dataBulan',
             'totalTahunan',
             'maksGrafik',
+            'grafikData',
+            'grafikLabel',
+            'grafikSorot',
+            'bulanDipilih',
             'statusLabels',
             'statMahasiswa'
         ));

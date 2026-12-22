@@ -193,7 +193,7 @@
                                             data-terbit="{{ $sudahTerbit ? '1' : '0' }}"
                                             data-isian="{{ json_encode($isianSertifikat) }}"><i class="bi bi-pencil-square"></i> {{ $sudahTerbit ? 'Edit Sertifikat' : 'Terbitkan' }}</button>
                                     @else
-                                        <span class="ps-sub"><i class="bi bi-lock"></i> Magang belum selesai atau tanggal aktual belum valid</span>
+                                        <span class="ps-sub"><i class="bi bi-lock"></i> Magang belum selesai</span>
                                     @endif
                                 </div>
                             </td>

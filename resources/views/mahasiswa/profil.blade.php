@@ -760,9 +760,9 @@
 
                             <input type="text" name="dosen_pembimbing" value="{{ $v('dosen_pembimbing') }}"></div>
 
-                        <div class="pf-field full"><label class="l">No. HP Dosen Pembimbing <small>(opsional)</small></label>
+                        <div class="pf-field full"><label class="l">No. HP Dosen Pembimbing</label>
 
-                            <input type="text" name="no_telp_dosen" value="{{ $v('no_telp_dosen') }}" inputmode="tel" maxlength="20" placeholder="Contoh: 081234567890">
+                            <input type="text" name="no_telp_dosen" value="{{ $v('no_telp_dosen') }}" inputmode="tel" maxlength="20">
 
                             @error('no_telp_dosen')<div class="pf-err">{{ $message }}</div>@enderror</div>
 

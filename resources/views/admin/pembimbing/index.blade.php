@@ -1224,8 +1224,7 @@
                                         <td class="pb-period">
 
                                             {{ $tanggal(
-                                                $p->tanggal_mulai_aktual
-                                                ?: $p->periode_mulai
+                                                $p->periode_mulai
                                             ) }}
 
                                             <div class="sa-muted">
@@ -1233,8 +1232,7 @@
                                                 s/d
 
                                                 {{ $tanggal(
-                                                    $p->tanggal_selesai_aktual
-                                                    ?: $p->periode_selesai
+                                                    $p->periode_selesai
                                                 ) }}
 
                                             </div>

@@ -37,7 +37,6 @@
         )
         ->implode('');
 
-    $hariIni = now()->toDateString();
 
 @endphp
 
@@ -817,7 +816,7 @@
                         <th>No.</th>
                         <th>Mahasiswa</th>
                         <th>Tim Kerja & Pembimbing</th>
-                        <th>Periode Rencana</th>
+                        <th>Periode Magang</th>
                         <th>Penempatan</th>
                         <th>Pelaksanaan</th>
                         <th>Aksi</th>
@@ -965,28 +964,6 @@
                                         ?? 'Belum diketahui' }}
 
                                 </span>
-
-                                @if($p->tanggal_mulai_aktual)
-
-                                    <div class="pn-sub">
-
-                                        Mulai:
-                                        {{ $tanggal($p->tanggal_mulai_aktual) }}
-
-                                    </div>
-
-                                @endif
-
-                                @if($p->tanggal_selesai_aktual)
-
-                                    <div class="pn-sub">
-
-                                        Selesai:
-                                        {{ $tanggal($p->tanggal_selesai_aktual) }}
-
-                                    </div>
-
-                                @endif
 
                             </td>
 
@@ -1361,13 +1338,6 @@
                         ],
 
 
-                        [
-                            'Kelengkapan Penempatan',
-                            $p->penempatan_lengkap
-                                ? 'Lengkap'
-                                : 'Belum lengkap'
-                        ],
-
                     ] as [$label, $value])
 
                         <div class="pn-info-box">
@@ -1416,13 +1386,9 @@
 
                     @foreach([
 
-                        ['Rencana Mulai', $tanggal($p->periode_mulai)],
+                        ['Tanggal Mulai Magang', $tanggal($p->periode_mulai)],
 
-                        ['Rencana Selesai', $tanggal($p->periode_selesai)],
-
-                        ['Tanggal Mulai Aktual', $tanggal($p->tanggal_mulai_aktual)],
-
-                        ['Tanggal Selesai Aktual', $tanggal($p->tanggal_selesai_aktual)],
+                        ['Tanggal Selesai Magang', $tanggal($p->periode_selesai)],
 
                     ] as [$label, $value])
 
@@ -1812,34 +1778,19 @@
 
                         </div>
 
-                    </div>
+                        <div class="pn-info-box">
 
-                    <div class="pn-field">
+                            <small>Tanggal Mulai Magang</small>
 
-                        <label class="sa-label"
-                               for="pn-mulai-date-{{ $p->id }}">
+                            <strong>{{ $tanggal($p->periode_mulai) }}</strong>
 
-                            Tanggal Mulai Aktual
+                        </div>
 
-                            <span class="sa-required">*</span>
+                        <div class="pn-info-box">
 
-                        </label>
+                            <small>Tanggal Selesai Magang</small>
 
-                        <input type="date"
-                               id="pn-mulai-date-{{ $p->id }}"
-                               name="tanggal_mulai_aktual"
-                               class="sa-input"
-                               max="{{ $hariIni }}"
-                               value="{{ $formMulaiAktif
-                                   ? old('tanggal_mulai_aktual')
-                                   : $hariIni }}"
-                               required>
-
-                        <div class="pn-hint">
-
-                            Rencana mulai:
-
-                            {{ $tanggal($p->periode_mulai) }}
+                            <strong>{{ $tanggal($p->periode_selesai) }}</strong>
 
                         </div>
 
@@ -1947,11 +1898,11 @@
 
                         <div class="pn-info-box">
 
-                            <small>Mulai Aktual</small>
+                            <small>Tanggal Mulai Magang</small>
 
                             <strong>
 
-                                {{ $tanggal($p->tanggal_mulai_aktual) }}
+                                {{ $tanggal($p->periode_mulai) }}
 
                             </strong>
 
@@ -1959,7 +1910,7 @@
 
                         <div class="pn-info-box">
 
-                            <small>Rencana Selesai</small>
+                            <small>Tanggal Selesai Magang</small>
 
                             <strong>
 
@@ -1968,34 +1919,6 @@
                             </strong>
 
                         </div>
-
-                    </div>
-
-                    <div class="pn-field">
-
-                        <label class="sa-label"
-                               for="pn-selesai-date-{{ $p->id }}">
-
-                            Tanggal Selesai Aktual
-
-                            <span class="sa-required">*</span>
-
-                        </label>
-
-                        <input type="date"
-                               id="pn-selesai-date-{{ $p->id }}"
-                               name="tanggal_selesai_aktual"
-                               class="sa-input"
-
-                               min="{{ $p->tanggal_mulai_aktual->format('Y-m-d') }}"
-
-                               max="{{ $hariIni }}"
-
-                               value="{{ $formSelesaiAktif
-                                   ? old('tanggal_selesai_aktual')
-                                   : $hariIni }}"
-
-                               required>
 
                     </div>
 

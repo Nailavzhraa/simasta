@@ -81,6 +81,18 @@ class Pengajuan extends Model
         'tanggal_selesai_aktual' => 'date',
     ];
 
+    /**
+     * Catatan Admin untuk ditampilkan: kosong bila isinya hanya mengulang
+     * status (mis. "Diterima."), karena status sudah tampil sendiri.
+     */
+    public function getCatatanAdminTampilAttribute(): ?string
+    {
+        $catatan = trim((string) $this->catatan_admin);
+        $ulangStatus = strcasecmp(rtrim($catatan, '. '), (string) $this->status) === 0;
+
+        return $catatan === '' || $ulangStatus ? null : $catatan;
+    }
+
     // =========================================
     // RELASI AKUN MAHASISWA
     // =========================================

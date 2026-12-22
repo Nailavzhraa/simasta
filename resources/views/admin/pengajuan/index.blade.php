@@ -61,7 +61,7 @@
     }
 
     .pg-table {
-        min-width: 890px;
+        min-width: 900px;
     }
 
     .pg-table .sa-student {
@@ -70,6 +70,36 @@
 
     .pg-table .sa-actions {
         flex-wrap: nowrap;
+        justify-content: center;
+    }
+
+    /* Ukuran tabel: sedikit di atas ukuran ringkas bawaan. */
+    .sa-table.pg-table th { padding: 10px 10px; font-size: 10.5px; }
+    .sa-table.pg-table td { padding: 9px 10px; font-size: 12px; line-height: 1.4; }
+    .sa-table.pg-table .sa-table-title { font-size: 12.5px; }
+    .sa-table.pg-table .sa-muted { font-size: 11px; }
+    .sa-table.pg-table .sa-student { gap: 10px; }
+    .sa-table.pg-table .sa-avatar { width: 34px; height: 34px; border-radius: 10px; font-size: 11.5px; }
+    .sa-table.pg-table .sa-badge { padding: 3px 9px; font-size: 11px; }
+    .sa-table.pg-table .sa-btn-small { min-height: 30px; padding: 5px 11px; font-size: 11.5px; gap: 5px; }
+    .sa-table.pg-table .sa-actions { gap: 6px; }
+
+    /* Kolom No, Periode, Dokumen, Status, dan Aksi rata tengah; kolom Mahasiswa rata kiri (foto + nama). */
+    .pg-table th,
+    .pg-table td {
+        text-align: center;
+        vertical-align: middle;
+    }
+
+    .pg-table th:nth-child(2),
+    .pg-table td:nth-child(2) {
+        text-align: left;
+    }
+
+    .pg-table .pg-no {
+        width: 48px;
+        font-weight: 700;
+        color: var(--sa-muted);
     }
 
     .pg-count {
@@ -428,6 +458,7 @@
 
                 <thead>
                     <tr>
+                        <th class="pg-no">No</th>
                         <th>Mahasiswa</th>
                         <th>Periode Magang</th>
                         <th>Dokumen</th>
@@ -481,6 +512,8 @@
                         @endphp
 
                         <tr>
+
+                            <td class="pg-no">{{ $daftar->firstItem() + $loop->index }}</td>
 
                             <td>
                                 <div class="sa-student">
@@ -549,8 +582,8 @@
                             <td>
                                 <div class="sa-actions">
 
-                                    {{-- Periksa Berkas hanya untuk pengajuan yang masih menunggu keputusan.
-                                         Pengajuan diterima/ditolak cukup lewat Detail (dokumen juga ada di sana). --}}
+                                    {{-- Satu tombol per baris: Periksa Berkas selama menunggu keputusan;
+                                         setelah diterima/ditolak, tombol di posisi yang sama berganti menjadi Detail. --}}
                                     @if(in_array($p->status, ['diproses', 'diverifikasi'], true))
                                         <button type="button"
                                                 class="sa-btn sa-btn-primary sa-btn-small"
@@ -560,15 +593,15 @@
                                             Periksa Berkas
 
                                         </button>
+                                    @else
+                                        <a href="{{ route('admin.pengajuan.show', $p) }}"
+                                           class="sa-btn sa-btn-light sa-btn-small">
+
+                                            <i class="bi bi-eye"></i>
+                                            Detail
+
+                                        </a>
                                     @endif
-
-                                    <a href="{{ route('admin.pengajuan.show', $p) }}"
-                                       class="sa-btn sa-btn-light sa-btn-small">
-
-                                        <i class="bi bi-eye"></i>
-                                        Detail
-
-                                    </a>
 
                                 </div>
                             </td>
@@ -578,7 +611,7 @@
                     @empty
 
                         <tr>
-                            <td colspan="5">
+                            <td colspan="6">
                                 <div class="sa-empty">
                                     <i class="bi bi-inbox"></i>
                                     Tidak ada pengajuan yang ditemukan.
@@ -705,6 +738,9 @@
                         <p>
                             {{ $nama }}
                             · {{ $tanggal($p->created_at) }}
+                            · <a href="{{ route('admin.pengajuan.show', $p) }}" style="color:var(--sa-primary);font-weight:700;text-decoration:none">
+                                <i class="bi bi-eye"></i> Detail lengkap
+                            </a>
                         </p>
                     </div>
 
@@ -818,12 +854,10 @@
                     @endforeach
 
                     @foreach([
-                        'Maksud dan Tujuan Magang' =>
+                        'Tujuan Magang' =>
                             $p->tujuan_magang ?: $p->motivasi,
-                        'Keterangan Tambahan' =>
-                            $p->keterangan_tambahan,
-                        'Catatan Admin' =>
-                            $p->catatan_admin,
+                        ($p->status === 'ditolak' ? 'Alasan Penolakan' : 'Catatan Admin') =>
+                            $p->catatan_admin_tampil,
                     ] as $label => $isi)
 
                         @if(filled($isi))

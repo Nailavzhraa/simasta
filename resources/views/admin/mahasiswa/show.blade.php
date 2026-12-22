@@ -202,8 +202,7 @@
         'NIM' => $mahasiswa->nim,
         'Jenis Kelamin' => $mahasiswa->jenis_kelamin,
         'Email' => $mahasiswa->email,
-        'Nomor Telepon' => $mahasiswa->no_telepon,
-        'Nomor WhatsApp' => $mahasiswa->no_wa,
+        'Nomor Telepon' => $mahasiswa->no_telepon ?: $mahasiswa->no_wa,
         'Tanggal Terdaftar' =>
             $tanggal($mahasiswa->created_at),
         'Terakhir Diperbarui' =>
@@ -233,8 +232,17 @@
             $mahasiswa->dosen_pembimbing,
 
         'Kontak Dosen' =>
-            $mahasiswa->no_wa_dosen
-            ?: $mahasiswa->no_telp_dosen,
+            $mahasiswa->no_telp_dosen
+            ?: $mahasiswa->no_wa_dosen,
+
+        'Alamat Universitas' =>
+            collect([
+                $mahasiswa->alamat_kampus,
+                $mahasiswa->kelurahan_kampus
+                    ? 'Kel. ' . $mahasiswa->kelurahan_kampus : null,
+                $mahasiswa->kecamatan_kampus
+                    ? 'Kec. ' . $mahasiswa->kecamatan_kampus : null,
+            ])->filter()->implode(', '),
     ];
 
 @endphp
@@ -492,10 +500,44 @@
     .ds-module-grid {
         display: grid;
 
+        /* Satu kartu mengisi penuh, dua kartu berdampingan. */
         grid-template-columns:
-            repeat(2, minmax(0, 1fr));
+            repeat(auto-fit, minmax(min(280px, 100%), 1fr));
 
         gap: 12px;
+    }
+
+    .ds-monitor-stats {
+        display: grid;
+
+        grid-template-columns:
+            repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+
+        gap: 12px;
+        margin-bottom: 12px;
+    }
+
+    .ds-monitor-stat {
+        padding: 13px 16px;
+
+        border: 1px solid var(--sa-border);
+        border-radius: 11px;
+
+        background: #f8fafc;
+    }
+
+    .ds-monitor-stat small {
+        display: block;
+
+        margin-bottom: 5px;
+
+        color: var(--sa-muted);
+        font-size: 11px;
+    }
+
+    .ds-monitor-stat strong {
+        color: var(--sa-heading);
+        font-size: 17px;
     }
 
     .ds-module-card {
@@ -595,8 +637,7 @@
 
     @media(max-width:650px) {
 
-        .ds-grid,
-        .ds-module-grid {
+        .ds-grid {
             grid-template-columns: 1fr;
         }
 
@@ -898,6 +939,8 @@
 
         </div>
 
+        @unless($sudahMengajukan)
+
         {{-- INFORMASI STATUS DINAMIS --}}
 
         <div class="ds-status-info
@@ -924,6 +967,8 @@
             </div>
 
         </div>
+
+        @endunless
 
         {{-- =================================================
              KONDISI 1: BELUM MENGAJUKAN
@@ -961,33 +1006,20 @@
                 @foreach([
 
                     'Instansi Tujuan' =>
-                        $p->instansi ?: 'BPS Kota Batu',
+                        'BPS Kota Batu',
 
                     'Tanggal Pengajuan' =>
                         $tanggal($p->created_at),
 
-                    'Rencana Mulai Magang' =>
+                    'Tanggal Mulai Magang' =>
                         $tanggal($p->periode_mulai),
 
-                    'Rencana Selesai Magang' =>
+                    'Tanggal Selesai Magang' =>
                         $tanggal($p->periode_selesai),
 
                     'Durasi Magang' =>
                         $p->durasi_bulan
                             ? $p->durasi_bulan.' bulan'
-                            : '—',
-
-                    'Status Pengajuan' =>
-                        $labelPengajuan[$p->status]
-                        ?? 'Tidak diketahui',
-
-                    'Status Pelaksanaan' =>
-                        $diterima
-                            ? (
-                                $labelPelaksanaan[
-                                    $p->status_pelaksanaan
-                                ] ?? 'Belum diketahui'
-                            )
                             : '—',
 
                 ] as $label => $value)
@@ -1013,7 +1045,7 @@
             </div>
 
             {{-- =================================================
-                 MAKSUD DAN TUJUAN MAGANG
+                 TUJUAN MAGANG
             ================================================= --}}
 
             @if(filled($p->tujuan_magang ?: $p->motivasi))
@@ -1022,7 +1054,7 @@
 
                 <div class="ds-note-title">
 
-                    Maksud dan Tujuan Magang
+                    Tujuan Magang
 
                 </div>
 
@@ -1030,23 +1062,74 @@
 
             @endif
 
-            {{-- =================================================
-                 KETERANGAN TAMBAHAN
-            ================================================= --}}
+        @endif
 
-            @if(filled($p->keterangan_tambahan))
+    </section>
 
-                <hr class="ds-divider">
+    {{-- =================================================
+         STATUS & KEPUTUSAN
 
-                <div class="ds-note-title">
+         DIPISAH DARI DATA YANG DIAJUKAN MAHASISWA
+    ================================================= --}}
 
-                    Keterangan Tambahan
+    @if($sudahMengajukan)
+
+        <section class="sa-panel">
+
+            <div class="sa-panel-head">
+
+                <div>
+
+                    <h2>
+
+                        <i class="bi bi-check2-square"></i>
+
+                        Status & Keputusan
+
+                    </h2>
+
+                    <p class="sa-panel-description">
+
+                        Hasil keputusan Admin atas pengajuan magang mahasiswa.
+
+                    </p>
 
                 </div>
 
-                <div class="ds-note">{{ $p->keterangan_tambahan }}</div>
+                <span class="sa-badge sa-status-{{ $p->status }}">
 
-            @endif
+                    {{ $labelPengajuan[$p->status] ?? 'Tidak diketahui' }}
+
+                </span>
+
+            </div>
+
+        {{-- INFORMASI STATUS DINAMIS --}}
+
+        <div class="ds-status-info
+            {{ $statusInfo['class'] === 'info'
+                ? 'ds-status-info-blue'
+                : 'ds-status-'.$statusInfo['class'] }}">
+
+            <i class="bi {{ $statusInfo['icon'] }}"></i>
+
+            <div>
+
+                <strong>
+
+                    {{ $statusInfo['title'] }}
+
+                </strong>
+
+                <p>
+
+                    {{ $statusInfo['description'] }}
+
+                </p>
+
+            </div>
+
+        </div>
 
             {{-- =================================================
                  KONDISI DITOLAK
@@ -1090,7 +1173,7 @@
                  CATATAN ADMIN STATUS LAIN
             ================================================= --}}
 
-            @elseif(filled($p->catatan_admin))
+            @elseif(filled($p->catatan_admin_tampil))
 
                 <hr class="ds-divider">
 
@@ -1100,7 +1183,7 @@
 
                 </div>
 
-                <div class="ds-note">{{ $p->catatan_admin }}</div>
+                <div class="ds-note">{{ $p->catatan_admin_tampil }}</div>
 
             @endif
 
@@ -1135,9 +1218,9 @@
 
             </div>
 
-        @endif
+        </section>
 
-    </section>
+    @endif
 
     {{-- =================================================
          INFORMASI PENEMPATAN
@@ -1197,16 +1280,6 @@
                         ?: (
                             $p->pembimbing
                             ?: 'Belum ditentukan'
-                        ),
-
-                    'Tanggal Mulai Aktual' =>
-                        $tanggal(
-                            $p->tanggal_mulai_aktual
-                        ),
-
-                    'Tanggal Selesai Aktual' =>
-                        $tanggal(
-                            $p->tanggal_selesai_aktual
                         ),
 
                     'Status Pelaksanaan' =>
@@ -1282,10 +1355,35 @@
 
                         {{ $selesaiMagang
                             ? 'Akses monitoring dan administrasi akhir magang.'
-                            : 'Akses monitoring kegiatan magang mahasiswa.' }}
+                            : 'Ringkasan logbook kegiatan mahasiswa ini.' }}
 
                     </p>
 
+                </div>
+
+            </div>
+
+            @php
+                $logbookDisetujui = $p->logbooks()->where('status', \App\Models\Logbook::DISETUJUI)->count();
+                $logbookDitolak = $p->logbooks()->where('status', \App\Models\Logbook::DITOLAK)->count();
+                $logbookTerakhir = $p->logbooks()->max('tanggal');
+            @endphp
+
+            <div class="ds-monitor-stats">
+
+                <div class="ds-monitor-stat">
+                    <small>Logbook Disetujui</small>
+                    <strong>{{ $logbookDisetujui }}</strong>
+                </div>
+
+                <div class="ds-monitor-stat">
+                    <small>Logbook Ditolak</small>
+                    <strong>{{ $logbookDitolak }}</strong>
+                </div>
+
+                <div class="ds-monitor-stat">
+                    <small>Kegiatan Terakhir</small>
+                    <strong>{{ $logbookTerakhir ? $tanggal($logbookTerakhir) : 'Belum ada' }}</strong>
                 </div>
 
             </div>
@@ -1294,9 +1392,9 @@
 
                 {{-- MONITORING LOGBOOK --}}
 
-                @if(\Illuminate\Support\Facades\Route::has('admin.logbook.index'))
+                @if(\Illuminate\Support\Facades\Route::has('admin.logbook.show'))
 
-                    <a href="{{ route('admin.logbook.index') }}"
+                    <a href="{{ route('admin.logbook.show', ['user' => $p->user_id, 'pengajuan_id' => $p->id]) }}"
                        class="ds-module-card">
 
                         <div class="ds-module-icon">
@@ -1309,14 +1407,14 @@
 
                             <strong>
 
-                                Monitoring Logbook
+                                Lihat Logbook Mahasiswa
 
                             </strong>
 
                             <small>
 
-                                Buka modul pemantauan
-                                aktivitas magang mahasiswa.
+                                Buka seluruh logbook dan
+                                kehadiran {{ $mahasiswa->nama }}.
 
                             </small>
 
@@ -1337,7 +1435,7 @@
                     )
                 )
 
-                    <a href="{{ route('admin.penilaian.index') }}"
+                    <a href="{{ route('admin.penilaian.index', ['q' => $mahasiswa->nama]) }}"
                        class="ds-module-card">
 
                         <div class="ds-module-icon"

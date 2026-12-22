@@ -200,11 +200,11 @@ class LogbookController extends Controller
             ->whereHas('pengajuan', fn ($q) => $q->where('status', 'diterima'))
             ->dalamRentang($tanggalAwal, $tanggalAkhir)
             ->selectRaw('COUNT(*) AS total')
-            ->selectRaw("SUM(CASE WHEN status = 'ditolak' THEN 1 ELSE 0 END) AS ditolak")
+            ->selectRaw("SUM(CASE WHEN status = 'ditolak' THEN 1 ELSE 0 END) AS jumlah_ditolak")
             ->first();
 
         $total = (int) ($statistikLogbook->total ?? 0);
-        $ditolak = (int) ($statistikLogbook->ditolak ?? 0);
+        $ditolak = (int) ($statistikLogbook->jumlah_ditolak ?? 0);
 
         $statistik = [
             'mahasiswa' => Pengajuan::query()->where('status', 'diterima')->whereHas('user')->distinct()->count('user_id'),
@@ -328,11 +328,11 @@ class LogbookController extends Controller
             ->where('pengajuan_id', $pengajuan->id)
             ->where('user_id', $user->id)
             ->selectRaw('COUNT(*) AS total')
-            ->selectRaw("SUM(CASE WHEN status = 'ditolak' THEN 1 ELSE 0 END) AS ditolak")
+            ->selectRaw("SUM(CASE WHEN status = 'ditolak' THEN 1 ELSE 0 END) AS jumlah_ditolak")
             ->first();
 
         $total = (int) ($hitung->total ?? 0);
-        $ditolak = (int) ($hitung->ditolak ?? 0);
+        $ditolak = (int) ($hitung->jumlah_ditolak ?? 0);
 
         return view('admin.logbook.show', [
             'mahasiswa' => $user,

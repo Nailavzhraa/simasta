@@ -34,7 +34,7 @@
 
     $pelaksanaanLabels = [
         'belum_mulai' => 'Belum Mulai',
-        'berlangsung' => 'Sedang Magang',
+        'berlangsung' => 'Aktif Magang',
         'selesai' => 'Selesai Magang',
     ];
 
@@ -329,8 +329,8 @@
                         'Email' =>
                             $mhs?->email ?: ($pengajuan->user?->email ?? '—'),
 
-                        'Nomor HP / WhatsApp' =>
-                            $mhs?->no_wa ?: ($mhs?->no_telepon ?: '—'),
+                        'No. Telepon' =>
+                            $mhs?->no_telepon ?: ($mhs?->no_wa ?: '—'),
 
                         'Perguruan Tinggi' =>
                             $mhs?->perguruan_tinggi ?: '—',
@@ -380,32 +380,21 @@
 
                     @foreach([
                         'Instansi Tujuan' =>
-                            $pengajuan->instansi ?: 'BPS Kota Batu',
+                            'BPS Kota Batu',
 
                         'Tanggal Pengajuan' =>
                             $tanggal($pengajuan->created_at),
 
-                        'Mulai Magang (Rencana)' =>
+                        'Tanggal Mulai Magang' =>
                             $tanggal($pengajuan->periode_mulai),
 
-                        'Selesai Magang (Rencana)' =>
+                        'Tanggal Selesai Magang' =>
                             $tanggal($pengajuan->periode_selesai),
 
                         'Durasi Magang' =>
                             $pengajuan->durasi_bulan
                                 ? $pengajuan->durasi_bulan.' bulan'
                                 : '—',
-
-                        'Status Pelaksanaan' =>
-                            $pengajuan->status === 'diterima'
-                                ? ($pelaksanaanLabels[$pengajuan->status_pelaksanaan] ?? '—')
-                                : 'Belum diterima',
-
-                        'Mulai Aktual' =>
-                            $tanggal($pengajuan->tanggal_mulai_aktual),
-
-                        'Selesai Aktual' =>
-                            $tanggal($pengajuan->tanggal_selesai_aktual),
 
                     ] as $label => $value)
 
@@ -421,24 +410,10 @@
                 <hr class="pd-separator">
 
                 <div class="sa-label">
-                    Maksud dan Tujuan Magang
+                    Tujuan Magang
                 </div>
 
                 <div class="pd-note">{{ $pengajuan->tujuan_magang ?: ($pengajuan->motivasi ?: '—') }}</div>
-
-                @if(filled($pengajuan->keterangan_tambahan))
-
-                    <div style="margin-top:18px">
-
-                        <div class="sa-label">
-                            Keterangan Tambahan
-                        </div>
-
-                        <div class="pd-note">{{ $pengajuan->keterangan_tambahan }}</div>
-
-                    </div>
-
-                @endif
 
             </section>
 
@@ -573,16 +548,6 @@
 
                 @endforeach
 
-                <p class="pd-hint">
-
-                    <i class="bi bi-info-circle"></i>
-
-                    Dokumen Google Drive harus dibagikan
-                    kepada akun Google Admin agar dapat diperiksa.
-                    Dokumen PDF lama tetap dapat dibuka melalui SIMASTA.
-
-                </p>
-
             </section>
 
         </div>
@@ -610,15 +575,15 @@
 
                 </span>
 
-                @if(filled($pengajuan->catatan_admin))
+                @if(filled($pengajuan->catatan_admin_tampil))
 
                     <div style="margin-top:18px">
 
                         <div class="sa-label">
-                            Catatan Admin
+                            {{ $pengajuan->status === 'ditolak' ? 'Alasan Penolakan' : 'Catatan Admin' }}
                         </div>
 
-                        <div class="pd-note">{{ $pengajuan->catatan_admin }}</div>
+                        <div class="pd-note">{{ $pengajuan->catatan_admin_tampil }}</div>
 
                     </div>
 

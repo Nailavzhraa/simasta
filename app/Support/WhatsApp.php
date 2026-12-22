@@ -37,7 +37,7 @@ class WhatsApp
         $nama = $mahasiswa?->nama ?: ($pengajuan->user?->name ?? 'Mahasiswa');
 
         self::kirim(
-            $mahasiswa?->no_wa ?: $mahasiswa?->no_telepon,
+            $mahasiswa?->no_telepon ?: $mahasiswa?->no_wa,
             "*SIMASTA BPS Kota Batu*\n"
             . "Halo {$nama}, pengajuan magang kamu *DITERIMA*.\n"
             . 'Tim kerja: ' . ($pengajuan->timKerja?->nama ?? '-') . "\n"
@@ -54,7 +54,7 @@ class WhatsApp
         $nama = $mahasiswa?->nama ?: ($pengajuan->user?->name ?? 'Mahasiswa');
 
         self::kirim(
-            $mahasiswa?->no_wa ?: $mahasiswa?->no_telepon,
+            $mahasiswa?->no_telepon ?: $mahasiswa?->no_wa,
             "*SIMASTA BPS Kota Batu*\n"
             . "Halo {$nama}, mohon maaf pengajuan magang kamu *DITOLAK*.\n"
             . 'Alasan: ' . ($pengajuan->catatan_admin ?: '-') . "\n\n"

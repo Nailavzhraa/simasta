@@ -1549,8 +1549,7 @@
                                             <div style="white-space:nowrap">
 
                                                 {{ $tanggal(
-                                                    $pengajuan->tanggal_mulai_aktual
-                                                    ?: $pengajuan->periode_mulai
+                                                    $pengajuan->periode_mulai
                                                 ) }}
 
                                             </div>
@@ -1561,8 +1560,7 @@
                                                 s/d
 
                                                 {{ $tanggal(
-                                                    $pengajuan->tanggal_selesai_aktual
-                                                    ?: $pengajuan->periode_selesai
+                                                    $pengajuan->periode_selesai
                                                 ) }}
 
                                             </div>

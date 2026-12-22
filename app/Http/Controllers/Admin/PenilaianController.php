@@ -79,65 +79,72 @@ class PenilaianController extends Controller
 
         $suratRows = null;
         $suratStats = [];
+        $jenisSurat = $request->query('jenis') === 'selesai' ? 'selesai' : 'loa';
 
         if ($tab === 'surat') {
-            [$suratRows, $suratStats] = $this->dataSurat($request);
+            [$suratRows, $suratStats] = $this->dataSurat($request, $jenisSurat);
         }
 
         return view('admin.penilaian.index', compact(
-            'daftar', 'statistik', 'tab', 'suratRows', 'suratStats'
+            'daftar', 'statistik', 'tab', 'suratRows', 'suratStats', 'jenisSurat'
         ));
     }
 
     /**
-     * Tabel Surat Keterangan: satu baris per mahasiswa diterima,
-     * berisi status LoA dan Surat Selesai Magang.
+     * Tabel Surat Keterangan per jenis (sub-tab LoA / Surat Selesai Magang).
+     * Kedua surat opsional, jadi yang tampil hanya mahasiswa yang mengajukan.
      */
-    private function dataSurat(Request $request): array
+    private function dataSurat(Request $request, string $jenis): array
     {
+        $jenisSurat = $jenis === 'selesai' ? 'selesai_magang' : 'loa';
+        $punya = fn ($s) => $s->where('jenis_surat', $jenisSurat);
+
         $query = Pengajuan::query()
-            ->with(['user.mahasiswa', 'timKerja', 'divisi', 'suratKeterangans'])
+            ->with(['user.mahasiswa', 'timKerja', 'divisi', 'pembimbingRef', 'suratKeterangans'])
             ->where('status', 'diterima')
+            ->whereHas('suratKeterangans', $punya)
             ->latest('updated_at');
 
         $cari = trim((string) $request->query('surat_q', ''));
         if ($cari !== '') {
-            $query->where(function ($q) use ($cari) {
+            $query->where(function ($q) use ($cari, $jenisSurat) {
                 $q->whereHas('user', function ($userQuery) use ($cari) {
                     $userQuery->whereLike('name', "%{$cari}%")
                         ->orWhereLike('email', "%{$cari}%")
                         ->orWhereHas('mahasiswa', fn ($m) => $m->whereLike('nim', "%{$cari}%")
                             ->orWhereLike('nama', "%{$cari}%")
                             ->orWhereLike('perguruan_tinggi', "%{$cari}%"));
-                })->orWhereHas('suratKeterangans', fn ($s) => $s->whereLike('nomor_surat', "%{$cari}%"));
+                })->orWhereHas('suratKeterangans', fn ($s) => $s->where('jenis_surat', $jenisSurat)
+                    ->whereLike('nomor_surat', "%{$cari}%"));
             });
         }
 
-        $loaMenunggu = fn ($s) => $s->where('jenis_surat', 'loa')->where('status', 'draft');
-        $selesaiTerbit = fn ($s) => $s->where('jenis_surat', 'selesai_magang')->where('status', 'terbit');
+        $menunggu = fn ($s) => $s->where('jenis_surat', $jenisSurat)->where('status', 'draft');
+        $terbit = fn ($s) => $s->where('jenis_surat', $jenisSurat)->where('status', 'terbit');
 
         match ($request->query('surat_status')) {
-            'loa_menunggu' => $query->whereHas('suratKeterangans', $loaMenunggu),
-            'siap_selesai' => $query->where('status_pelaksanaan', 'selesai')
-                ->whereDoesntHave('suratKeterangans', $selesaiTerbit),
-            'terbit' => $query->whereHas('suratKeterangans', fn ($s) => $s->where('status', 'terbit')),
-            'belum' => $query->whereDoesntHave('suratKeterangans'),
+            'menunggu' => $query->whereHas('suratKeterangans', $menunggu),
+            'siap' => $query->where('status_pelaksanaan', 'selesai')->whereHas('suratKeterangans', $menunggu),
+            'belum_selesai' => $query->where('status_pelaksanaan', '!=', 'selesai')->whereHas('suratKeterangans', $menunggu),
+            'terbit' => $query->whereHas('suratKeterangans', $terbit),
             default => null,
         };
 
         $rows = $query->paginate(10, ['*'], 'surat_page')->withQueryString();
 
-        $diterima = fn ($q) => $q->where('status', 'diterima');
+        $dasar = fn () => SuratKeterangan::query()->where('jenis_surat', $jenisSurat)
+            ->whereHas('pengajuan', fn ($q) => $q->where('status', 'diterima'));
         $stats = [
-            'mahasiswa' => Pengajuan::where('status', 'diterima')->count(),
-            'loa_menunggu' => SuratKeterangan::query()->where($loaMenunggu)
-                ->whereHas('pengajuan', $diterima)->count(),
-            'siap_selesai' => Pengajuan::where('status', 'diterima')
-                ->where('status_pelaksanaan', 'selesai')
-                ->whereDoesntHave('suratKeterangans', $selesaiTerbit)->count(),
-            'terbit' => SuratKeterangan::where('status', 'terbit')
-                ->whereHas('pengajuan', $diterima)->count(),
+            'total' => $dasar()->count(),
+            'menunggu' => $dasar()->where('status', 'draft')->count(),
+            'terbit' => $dasar()->where('status', 'terbit')->count(),
         ];
+        if ($jenisSurat === 'selesai_magang') {
+            $stats['siap'] = $dasar()->where('status', 'draft')
+                ->whereHas('pengajuan', fn ($q) => $q->where('status_pelaksanaan', 'selesai'))->count();
+        } else {
+            $stats['mahasiswa'] = Pengajuan::where('status', 'diterima')->count();
+        }
 
         return [$rows, $stats];
     }

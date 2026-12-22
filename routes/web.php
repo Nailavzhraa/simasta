@@ -115,6 +115,9 @@ Route::middleware(['auth', 'role:mahasiswa', \App\Http\Middleware\IngatkanAbsen:
 
                 Route::get('/surat', [MahasiswaSuratKeteranganController::class, 'index'])->name('surat');
                 Route::post('/surat/loa/ajukan', [MahasiswaSuratKeteranganController::class, 'ajukanLoa'])->middleware('throttle:5,1')->name('surat.loa.ajukan');
+                Route::get('/surat/loa/pdf', [MahasiswaSuratKeteranganController::class, 'loaPdf'])->name('surat.loa.pdf');
+                Route::post('/surat/selesai/ajukan', [MahasiswaSuratKeteranganController::class, 'ajukanSelesai'])->middleware('throttle:5,1')->name('surat.selesai.ajukan');
+                Route::get('/surat/selesai/pdf', [MahasiswaSuratKeteranganController::class, 'selesaiPdf'])->name('surat.selesai.pdf');
             });
         });
     });
@@ -190,8 +193,12 @@ Route::middleware(['auth', 'role:admin'])
         Route::get('/sertifikat/{pengajuan}/pdf', [AdminSertifikatController::class, 'lihatPdf'])->name('sertifikat.pdf');
 
         Route::get('/surat', fn () => redirect()->route('admin.penilaian.index', ['tab' => 'surat']))->name('surat.index');
-        Route::post('/surat/{pengajuan}/simpan', [AdminSuratKeteranganController::class, 'simpan'])->name('surat.simpan');
-        Route::post('/surat/{pengajuan}/terbitkan', [AdminSuratKeteranganController::class, 'terbitkan'])->name('surat.terbitkan');
+        Route::post('/surat/{pengajuan}/loa', [AdminSuratKeteranganController::class, 'simpanLoa'])->name('surat.loa.simpan');
+        Route::post('/surat/{pengajuan}/loa/pdf', [AdminSuratKeteranganController::class, 'simpanPdfLoa'])->name('surat.loa.pdf.simpan');
+        Route::get('/surat/{pengajuan}/loa/pdf', [AdminSuratKeteranganController::class, 'lihatPdfLoa'])->name('surat.loa.pdf');
+        Route::post('/surat/{pengajuan}/selesai', [AdminSuratKeteranganController::class, 'simpanSelesai'])->name('surat.selesai.simpan');
+        Route::post('/surat/{pengajuan}/selesai/pdf', [AdminSuratKeteranganController::class, 'simpanPdfSelesai'])->name('surat.selesai.pdf.simpan');
+        Route::get('/surat/{pengajuan}/selesai/pdf', [AdminSuratKeteranganController::class, 'lihatPdfSelesai'])->name('surat.selesai.pdf');
 
         // Laporan akhir (route statis harus sebelum {laporan})
         Route::get('/laporan', [AdminLaporanController::class, 'index'])->name('laporan.index');

@@ -41,6 +41,11 @@ class ProfilSinkronTest extends TestCase
         $this->actingAs(User::factory()->create(['role' => 'admin']));
 
         $pengajuan = $student->pengajuan;
+        // Tab Surat hanya berisi mahasiswa yang mengajukan surat (opsional).
+        \App\Models\SuratKeterangan::create([
+            'pengajuan_id' => $pengajuan->id, 'user_id' => $student->id, 'jenis_surat' => 'loa',
+            'nama_mahasiswa' => 'Rani Uji', 'status' => 'draft',
+        ]);
         $halaman = [
             '/admin/mahasiswa',
             '/admin/mahasiswa/' . $student->mahasiswa->id,

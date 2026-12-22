@@ -19,6 +19,11 @@
     .ps-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:17px}
     .ps-tab{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:9px 17px;border:1px solid #e2e8f0;border-radius:9px;background:#fff;color:#64748b;font-weight:700;font-size:12px;text-decoration:none}
     .ps-tab:hover{color:#2563eb;border-color:#bfdbfe}.ps-tab.active{color:#1d4ed8;background:#eff6ff;border-color:#93c5fd}
+    .ps-subtabs{display:flex;gap:6px;flex-wrap:wrap;margin:-4px 0 16px;padding:5px;background:#eef3f9;border-radius:12px;width:fit-content}
+    .ps-subtab{display:inline-flex;align-items:center;gap:7px;padding:9px 15px;border-radius:9px;color:#475569;font-weight:700;font-size:12.5px;text-decoration:none}
+    .ps-subtab:hover{color:#1d4ed8;background:#f8fbff}
+    .ps-subtab.active{background:#fff;color:#174a7c;box-shadow:0 1px 4px rgba(15,23,42,.12)}
+    .ps-subtab-chip{padding:2px 7px;border-radius:20px;background:#e2e8f0;color:#64748b;font-size:9.5px;font-weight:800}
     .ps-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:18px}
     .ps-stat{display:flex;align-items:center;gap:12px;padding:17px;min-width:0;background:#fff;border:1px solid #e2e8f0;border-radius:13px}
     .ps-stat-icon{display:grid;place-items:center;width:42px;height:42px;flex-shrink:0;border-radius:10px;font-size:19px}
@@ -77,12 +82,22 @@
         <div class="ps-stat"><div class="ps-stat-icon ps-purple"><i class="bi bi-award"></i></div><div><div class="ps-stat-label">Sertifikat Terbit</div><div class="ps-stat-value">{{ number_format($statistik['sertifikat'] ?? 0, 0, ',', '.') }}</div></div></div>
     </div>
     @else
+    @php $jenisSurat = $jenisSurat ?? 'loa'; @endphp
+    <nav class="ps-subtabs" aria-label="Jenis surat keterangan">
+        <a class="ps-subtab {{ $jenisSurat === 'loa' ? 'active' : '' }}" href="{{ route('admin.penilaian.index', ['tab' => 'surat', 'jenis' => 'loa']) }}"><i class="bi bi-file-earmark-check"></i> Surat Diterima Magang (LoA) <span class="ps-subtab-chip">Opsional</span></a>
+        <a class="ps-subtab {{ $jenisSurat === 'selesai' ? 'active' : '' }}" href="{{ route('admin.penilaian.index', ['tab' => 'surat', 'jenis' => 'selesai']) }}"><i class="bi bi-award"></i> Surat Selesai Magang <span class="ps-subtab-chip">Opsional</span></a>
+    </nav>
     <div class="ps-stats">
-    @foreach([
+    @foreach($jenisSurat === 'selesai' ? [
+        ['total','Total Permintaan','ps-blue','bi-inbox'],
+        ['menunggu','Belum Diterbitkan','ps-orange','bi-hourglass-split'],
+        ['siap','Siap Diterbitkan','ps-green','bi-check-circle'],
+        ['terbit','Surat Terbit','ps-purple','bi-envelope-check'],
+    ] : [
         ['mahasiswa','Mahasiswa Diterima','ps-blue','bi-people'],
-        ['loa_menunggu','Permintaan LoA Menunggu','ps-orange','bi-hourglass-split'],
-        ['siap_selesai','Siap Surat Selesai Magang','ps-green','bi-check-circle'],
-        ['terbit','Surat Terbit','ps-purple','bi-envelope-check']
+        ['total','Total Permintaan LoA','ps-green','bi-inbox'],
+        ['menunggu','Permintaan Menunggu','ps-orange','bi-hourglass-split'],
+        ['terbit','LoA Terbit','ps-purple','bi-envelope-check'],
     ] as [$key,$label,$warna,$ikon])
         <div class="ps-stat"><div class="ps-stat-icon {{ $warna }}"><i class="bi {{ $ikon }}"></i></div><div><div class="ps-stat-label">{{ $label }}</div><div class="ps-stat-value">{{ number_format($suratStats[$key] ?? 0, 0, ',', '.') }}</div></div></div>
     @endforeach

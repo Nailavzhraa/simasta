@@ -37,6 +37,15 @@ class SuratKeterangan extends Model
 
         'status',
         'diterbitkan_at',
+
+        // Isian LoA
+        'tujuan_surat',
+        'fakultas',
+        'nomor_surat_kampus',
+        'tanggal_surat_kampus',
+        'jabatan_pembimbing',
+        'nip_pembimbing',
+        'nama_tim_kerja',
     ];
 
     protected $casts = [
@@ -44,7 +53,15 @@ class SuratKeterangan extends Model
         'tanggal_mulai' => 'date',
         'tanggal_selesai' => 'date',
         'diterbitkan_at' => 'datetime',
+        'tanggal_surat_kampus' => 'date',
     ];
+
+    /** PDF surat buatan editor SIMASTA tersedia di server. */
+    public function punyaPdf(): bool
+    {
+        return filled($this->file_path)
+            && \Illuminate\Support\Facades\Storage::disk('local')->exists($this->file_path);
+    }
 
     public function pengajuan(): BelongsTo
     {
